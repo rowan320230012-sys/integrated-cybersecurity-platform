@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from uuid import UUID
 
-from shared.models.asset import Asset
+from shared.models.asset import Asset, Identity
 
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "assets.json"
 
@@ -27,3 +27,14 @@ def load_assets() -> dict[UUID, Asset]:
         if any(dep not in assets for dep in asset.dependencies):
             raise ValueError(f"unknown dependency on {asset.hostname}")
     return assets
+
+
+@lru_cache(maxsize=1)
+def load_identities() -> list[Identity]:
+    rows = json.loads(FIXTURE.with_name("identities.json").read_text(encoding="utf-8"))
+    identities = [Identity.model_validate(row) for row in rows]
+    assets = load_assets()
+    for identity in identities:
+        if any(asset_id not in assets for asset_id in identity.asset_ids):
+            raise ValueError(f"unknown asset for {identity.username}")
+    return identities

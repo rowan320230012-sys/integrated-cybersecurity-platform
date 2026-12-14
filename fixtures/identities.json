@@ -1,0 +1,97 @@
+[
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000001",
+    "username": "s.admin",
+    "display_name": "Sample Domain Admin",
+    "role": "domain_admin",
+    "privileged": true,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000006",
+      "a1000000-0000-4000-8000-000000000009"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000002",
+    "username": "s.linux",
+    "display_name": "Sample Linux Admin",
+    "role": "system_admin",
+    "privileged": true,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000007",
+      "a1000000-0000-4000-8000-000000000008"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000003",
+    "username": "s.netops",
+    "display_name": "Sample Network Engineer",
+    "role": "network_admin",
+    "privileged": true,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000001"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000004",
+    "username": "s.analyst",
+    "display_name": "Sample SOC Analyst",
+    "role": "soc_analyst",
+    "privileged": false,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000011"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000005",
+    "username": "s.developer",
+    "display_name": "Sample Developer",
+    "role": "developer",
+    "privileged": false,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000012",
+      "a1000000-0000-4000-8000-000000000002"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000006",
+    "username": "s.hr",
+    "display_name": "Sample HR Officer",
+    "role": "employee",
+    "privileged": false,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000010",
+      "a1000000-0000-4000-8000-000000000009"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000007",
+    "username": "s.customer",
+    "display_name": "Sample Customer",
+    "role": "customer",
+    "privileged": false,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000002",
+      "a1000000-0000-4000-8000-000000000005",
+      "a1000000-0000-4000-8000-000000000004"
+    ],
+    "synthetic": true
+  },
+  {
+    "identity_id": "b1000000-0000-4000-8000-000000000008",
+    "username": "svc.payments",
+    "display_name": "Sample Payments Service",
+    "role": "service_account",
+    "privileged": true,
+    "asset_ids": [
+      "a1000000-0000-4000-8000-000000000003",
+      "a1000000-0000-4000-8000-000000000008"
+    ],
+    "synthetic": true
+  }
+]
