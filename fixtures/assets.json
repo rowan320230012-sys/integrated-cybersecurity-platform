@@ -1,0 +1,234 @@
+[
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000001",
+    "hostname": "fw-edge-01",
+    "ip_or_url": "10.10.0.1",
+    "asset_type": "firewall",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "Head of Infrastructure (synthetic)",
+    "network_zone": "dmz",
+    "dependencies": [],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000002",
+    "hostname": "web-portal-01",
+    "ip_or_url": "http://10.10.0.11:3000",
+    "asset_type": "web_app",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "PCI-DSS"
+    ],
+    "business_owner": "Head of Digital Banking (synthetic)",
+    "network_zone": "dmz",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000001",
+      "a1000000-0000-4000-8000-000000000003"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000003",
+    "hostname": "payments-api-01",
+    "ip_or_url": "http://10.10.1.12:8000",
+    "asset_type": "api",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 5,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "PCI-DSS"
+    ],
+    "business_owner": "Head of Payments (synthetic)",
+    "network_zone": "internal",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000006",
+      "a1000000-0000-4000-8000-000000000008"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000004",
+    "hostname": "mobile-api-01",
+    "ip_or_url": "http://10.10.0.13:8000",
+    "asset_type": "mobile_backend",
+    "criticality_tier": 2,
+    "mtd_minutes": 240,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "PCI-DSS",
+      "GDPR"
+    ],
+    "business_owner": "Head of Mobile Channels (synthetic)",
+    "network_zone": "dmz",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000001",
+      "a1000000-0000-4000-8000-000000000003"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000005",
+    "hostname": "support-bot-01",
+    "ip_or_url": "http://10.10.0.14:8000",
+    "asset_type": "llm_chatbot",
+    "criticality_tier": 2,
+    "mtd_minutes": 240,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "ISO42001",
+      "GDPR"
+    ],
+    "business_owner": "Head of Customer Care (synthetic)",
+    "network_zone": "dmz",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000001",
+      "a1000000-0000-4000-8000-000000000007"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000006",
+    "hostname": "dc-01",
+    "ip_or_url": "10.10.1.10",
+    "asset_type": "windows_ad_server",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "Head of IT Operations (synthetic)",
+    "network_zone": "internal",
+    "dependencies": [],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000007",
+    "hostname": "app-linux-01",
+    "ip_or_url": "10.10.1.21",
+    "asset_type": "linux_host",
+    "criticality_tier": 2,
+    "mtd_minutes": 240,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "Application Manager (synthetic)",
+    "network_zone": "internal",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000006"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000008",
+    "hostname": "db-linux-01",
+    "ip_or_url": "10.10.1.22",
+    "asset_type": "database",
+    "criticality_tier": 2,
+    "mtd_minutes": 120,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "PCI-DSS"
+    ],
+    "business_owner": "Database Manager (synthetic)",
+    "network_zone": "internal",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000006"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000009",
+    "hostname": "file-srv-01",
+    "ip_or_url": "10.10.1.30",
+    "asset_type": "windows_server",
+    "criticality_tier": 3,
+    "mtd_minutes": 480,
+    "rpo_minutes": 240,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "Office Services Manager (synthetic)",
+    "network_zone": "internal",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000006"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000010",
+    "hostname": "hr-portal-01",
+    "ip_or_url": "http://10.10.2.40:8080",
+    "asset_type": "web_app",
+    "criticality_tier": 3,
+    "mtd_minutes": 480,
+    "rpo_minutes": 240,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL",
+      "GDPR"
+    ],
+    "business_owner": "Head of Human Resources (synthetic)",
+    "network_zone": "user_lan",
+    "dependencies": [
+      "a1000000-0000-4000-8000-000000000006"
+    ],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000011",
+    "hostname": "siem-01",
+    "ip_or_url": "10.10.3.5",
+    "asset_type": "linux_host",
+    "criticality_tier": 1,
+    "mtd_minutes": 60,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "SOC Manager (synthetic)",
+    "network_zone": "management",
+    "dependencies": [],
+    "created_at": "2026-12-14T00:00:00Z"
+  },
+  {
+    "asset_id": "a1000000-0000-4000-8000-000000000012",
+    "hostname": "dev-wiki-01",
+    "ip_or_url": "http://10.10.2.50:8080",
+    "asset_type": "web_app",
+    "criticality_tier": 4,
+    "mtd_minutes": 1440,
+    "rpo_minutes": 1440,
+    "applicable_standards": [
+      "ISO27001",
+      "EGYPT-PDPL"
+    ],
+    "business_owner": "Engineering Lead (synthetic)",
+    "network_zone": "user_lan",
+    "dependencies": [],
+    "created_at": "2026-12-14T00:00:00Z"
+  }
+]

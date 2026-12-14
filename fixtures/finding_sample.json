@@ -1,0 +1,27 @@
+{
+  "finding_id": "f1000000-0000-4000-8000-000000000001",
+  "exercise_run_id": null,
+  "asset_id": "a1000000-0000-4000-8000-000000000002",
+  "title": "SQL injection in product search",
+  "description": "The search parameter is injectable (synthetic sample).",
+  "cwe": "CWE-89",
+  "stride": "information_disclosure",
+  "mitre_attack_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+  "cvss_score": 9.1,
+  "severity": "critical",
+  "verified": true,
+  "verification_method": "boolean-based response difference",
+  "poc": "GET /search?q=' OR 1=1--",
+  "chain_steps": [
+    {
+      "step": 1,
+      "description": "Find the search parameter"
+    },
+    {
+      "step": 2,
+      "description": "Confirm injection"
+    }
+  ],
+  "detected_at": "2026-12-01T10:05:00Z"
+}
