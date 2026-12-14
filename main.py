@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 
 from shared.database.db import init_db
 from shared.routers import admin, assets, exercises, findings, incidents, timeline
-from shared.services.asset_registry import load_assets
+from shared.services.asset_registry import load_assets, load_identities
 from shared.services.auth import current_role
 from shared.services.errors import install_errors
 from shared.services.notify import worker
@@ -20,7 +20,7 @@ from shared.services.notify import worker
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    load_assets()  # fail at startup if the registry is broken
+    load_identities()  # also loads assets; fail at startup if the registry is broken
     init_db()
     url = os.getenv("GRC_URL")  # leave empty when there is no GRC service (standalone)
     task = asyncio.create_task(worker(url)) if url else None

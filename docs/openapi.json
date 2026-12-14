@@ -101,6 +101,68 @@
         }
       }
     },
+    "/api/v1/assets/details": {
+      "get": {
+        "tags": [
+          "API-01 Assets"
+        ],
+        "summary": "Asset Details",
+        "description": "Full records (type, zone, dependencies, RTO, WRT). API-01 stays as the SRS defines it.",
+        "operationId": "asset_details_api_v1_assets_details_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Asset"
+                  },
+                  "type": "array",
+                  "title": "Response Asset Details Api V1 Assets Details Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/assets/identities": {
+      "get": {
+        "tags": [
+          "API-01 Assets"
+        ],
+        "summary": "Identities",
+        "description": "Invented users and service accounts (M01-01).",
+        "operationId": "identities_api_v1_assets_identities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Identity"
+                  },
+                  "type": "array",
+                  "title": "Response Identities Api V1 Assets Identities Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/api/v1/assets/{asset_id}": {
       "get": {
         "tags": [
@@ -784,6 +846,95 @@
   },
   "components": {
     "schemas": {
+      "Asset": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Hostname"
+          },
+          "ip_or_url": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ip Or Url"
+          },
+          "asset_type": {
+            "$ref": "#/components/schemas/AssetType"
+          },
+          "criticality_tier": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Criticality Tier"
+          },
+          "mtd_minutes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Mtd Minutes"
+          },
+          "rpo_minutes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Rpo Minutes"
+          },
+          "rto_minutes": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Rto Minutes"
+          },
+          "wrt_minutes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Wrt Minutes"
+          },
+          "applicable_standards": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Applicable Standards"
+          },
+          "business_owner": {
+            "type": "string",
+            "title": "Business Owner"
+          },
+          "network_zone": {
+            "$ref": "#/components/schemas/NetworkZone"
+          },
+          "dependencies": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Dependencies"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hostname",
+          "ip_or_url",
+          "asset_type",
+          "criticality_tier",
+          "mtd_minutes",
+          "rpo_minutes",
+          "rto_minutes",
+          "wrt_minutes",
+          "business_owner",
+          "network_zone"
+        ],
+        "title": "Asset"
+      },
       "AssetProfile": {
         "properties": {
           "asset_id": {
@@ -831,6 +982,21 @@
         ],
         "title": "AssetProfile",
         "description": "Exactly what API-01 returns."
+      },
+      "AssetType": {
+        "type": "string",
+        "enum": [
+          "web_app",
+          "api",
+          "llm_chatbot",
+          "windows_ad_server",
+          "windows_server",
+          "linux_host",
+          "firewall",
+          "database",
+          "mobile_backend"
+        ],
+        "title": "AssetType"
       },
       "Containment": {
         "properties": {
@@ -944,6 +1110,60 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "Identity": {
+        "properties": {
+          "identity_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Identity Id"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Username"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Display Name"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Role"
+          },
+          "privileged": {
+            "type": "boolean",
+            "title": "Privileged"
+          },
+          "asset_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Asset Ids"
+          },
+          "synthetic": {
+            "type": "boolean",
+            "const": true,
+            "title": "Synthetic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "identity_id",
+          "username",
+          "display_name",
+          "role",
+          "privileged",
+          "asset_ids",
+          "synthetic"
+        ],
+        "title": "Identity",
+        "description": "An invented user or service account. No passwords and no real people."
       },
       "Incident": {
         "properties": {
@@ -1123,6 +1343,16 @@
         "additionalProperties": false,
         "type": "object",
         "title": "IncidentUpdate"
+      },
+      "NetworkZone": {
+        "type": "string",
+        "enum": [
+          "dmz",
+          "internal",
+          "user_lan",
+          "management"
+        ],
+        "title": "NetworkZone"
       },
       "Run": {
         "properties": {

@@ -14,7 +14,9 @@
     "business_owner": "Head of Infrastructure (synthetic)",
     "network_zone": "dmz",
     "dependencies": [],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 30,
+    "wrt_minutes": 15
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000002",
@@ -35,7 +37,9 @@
       "a1000000-0000-4000-8000-000000000001",
       "a1000000-0000-4000-8000-000000000003"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 30,
+    "wrt_minutes": 15
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000003",
@@ -56,7 +60,9 @@
       "a1000000-0000-4000-8000-000000000006",
       "a1000000-0000-4000-8000-000000000008"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 30,
+    "wrt_minutes": 15
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000004",
@@ -78,7 +84,9 @@
       "a1000000-0000-4000-8000-000000000001",
       "a1000000-0000-4000-8000-000000000003"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 120,
+    "wrt_minutes": 60
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000005",
@@ -100,7 +108,9 @@
       "a1000000-0000-4000-8000-000000000001",
       "a1000000-0000-4000-8000-000000000007"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 120,
+    "wrt_minutes": 60
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000006",
@@ -117,7 +127,9 @@
     "business_owner": "Head of IT Operations (synthetic)",
     "network_zone": "internal",
     "dependencies": [],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 30,
+    "wrt_minutes": 15
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000007",
@@ -136,7 +148,9 @@
     "dependencies": [
       "a1000000-0000-4000-8000-000000000006"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 120,
+    "wrt_minutes": 60
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000008",
@@ -156,7 +170,9 @@
     "dependencies": [
       "a1000000-0000-4000-8000-000000000006"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 60,
+    "wrt_minutes": 30
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000009",
@@ -175,7 +191,9 @@
     "dependencies": [
       "a1000000-0000-4000-8000-000000000006"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 240,
+    "wrt_minutes": 120
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000010",
@@ -195,7 +213,9 @@
     "dependencies": [
       "a1000000-0000-4000-8000-000000000006"
     ],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 240,
+    "wrt_minutes": 120
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000011",
@@ -212,7 +232,9 @@
     "business_owner": "SOC Manager (synthetic)",
     "network_zone": "management",
     "dependencies": [],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 30,
+    "wrt_minutes": 15
   },
   {
     "asset_id": "a1000000-0000-4000-8000-000000000012",
@@ -229,6 +251,8 @@
     "business_owner": "Engineering Lead (synthetic)",
     "network_zone": "user_lan",
     "dependencies": [],
-    "created_at": "2026-12-14T00:00:00Z"
+    "created_at": "2026-12-14T00:00:00Z",
+    "rto_minutes": 720,
+    "wrt_minutes": 360
   }
 ]
