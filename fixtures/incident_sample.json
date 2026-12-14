@@ -1,0 +1,30 @@
+{
+  "incident_id": "c1000000-0000-4000-8000-000000000001",
+  "exercise_run_id": null,
+  "asset_id": "a1000000-0000-4000-8000-000000000002",
+  "alert_type": "sql_injection_attempt",
+  "mitre_attack_id": "T1190",
+  "confidence": 0.93,
+  "xai_explanation": {
+    "top_features": [
+      {
+        "name": "sql_keywords_in_query",
+        "contribution": 0.61
+      }
+    ],
+    "evidence": [
+      "synthetic web log line with OR 1=1"
+    ],
+    "rationale": "Query text matches an injection pattern."
+  },
+  "first_event_at": "2026-12-01T10:04:00Z",
+  "detected_at": "2026-12-01T10:05:30Z",
+  "contained_at": "2026-12-01T10:12:00Z",
+  "resolved_at": null,
+  "containment": {
+    "action": "block_ip",
+    "status": "executed",
+    "approved_by": "soc-lead (synthetic)",
+    "tier": 1
+  }
+}

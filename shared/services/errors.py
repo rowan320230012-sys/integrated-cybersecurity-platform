@@ -10,9 +10,18 @@ CODES = {401: "UNAUTHORIZED", 403: "FORBIDDEN", 404: "NOT_FOUND",
          409: "CONFLICT", 422: "VALIDATION_ERROR"}
 
 
-def error(request: Request, status: int, message: str, details: list | None = None):
+class ApiError(HTTPException):
+    """An error with its own code, e.g. UNVERIFIED_FINDING."""
+
+    def __init__(self, status: int, code: str, message: str, details: list | None = None):
+        super().__init__(status, message)
+        self.code, self.details = code, details
+
+
+def error(request: Request, status: int, message: str, details: list | None = None,
+          code: str | None = None):
     return JSONResponse(status_code=status, content={
-        "error": {"code": CODES.get(status, "ERROR"), "message": message,
+        "error": {"code": code or CODES.get(status, "ERROR"), "message": message,
                   "details": details or []},
         "request_id": request.state.request_id,
     })
@@ -28,7 +37,8 @@ def install_errors(app: FastAPI) -> None:
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
-        return error(request, exc.status_code, str(exc.detail))
+        return error(request, exc.status_code, str(exc.detail),
+                     getattr(exc, "details", None), getattr(exc, "code", None))
 
     @app.exception_handler(RequestValidationError)
     async def invalid_input(request: Request, exc: RequestValidationError):

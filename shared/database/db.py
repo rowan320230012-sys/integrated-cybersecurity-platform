@@ -37,6 +37,31 @@ class AuditLog(Base):
     request_id: Mapped[str]
 
 
+class Finding(Base):
+    __tablename__ = "findings"
+    record_id: Mapped[str] = mapped_column(String(36), primary_key=True)  # finding_id
+    asset_id: Mapped[str] = mapped_column(String(36), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    detected_at: Mapped[str]
+    received_at: Mapped[str] = mapped_column(index=True)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class Incident(Base):
+    __tablename__ = "incidents"
+    record_id: Mapped[str] = mapped_column(String(36), primary_key=True)  # incident_id
+    asset_id: Mapped[str] = mapped_column(String(36), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(36), index=True)
+    detected_at: Mapped[str]
+    received_at: Mapped[str] = mapped_column(index=True)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+def sortable(moment: datetime) -> str:
+    """Fixed-width UTC text, so that text order equals time order."""
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+
+
 def init_db() -> None:
     Base.metadata.create_all(engine)
 

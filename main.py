@@ -7,7 +7,7 @@ load_dotenv()  # must run before the imports below read the environment
 from fastapi import Depends, FastAPI
 
 from shared.database.db import init_db
-from shared.routers import admin, assets, exercises
+from shared.routers import admin, assets, exercises, findings, incidents, timeline
 from shared.services.asset_registry import load_assets
 from shared.services.auth import current_role
 from shared.services.errors import install_errors
@@ -29,6 +29,9 @@ app = FastAPI(
 install_errors(app)
 app.include_router(assets.router, dependencies=[Depends(current_role)])
 app.include_router(exercises.router)
+app.include_router(timeline.router)
+app.include_router(findings.router)
+app.include_router(incidents.router)
 app.include_router(admin.router)
 
 
