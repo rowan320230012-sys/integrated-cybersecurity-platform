@@ -1,0 +1,32 @@
+name: Tests and Docker smoke test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - name: Create throwaway keys
+        run: python scripts/make_env.py
+      - name: Build and start the container
+        run: docker compose up -d --build --wait
+      - name: Gate 2 smoke test
+        run: python scripts/smoke_gate2.py
+      - name: Chaos checks
+        run: python scripts/chaos.py
+      - name: Show logs
+        if: always()
+        run: docker compose logs

@@ -1,23 +1,32 @@
+import asyncio
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from dotenv import load_dotenv
 
 load_dotenv()  # must run before the imports below read the environment
 
 from fastapi import Depends, FastAPI
+from fastapi.responses import FileResponse
 
 from shared.database.db import init_db
 from shared.routers import admin, assets, exercises, findings, incidents, timeline
 from shared.services.asset_registry import load_assets
 from shared.services.auth import current_role
 from shared.services.errors import install_errors
+from shared.services.notify import worker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     load_assets()  # fail at startup if the registry is broken
     init_db()
+    url = os.getenv("GRC_URL")  # leave empty when there is no GRC service (standalone)
+    task = asyncio.create_task(worker(url)) if url else None
     yield
+    if task:
+        task.cancel()
 
 
 app = FastAPI(
@@ -38,6 +47,16 @@ app.include_router(admin.router)
 @app.get("/")
 def home():
     return {"message": "Integrated Cybersecurity Platform is running!"}
+
+
+@app.get("/api/v1/me", tags=["Admin"])
+def me(role: str = Depends(current_role)):
+    return {"role": role}
+
+
+@app.get("/workspace", include_in_schema=False)
+def workspace():
+    return FileResponse(Path(__file__).parent / "shared" / "web" / "workspace.html")
 
 
 @app.get("/health")

@@ -57,6 +57,17 @@ class Incident(Base):
     data: Mapped[dict] = mapped_column(JSON)
 
 
+class Outbox(Base):
+    """Notifications waiting to be delivered to GRC."""
+    __tablename__ = "outbox"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str]                      # "finding" or "incident"
+    payload: Mapped[dict] = mapped_column(JSON)
+    attempts: Mapped[int] = mapped_column(default=0)
+    next_try_at: Mapped[str]
+    delivered_at: Mapped[str | None]
+
+
 def sortable(moment: datetime) -> str:
     """Fixed-width UTC text, so that text order equals time order."""
     return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")

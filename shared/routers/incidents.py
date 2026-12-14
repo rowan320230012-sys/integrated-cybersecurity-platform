@@ -12,6 +12,7 @@ from shared.routers.exercises import audit
 from shared.services.asset_registry import load_assets
 from shared.services.auth import current_role, require
 from shared.services.errors import ApiError
+from shared.services.notify import queue
 from shared.services.records import check_references, query
 
 router = APIRouter(prefix="/api/v1/incidents", tags=["API-04 Incidents"])
@@ -58,6 +59,7 @@ def post_incident(incident: Incident, request: Request, response: Response,
             detected_at=db.sortable(incident.detected_at),
             received_at=db.sortable(db.datetime.now(db.timezone.utc))))
         audit(session, request, role, "incident.create", key)
+        queue(session, "incident", data)
         session.commit()
     return {"incident": data, "warnings": warnings}
 
@@ -84,6 +86,7 @@ def update_incident(incident_id: UUID, change: IncidentUpdate, request: Request,
     row.data = data
     row.received_at = db.sortable(db.datetime.now(db.timezone.utc))  # GRC polls again
     audit(session, request, role, "incident.update", str(incident_id))
+    queue(session, "incident", data)
     session.commit()
     return {"incident": data, "warnings": warnings}
 

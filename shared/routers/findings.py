@@ -11,6 +11,7 @@ from shared.models.finding import Finding
 from shared.routers.exercises import audit
 from shared.services.auth import current_role, require
 from shared.services.errors import ApiError
+from shared.services.notify import queue
 from shared.services.records import check_references, query
 from shared.services.sarif import findings_from_sarif
 
@@ -56,6 +57,7 @@ def post_findings(request: Request, response: Response, body: dict = Body(...),
                 received_at=db.sortable(db.datetime.now(db.timezone.utc))))
             session.flush()
             audit(session, request, role, "finding.create", key)
+            queue(session, "finding", data)
             created += 1
         stored.append(data)
     session.commit()

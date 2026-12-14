@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace</title>
+<style>
+ body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:1000px;padding:0 1rem}
+ input,button{font-size:1rem;padding:.4rem .6rem}
+ table{border-collapse:collapse;width:100%;font-size:.9rem}
+ th,td{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;vertical-align:top}
+ th{background:#f2f2f2}
+</style>
+</head>
+<body>
+<h1>Workspace</h1>
+<p><input id="key" type="password" placeholder="API key" autocomplete="off">
+<button id="go">Sign in</button> <strong id="who"></strong></p>
+<div id="panels"></div>
+<script>
+const PANELS = {
+  assets:    ["Assets", "/api/v1/assets/profile", ["hostname","criticality_tier","ip_or_url","mtd_minutes","rpo_minutes"]],
+  findings:  ["Verified findings", "/api/v1/findings", ["detected_at","severity","title","cvss_score"]],
+  incidents: ["Incidents", "/api/v1/incidents", ["detected_at","alert_type","confidence","mttd_sec","mttc_sec","mttr_sec"]],
+  audit:     ["Audit log", "/api/v1/admin/audit", ["at","role","action","entity_id"]]
+};
+const VIEWS = {
+  red_operator: ["Red Operator", ["assets","findings"]],
+  soc_analyst:  ["SOC Analyst", ["incidents","assets"]],
+  ciso:         ["CISO / Risk Owner", ["findings","incidents","assets","audit"]],
+  admin:        ["Administrator", ["audit","assets","findings","incidents"]]
+};
+// textContent only: findings contain attack strings that must never run as HTML.
+function cell(tag, text){ const e = document.createElement(tag); e.textContent = text ?? ""; return e; }
+async function get(path, key){
+  const reply = await fetch(path, {headers: {"X-API-Key": key}});
+  if (!reply.ok) throw new Error(reply.status);
+  return reply.json();
+}
+document.getElementById("go").onclick = async () => {
+  const key = document.getElementById("key").value.trim();
+  const who = document.getElementById("who"), panels = document.getElementById("panels");
+  panels.replaceChildren();
+  try {
+    const [title, names] = VIEWS[(await get("/api/v1/me", key)).role];
+    who.textContent = title;
+    for (const name of names){
+      const [heading, path, columns] = PANELS[name];
+      const rows = await get(path, key);
+      const table = document.createElement("table"), head = table.insertRow();
+      columns.forEach(c => head.appendChild(cell("th", c)));
+      rows.forEach(r => { const tr = table.insertRow(); columns.forEach(c => tr.appendChild(cell("td", r[c]))); });
+      panels.append(cell("h2", `${heading} (${rows.length})`), table);
+    }
+  } catch (error) { who.textContent = "Sign-in failed (" + error.message + ")"; }
+};
+</script>
+</body>
+</html>
