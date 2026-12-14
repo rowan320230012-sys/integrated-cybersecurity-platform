@@ -1,14 +1,22 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from dotenv import load_dotenv
 
-from shared.routers import assets
+load_dotenv()  # must run before the imports below read the environment
+
+from fastapi import Depends, FastAPI
+
+from shared.database.db import init_db
+from shared.routers import admin, assets, exercises
 from shared.services.asset_registry import load_assets
+from shared.services.auth import current_role
+from shared.services.errors import install_errors
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     load_assets()  # fail at startup if the registry is broken
+    init_db()
     yield
 
 
@@ -18,7 +26,10 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
-app.include_router(assets.router)
+install_errors(app)
+app.include_router(assets.router, dependencies=[Depends(current_role)])
+app.include_router(exercises.router)
+app.include_router(admin.router)
 
 
 @app.get("/")
