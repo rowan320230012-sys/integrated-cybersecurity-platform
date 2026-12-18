@@ -22,3 +22,5 @@ Proposed by M01 on 2026-12-14. Not yet approved by the Red, Blue and GRC owners:
 5. GRC reads with GET requests first; webhooks (`GRC_URL`) can be added later.
 6. Integrated tests run on one laptop.
 7. First joint test: date to be agreed once each part can send one message.
+8. Scenario: an invented online payments company (see `scenario.md`).
+9. Standalone first: each subject must work completely alone with sample files from `fixtures/`, because each is graded on its own. The shared formats are used from the start (interoperability is graded in every course). Integration through this API is added after each part works alone and never at the cost of finishing it (SRS A-04).

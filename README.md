@@ -27,3 +27,6 @@ python scripts/chaos.py         # server must be running
 
 Secret scanning needs gitleaks installed, then `pre-commit install`.
 To send notifications to GRC, set `GRC_URL` in `.env`.
+
+## Standalone first, integration last
+Red, Blue and GRC are each built and defended on their own, using sample files from `fixtures/` and the shared formats. This shared API is the integration step, added after each part works alone and never at the cost of finishing it. Scenario: see `docs/scenario.md`.
