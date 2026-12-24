@@ -18,10 +18,11 @@ erDiagram
 | `findings` | A verified Red finding | `data` is the full message. Same ID with other content is refused |
 | `incidents` | The newest known state of a Blue incident | `data` is the full message. Updated when the incident changes |
 | `risk_findings`, `risk_incidents` | A link between a risk and its evidence | |
-| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding or incident ID |
+| `bia_assessments` | Recovery times chosen for an asset | Append-only in the code. CHECK constraints refuse RTO + WRT > MTD and invalid minutes. An asset without a row uses the times in `fixtures/assets.json` |
+| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident or asset ID |
 
 - The newest `risk_assessments` row is the current level. There is no separate copy that could disagree.
-- `risk_assessments` and `audit_log` are append-only **in the code**. The database does not enforce it.
+- `risk_assessments`, `bia_assessments` and `audit_log` are append-only **in the code**. The database does not enforce it.
 - Times are stored in UTC.
 - Changes to risks on one asset run one at a time (PostgreSQL advisory lock), so events that arrive together see each other.
 - `alembic_version` belongs to Alembic. `GET /health` shows the current migration.

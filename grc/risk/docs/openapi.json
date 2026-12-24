@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, NIST-based inherent risk, Red findings, residual risk.",
-    "version": "0.4.0"
+    "description": "M10, M11, M12. So far: risk register, NIST-based inherent risk, Red findings, residual risk, BIA.",
+    "version": "0.5.0"
   },
   "paths": {
     "/health": {
@@ -818,6 +818,159 @@
           }
         ]
       }
+    },
+    "/api/v1/bia/assess": {
+      "post": {
+        "tags": [
+          "BIA"
+        ],
+        "summary": "Assess",
+        "description": "Refused with RECOVERY_EXCEEDS_MTD if RTO + WRT is more than MTD.",
+        "operationId": "assess_api_v1_bia_assess_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BiaCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BiaRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bia": {
+      "get": {
+        "tags": [
+          "BIA"
+        ],
+        "summary": "Current",
+        "operationId": "current_api_v1_bia_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BiaCurrent"
+                  },
+                  "type": "array",
+                  "title": "Response Current Api V1 Bia Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/bia/{asset_id}/history": {
+      "get": {
+        "tags": [
+          "BIA"
+        ],
+        "summary": "History",
+        "operationId": "history_api_v1_bia__asset_id__history_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BiaRead"
+                  },
+                  "title": "Response History Api V1 Bia  Asset Id  History Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1065,6 +1218,152 @@
           "request_id"
         ],
         "title": "AuditRead"
+      },
+      "BiaCreate": {
+        "properties": {
+          "mtd_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Mtd Minutes"
+          },
+          "rto_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Rto Minutes"
+          },
+          "wrt_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Wrt Minutes"
+          },
+          "rpo_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Rpo Minutes"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mtd_minutes",
+          "rto_minutes",
+          "wrt_minutes",
+          "rpo_minutes",
+          "asset_id",
+          "rationale"
+        ],
+        "title": "BiaCreate"
+      },
+      "BiaCurrent": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "registry",
+              "assessment"
+            ],
+            "title": "Source"
+          },
+          "times": {
+            "$ref": "#/components/schemas/RecoveryTimes"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "source",
+          "times",
+          "timeline"
+        ],
+        "title": "BiaCurrent",
+        "description": "The times in use for an asset, and where they come from."
+      },
+      "BiaRead": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "mtd_minutes": {
+            "type": "integer",
+            "title": "Mtd Minutes"
+          },
+          "rto_minutes": {
+            "type": "integer",
+            "title": "Rto Minutes"
+          },
+          "wrt_minutes": {
+            "type": "integer",
+            "title": "Wrt Minutes"
+          },
+          "rpo_minutes": {
+            "type": "integer",
+            "title": "Rpo Minutes"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "asset_id",
+          "mtd_minutes",
+          "rto_minutes",
+          "wrt_minutes",
+          "rpo_minutes",
+          "timeline",
+          "rationale",
+          "role",
+          "created_at"
+        ],
+        "title": "BiaRead"
       },
       "ChainStep": {
         "properties": {
@@ -1692,6 +1991,43 @@
         ],
         "title": "NistInputs"
       },
+      "RecoveryTimes": {
+        "properties": {
+          "mtd_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Mtd Minutes"
+          },
+          "rto_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Rto Minutes"
+          },
+          "wrt_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Wrt Minutes"
+          },
+          "rpo_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Rpo Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mtd_minutes",
+          "rto_minutes",
+          "wrt_minutes",
+          "rpo_minutes"
+        ],
+        "title": "RecoveryTimes"
+      },
       "ResidualChange": {
         "properties": {
           "risk_id": {
@@ -1933,6 +2269,29 @@
           "elevation_of_privilege"
         ],
         "title": "Stride"
+      },
+      "Timeline": {
+        "properties": {
+          "recovery_minutes": {
+            "type": "integer",
+            "title": "Recovery Minutes"
+          },
+          "margin_minutes": {
+            "type": "integer",
+            "title": "Margin Minutes"
+          },
+          "valid": {
+            "type": "boolean",
+            "title": "Valid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recovery_minutes",
+          "margin_minutes",
+          "valid"
+        ],
+        "title": "Timeline"
       },
       "ValidationError": {
         "properties": {

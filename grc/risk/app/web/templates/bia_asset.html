@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}BIA: {{ asset.hostname }}{% endblock %}
+{% block content %}
+<h1>BIA: {{ asset.hostname }}</h1>
+<section>
+  <h2>Assess</h2>
+  <form method="post" action="/ui/bia/{{ asset.asset_id }}">
+    {% for name, text, least in [('mtd_minutes', 'MTD: longest acceptable outage', 1), ('rto_minutes', 'RTO: time to restore the system', 1), ('wrt_minutes', 'WRT: time to check it and resume work', 0), ('rpo_minutes', 'RPO: how far back data may be lost (not part of the sum)', 0)] %}
+    <label>{{ text }}, in minutes <input type="number" name="{{ name }}" required min="{{ least }}" step="1" value="{{ values[name] }}"></label>{% endfor %}
+    <label>Reason for these times <textarea name="rationale" required maxlength="5000" rows="3">{{ values.rationale or '' }}</textarea></label>
+    <button>Save BIA</button>
+  </form>
+</section>
+<section>
+  <h2>History</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>When</th><th>RTO + WRT</th><th>MTD</th><th>Margin</th><th>RPO</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>{% for row in history %}
+      <tr><td>{{ row.created_at|when }}</td><td>{{ row.rto_minutes }} + {{ row.wrt_minutes }} = {{ row.timeline.recovery_minutes }}</td><td>{{ row.mtd_minutes }}</td>
+        <td>{{ row.timeline.margin_minutes }}</td><td>{{ row.rpo_minutes }}</td><td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}
+    </tbody>
+  </table>{% else %}<p>Not assessed yet. The form shows the times from the shared registry.</p>{% endif %}
+</section>
+{% endblock %}

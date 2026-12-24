@@ -1,4 +1,4 @@
-# Defense notes: stages 0 to 3
+# Defense notes: stages 0 to 4
 
 ## The path of one finding
 1. `app/api/findings.py`: checks the key, and Pydantic checks the format with M01's `Finding` model.
@@ -17,6 +17,14 @@ A person chooses: initiation Moderate, adverse impact Low, impact High.
 | After a verified finding | Moderate, **Very High** = High | High, High = High | Inherent **High** |
 | After an executed containment | **Low**, Very High = Moderate | Moderate, High = Moderate | Residual **Moderate** |
 
+## BIA example (M12-01)
+MTD is 60 minutes.
+
+| RTO | WRT | Sum | Result |
+|---|---|---|---|
+| 45 | 15 | 60 | Accepted, margin 0: the rule allows equal |
+| 45 | 16 | 61 | Refused, nothing saved |
+
 ## Likely questions
 
 | Question | Short answer |
@@ -27,6 +35,8 @@ A person chooses: initiation Moderate, adverse impact Low, impact High.
 | What if the same message comes twice? | Identical: ignored. Finding with other content: refused with 409. Incident with other content: an update |
 | What if an older incident version arrives late? | Ignored if it lacks a time we already have. Otherwise we cannot tell without `updated_at` (Q9) |
 | What if the attack works again after containment? | A linked finding with the same ATT&CK ID detected later stops the containment from counting |
+| Why is RPO not in the sum? | RTO and WRT are time after the outage. RPO looks back from the outage: how much data may be lost |
+| What if someone skips your code and writes to the database? | The database has the same rule as a CHECK constraint and refuses |
 | Does an AI decide the level? | No. A person chooses the inputs and plain tested code does the lookup (SRS A-03) |
 | Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
 | Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |

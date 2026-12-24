@@ -1,4 +1,5 @@
 """Screens for the CISO (ADR 0003). They use the same services and rules as the API."""
+import re
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
@@ -14,8 +15,9 @@ from grc.risk.app.domain.methodologies import METHODS
 from grc.risk.app.domain.methodologies.nist import Level
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
+from grc.risk.app.schemas.bia import BiaCreate
 from grc.risk.app.schemas.risk import RiskCreate
-from grc.risk.app.services import assessments, findings, incidents, risk_register
+from grc.risk.app.services import assessments, bia, findings, incidents, risk_register
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -177,6 +179,42 @@ def findings_page(request: Request, session: Db, role: Role):
 def assets_page(request: Request, session: Db, role: Role):
     return show(request, "assets.html", role=role, assets=load_assets().values(),
                 risks=risk_register.list_risks(session, None, PAGE, 0))
+
+
+@router.get("/bia")
+def bia_page(request: Request, session: Db, role: Role):
+    return show(request, "bia.html", role=role, rows=bia.current(session))
+
+
+def _bia_asset(request: Request, session: Db, role: str, asset_id: UUID, status: int = 200,
+               values: dict | None = None, **more):
+    asset = bia.get_asset(asset_id)
+    rows = bia.history(session, asset_id, PAGE, 0)
+    origin = rows[0] if rows else asset
+    return show(request, "bia_asset.html", status, role=role, asset=asset, history=rows,
+                values=values or {name: getattr(origin, name) for name in bia.TIMES}, **more)
+
+
+@router.get("/bia/{asset_id}")
+def bia_asset_page(request: Request, session: Db, role: Role, asset_id: UUID):
+    return _bia_asset(request, session, role, asset_id)
+
+
+@router.post("/bia/{asset_id}")
+def bia_assess(request: Request, session: Db, role: Role, asset_id: UUID,
+               mtd_minutes: Annotated[str, Form()] = "", rto_minutes: Annotated[str, Form()] = "",
+               wrt_minutes: Annotated[str, Form()] = "", rpo_minutes: Annotated[str, Form()] = "",
+               rationale: Annotated[str, Form()] = ""):
+    typed = {"mtd_minutes": mtd_minutes, "rto_minutes": rto_minutes, "wrt_minutes": wrt_minutes,
+             "rpo_minutes": rpo_minutes, "rationale": rationale}
+    # A form sends text. Only whole numbers are converted; the model refuses the rest.
+    form = {name: int(text) if name in bia.TIMES and re.fullmatch(r"-?[0-9]{1,9}", text) else text
+            for name, text in typed.items()}
+    try:
+        bia.assess(session, BiaCreate(asset_id=asset_id, **form), role, request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _bia_asset(request, session, role, asset_id, 422, typed, error=problem(error))
+    return go(f"/ui/bia/{asset_id}")
 
 
 @router.get("/methods")

@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 3 done, except patching.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, and executed Blue containments that lower residual risk, with screens for all of these.
-Patching outcomes, the other methods, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: Stage 4 done, except patching from Stage 3.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, executed Blue containments that lower residual risk, and the BIA rule RTO + WRT <= MTD, with screens for all of these.
+Patching outcomes, the other methods, treatments and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -65,6 +65,8 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `POST /webhooks/incident` | Receive an incident or its update. Same keys as for findings |
 | `GET /api/v1/incidents?unlinked=true` | Incidents that match no risk and need a person |
 | `POST /api/v1/risks/{risk_id}/incidents` | Link an incident by hand |
+| `POST /api/v1/bia/assess` | Save recovery times; refused if RTO + WRT > MTD |
+| `GET /api/v1/bia`, `GET /api/v1/bia/{asset_id}/history` | Times in use for every asset, and earlier ones |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## How the NIST-based level is found
@@ -109,6 +111,9 @@ After the finding above, run:
 ```
 .venv\Scripts\python.exe -m grc.risk.scripts.send_sample_incident
 ```
+
+## Recovery times (M12-01)
+The rule comes from the SRS: **RTO + WRT <= MTD**. Equal is accepted, one minute more is refused. RPO is stored and shown, but never added. Assets start with the times in `fixtures/assets.json`; a saved BIA replaces them here and does not change that file.
 
 ## Test
 ```

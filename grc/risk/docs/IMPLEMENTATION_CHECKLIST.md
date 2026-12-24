@@ -39,7 +39,9 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] `DATABASE.md`, `TEST_REPORT.md`, `DEFENSE_NOTES.md`, `openapi.json`
 
 ## Stage 4: M12-01 (P0)
-- [ ] `RTO + WRT <= MTD`, RPO separate
+- [x] `RTO + WRT <= MTD` in the code and as a database constraint; RPO separate
+- [x] Invalid input refused; a plan that breaks the rule is never saved, and the attempt is audited
+- [x] BIA screen and history per asset
 
 ## Stage 5: M11-03 (P0) and M11-01
 - [ ] Four treatments; acceptance locked until the CISO signs

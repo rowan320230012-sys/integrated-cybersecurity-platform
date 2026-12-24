@@ -2,9 +2,11 @@
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
-from sqlalchemy import (JSON, DateTime, ForeignKey, MetaData, String, Text, TypeDecorator, event,
-                        select)
+from sqlalchemy import (JSON, CheckConstraint, DateTime, ForeignKey, MetaData, String, Text,
+                        TypeDecorator, event, select)
 from sqlalchemy.orm import DeclarativeBase, Mapped, column_property, mapped_column, relationship
+
+from grc.risk.app.domain.bia import RecoveryTimes, Timeline, check
 
 
 def utc_now() -> datetime:
@@ -131,6 +133,29 @@ class RiskIncident(Base):
     linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
+class BiaAssessment(Base):
+    """Recovery times of an asset. History: one row per assessment, never changed."""
+    __tablename__ = "bia_assessments"
+    __table_args__ = (
+        CheckConstraint("rto_minutes + wrt_minutes <= mtd_minutes", name="recovery_within_mtd"),
+        CheckConstraint("mtd_minutes > 0 AND rto_minutes > 0 AND wrt_minutes >= 0 "
+                        "AND rpo_minutes >= 0", name="valid_minutes"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    mtd_minutes: Mapped[int]
+    rto_minutes: Mapped[int]
+    wrt_minutes: Mapped[int]
+    rpo_minutes: Mapped[int]
+    rationale: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+    @property
+    def timeline(self) -> Timeline:
+        return check(RecoveryTimes(mtd_minutes=self.mtd_minutes, rto_minutes=self.rto_minutes,
+                                   wrt_minutes=self.wrt_minutes, rpo_minutes=self.rpo_minutes))
+
+
 def _newest(column):
     """Read-only: the value from the newest assessment, or None if never assessed."""
     return column_property(
@@ -147,5 +172,7 @@ Risk.residual_level = _newest(RiskAssessment.residual_level)
 @event.listens_for(AuditLog, "before_delete")
 @event.listens_for(RiskAssessment, "before_update")
 @event.listens_for(RiskAssessment, "before_delete")
+@event.listens_for(BiaAssessment, "before_update")
+@event.listens_for(BiaAssessment, "before_delete")
 def _append_only(mapper, connection, target):
     raise RuntimeError(f"{target.__tablename__} rows cannot be changed or deleted")

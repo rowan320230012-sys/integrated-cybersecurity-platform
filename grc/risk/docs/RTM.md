@@ -4,7 +4,7 @@ Source: course SRS v2.0. The wording below is a summary; the SRS decides.
 Baseline of the shared code: `main` at `f7d7e9d`.
 
 Status values: `Not started`, `In progress`, `Implemented`, `Verified` (tests ran and passed).
-Endpoints and modules of rows marked `Not started` are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Built for M10-04: `POST /webhooks/incident`, `GET /incidents`, `POST /risks/{id}/incidents`; tests in `tests/test_incidents_api.py`. Screens for all are in `app/web/`; tests in `tests/test_pages.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
+Endpoints and modules of rows marked `Not started` are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Built for M10-04: `POST /webhooks/incident`, `GET /incidents`, `POST /risks/{id}/incidents`; tests in `tests/test_incidents_api.py`. Built for M12-01: `POST /bia/assess`, `GET /bia`, `GET /bia/{asset_id}/history`. Screens for all are in `app/web/`; tests in `tests/test_pages.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
 
 ## Mandatory features (4 x P0, 7 x P1)
 
@@ -17,7 +17,7 @@ Endpoints and modules of rows marked `Not started` are **planned**. The foundati
 | M11-01 | P1 | Mitigate, Transfer, Avoid, Accept workflows for every risk register entry | 419-2 | `services/treatments` | `POST /risks/{id}/treatments` | Each strategy has its own required fields and states | 5 | | Not started |
 | M11-02 | P1 | Deterministic optimizer selects the highest risk-reduction portfolio within the budget cap | 419-2 | `domain/optimizer` | `POST /treatments/optimize` | Equals brute force on small cases; cost never exceeds budget; same input gives same output | 6 | Q4, Q10 | Not started |
 | M11-03 | **P0** | Acceptances and policy exceptions stay `PENDING_CISO_APPROVAL` until an authorized Risk Owner/CISO records a signed rationale | 419-2 | `services/approvals`, `security` | `POST /approvals/{id}/decision` | No path skips the state; wrong role or empty rationale is refused; decision is audited | 5 | Q2, Q3 | Not started |
-| M12-01 | **P0** | `RTO + WRT <= MTD` is a hard rule; RPO tracked independently; invalid input rejected | 419-2 | `domain/bia` | `POST /bia/assess` | Equal passes; one minute over fails; negative or missing values fail; RPO never enters the sum | 4 | | Not started |
+| M12-01 | **P0** | `RTO + WRT <= MTD` is a hard rule; RPO tracked independently; invalid input rejected | 419-2 | `domain/bia`, `services/bia`; tests `test_bia.py` | `POST /bia/assess` | Equal passes; one minute over fails; negative or missing values fail; RPO never enters the sum | 4 | | Verified standalone |
 | M12-02 | P1 | Recommend Cold, Warm, Hot, Mirrored or Shared site from MTD and budget; flag vague or unenforceable SLA clauses | 419-2 | `services/recovery`, `services/sla` | `POST /recovery/recommend`, `POST /vendors/{id}/sla` | "No feasible site" is reported; clear and vague sample clauses are told apart | 8 | Q4 | Not started |
 | M12-03 | P1 | CSIRT role matrix and live countdowns for GDPR (72 h) and Egypt PDPL duties | 419-2 | `services/csirt` | `POST /incidents/{id}/breach-clocks` | Fixed test clock before, at and after the deadline | 8 | Q6, Q9 | Not started |
 | M12-04 | P1 | Compare MTTD/MTTC/MTTR with SLAs; draft an after-action review with policy recommendations | 419-2 | `services/aar` | `POST /incidents/{id}/aar` | Known timestamps give known results; missing ones show "not available" | 8 | Q4 | Not started |
@@ -28,7 +28,7 @@ Endpoints and modules of rows marked `Not started` are **planned**. The foundati
 |---|---|---|---|---|
 | A-01 | Synthetic data only | Review of `sample_data/`; secret scan | all | In progress |
 | A-03 | An LLM never decides maths or approvals | Calculations are plain tested code; works with no LLM | all | In progress: true for everything built so far |
-| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 3; Integrated not started |
+| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 4; Integrated not started |
 | Gate 2 | Builds with docker-compose on mock fixtures | Own service in `docker-compose.yml` | 9 | Not started |
 | Gate 3 | Chaos tests: timeouts, duplicate events | Tests for duplicate, late and malformed events | 2, 3, 9 | In progress: duplicate, late and malformed events tested for findings and incidents |
 

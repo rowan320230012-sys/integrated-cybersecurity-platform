@@ -1,11 +1,11 @@
 # Test report
 
-Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 3.
+Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 4.
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 124 | 0 |
-| Ours, real PostgreSQL 16 | 109 | 0 |
+| Ours, no database or SQLite | 158 | 0 |
+| Ours, real PostgreSQL 16 | 124 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
@@ -15,6 +15,7 @@ NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 5
 | M10-01, NIST part | `test_nist.py`, `test_assessments_api.py` |
 | M10-03 | `test_findings_api.py` |
 | M10-04, containment part | `test_incidents_api.py` |
+| M12-01 | `test_bia.py` |
 | Risk register, roles, audit log | `test_risks_api.py` |
 | Screens and sign-in | `test_pages.py` |
 | Migrations | `test_migrations.py` |

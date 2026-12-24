@@ -20,3 +20,4 @@ header button { background:transparent; border:1px solid #fff; padding:.2rem .7r
 .change { font-size:1.35rem; display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; }
 .note { color:var(--soft); } .error { background:#fbe3e4; border:1px solid #a4262c; border-radius:4px; padding:.75rem; }
 .top { display:flex; justify-content:space-between; align-items:start; gap:1rem; flex-wrap:wrap; }
+.hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
