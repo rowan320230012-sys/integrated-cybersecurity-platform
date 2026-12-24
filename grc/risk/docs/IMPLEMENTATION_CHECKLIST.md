@@ -22,7 +22,8 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 ## Stage 2: M10-03 (P0)
 - [x] Verified finding raises inherent risk; repeats and unverified findings handled
 - [x] Matching by asset and STRIDE category; a CISO can link other findings by hand
-- [ ] Team confirms the rule in `config/evidence_rules.json` (Q8)
+- [x] Screens for stages 1 and 2: sign-in, register, assessment, before/now, findings, methods, audit log
+- [ ] Team confirms the rule in `config/evidence_rules.json` (Q8a)
 
 ## Stage 3: M10-04 (P0)
 - [ ] Executed containment lowers residual risk; before/after shown
@@ -46,7 +47,7 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] After-action review
 
 ## Stage 9: release
-- [ ] Screens finished
+- [ ] Screens finished for all stages
 - [ ] Dockerfile and `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
 - [ ] Chaos tests
 

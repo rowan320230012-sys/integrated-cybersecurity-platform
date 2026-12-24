@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Risks{% endblock %}
+{% block content %}
+<div class="top"><h1>Risk register</h1><a class="button" href="/ui/risks/new">Add risk</a></div>
+{% if waiting %}<p><a href="/ui/findings">{{ waiting }} finding{{ '' if waiting == 1 else 's' }}</a> not linked to any risk.</p>{% endif %}
+<section>
+{% if risks %}
+  <table>
+    <thead><tr><th>Inherent risk</th><th>Risk</th><th>Asset</th><th>STRIDE</th><th>Owner</th></tr></thead>
+    <tbody>{% for risk in risks %}
+      <tr><td>{{ level(risk.inherent_level) }}</td>
+        <td><a href="/ui/risks/{{ risk.risk_id }}">{{ risk.title }}</a></td>
+        <td>{{ risk.asset_id|hostname }}</td><td>{{ risk.stride|label if risk.stride else '-' }}</td>
+        <td>{{ risk.risk_owner }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% else %}<p>No risks yet. Add the first one.</p>{% endif %}
+</section>
+<p class="note">Highest risk first. This page updates every 5 seconds.</p>
+{% endblock %}

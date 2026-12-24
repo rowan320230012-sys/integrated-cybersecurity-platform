@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
+  <title>{% block title %}{% endblock %} · GRC Risk</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if role %}
+<header>
+  <strong>GRC Risk</strong>
+  <nav aria-label="Main"><a href="/ui/risks">Risks</a> &nbsp; <a href="/ui/findings">Findings</a> &nbsp;
+    <a href="/ui/methods">Methods</a> &nbsp; <a href="/ui/audit">Audit log</a></nav>
+  <form method="post" action="/ui/logout"><span>Role: {{ role }}</span><button>Sign out</button></form>
+</header>
+{% endif %}
+<main>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% block content %}{% endblock %}
+  <p class="note">All data is synthetic.</p>
+</main>
+</body>
+</html>

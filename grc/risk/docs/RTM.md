@@ -4,7 +4,7 @@ Source: course SRS v2.0. The wording below is a summary; the SRS decides.
 Baseline of the shared code: `main` at `f7d7e9d`.
 
 Status values: `Not started`, `In progress`, `Implemented`, `Verified` (tests ran and passed).
-Endpoints and modules below are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
+Endpoints and modules below are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Screens for both are in `app/web/`; tests in `tests/test_pages.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
 
 ## Mandatory features (4 x P0, 7 x P1)
 

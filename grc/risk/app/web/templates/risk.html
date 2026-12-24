@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}{{ risk.title }}{% endblock %}
+{% block content %}
+<h1>{{ risk.title }}</h1>
+<section>
+  <h2>Inherent risk</h2>
+  <p class="change">{% if history|length > 1 %}<span>Before {{ level(history[1].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
+  {% if history %}<p>{{ history[0].rationale }}</p>{% endif %}
+  <p>{{ risk.description }}</p>
+  <p class="note">{{ risk.asset_id|hostname }} · STRIDE: {{ risk.stride|label if risk.stride else 'none' }} · Owner: {{ risk.risk_owner }}</p>
+</section>
+<section>
+  <h2>Assess</h2>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/assess">
+    {% set used = history[0].inputs if history else {} %}
+    {% for name, text, key in [('initiation', 'Likelihood that the threat event is initiated or occurs', 'likelihood_of_initiation_or_occurrence'), ('adverse', 'Likelihood that it then causes adverse impact', 'likelihood_of_adverse_impact'), ('impact', 'Level of impact', 'impact')] %}
+    <label>{{ text }}
+      <select name="{{ name }}" required><option value="">Choose a level</option>
+      {% for value in levels %}<option value="{{ value }}"{% if used[key] == value %} selected{% endif %}>{{ value|label }}</option>{% endfor %}
+      </select></label>{% endfor %}
+    <label>Reason for these levels <textarea name="rationale" required maxlength="5000" rows="3"></textarea></label>
+    <button>Save assessment</button>
+  </form>
+</section>
+<section>
+  <h2>Verified findings</h2>
+  {% if linked %}<ul>{% for f in linked %}<li>{{ f.data.title }} ({{ f.data.cwe }}, {{ f.data.mitre_attack_id }}), found {{ f.detected_at|when }}</li>{% endfor %}</ul>{% else %}<p>No finding is linked.</p>{% endif %}
+  {% if others %}
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/link">
+    <label>Link another finding on this asset
+      <select name="finding_id">{% for f in others %}<option value="{{ f.finding_id }}">{{ f.data.title }} ({{ f.stride|label }})</option>{% endfor %}</select></label>
+    <button>Link finding</button>
+  </form>{% endif %}
+</section>
+<section>
+  <h2>History</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>When</th><th>Level</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>{% for row in history %}
+      <tr><td>{{ row.created_at|when }}</td><td>{{ level(row.inherent_level) }}</td>
+        <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} raised to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
+          {% for s in row.result.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}</td>
+        <td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}
+    </tbody>
+  </table>{% else %}<p>Not assessed yet.</p>{% endif %}
+</section>
+{% endblock %}

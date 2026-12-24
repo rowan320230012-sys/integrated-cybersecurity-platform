@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<section>
+  <table>
+    <thead><tr><th>When</th><th>Role</th><th>Action</th><th>Record</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.at|when }}</td><td>{{ row.role }}</td><td>{{ row.action }}</td><td>{{ row.entity_id }}</td></tr>{% else %}<tr><td colspan="4">Nothing recorded yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</section>
+<p class="note">Newest first, up to 200 rows. The code never changes these rows, but the database does not enforce it.</p>
+{% endblock %}

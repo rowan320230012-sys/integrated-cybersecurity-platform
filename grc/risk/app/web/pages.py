@@ -1,0 +1,184 @@
+"""Screens for the CISO (ADR 0003). They use the same services and rules as the API."""
+from pathlib import Path
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, FastAPI, Form, Request
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import ValidationError
+
+from grc.risk.app.api.risks import Db
+from grc.risk.app.domain.methodologies import METHODS
+from grc.risk.app.domain.methodologies.nist import Level
+from grc.risk.app.ingestion.fixtures import load_assets
+from grc.risk.app.schemas.assessment import AssessmentCreate
+from grc.risk.app.schemas.risk import RiskCreate
+from grc.risk.app.services import assessments, findings, risk_register
+from grc.risk.app.web import auth
+from shared.models.finding import Stride
+from shared.services.errors import ApiError
+
+HERE = Path(__file__).parent
+LEVELS = [level.value for level in Level]
+PAGE = 200  # rows shown per screen
+
+templates = Jinja2Templates(HERE / "templates")
+templates.env.filters["label"] = lambda text: str(text).replace("_", " ").capitalize()
+templates.env.filters["when"] = lambda moment: moment.strftime("%Y-%m-%d %H:%M:%S UTC")
+templates.env.filters["hostname"] = lambda asset_id: load_assets()[asset_id].hostname
+
+public = APIRouter(include_in_schema=False)
+Role = Annotated[str, Depends(auth.signed_in_role)]
+router = APIRouter(prefix="/ui", include_in_schema=False)
+
+
+def show(request: Request, page: str, status: int = 200, **values):
+    return templates.TemplateResponse(request, page, values, status_code=status)
+
+
+def go(path: str) -> RedirectResponse:
+    return RedirectResponse(path, status_code=303)
+
+
+def problem(error: ValidationError | ApiError) -> str:
+    if isinstance(error, ApiError):
+        return str(error.detail)
+    return "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in error.errors())
+
+
+@public.get("/")
+def home():
+    return go("/ui/risks")
+
+
+@public.get("/ui/login")
+def login_page(request: Request):
+    return show(request, "login.html")
+
+
+@public.post("/ui/login")
+def login(request: Request, key: Annotated[str, Form()] = ""):
+    token = auth.sign_in(key)
+    if token is None:
+        return show(request, "login.html", 401, error="This key cannot open the GRC screens.")
+    reply = go("/ui/risks")
+    reply.set_cookie(auth.COOKIE, token, max_age=auth.LIFETIME, httponly=True, samesite="strict")
+    return reply
+
+
+@public.post("/ui/logout")
+def logout(request: Request):
+    auth.sign_out(request)
+    reply = go("/ui/login")
+    reply.delete_cookie(auth.COOKIE)
+    return reply
+
+
+@router.get("/risks")
+def risks_page(request: Request, session: Db, role: Role):
+    rows = sorted(risk_register.list_risks(session, None, PAGE, 0), reverse=True,
+                  key=lambda r: LEVELS.index(r.inherent_level) if r.inherent_level else -1)
+    waiting = len(findings.list_findings(session, True, PAGE, 0))
+    return show(request, "risks.html", role=role, risks=rows, waiting=waiting, refresh=5)
+
+
+def _new_risk(request: Request, role: str, status: int = 200, **values):
+    return show(request, "new_risk.html", status, role=role, assets=load_assets().values(),
+                strides=[s.value for s in Stride], **values)
+
+
+@router.get("/risks/new")
+def new_risk_page(request: Request, role: Role):
+    return _new_risk(request, role)
+
+
+@router.post("/risks/new")
+def new_risk(request: Request, session: Db, role: Role, asset_id: Annotated[str, Form()] = "",
+             title: Annotated[str, Form()] = "", description: Annotated[str, Form()] = "",
+             risk_owner: Annotated[str, Form()] = "", stride: Annotated[str, Form()] = ""):
+    form = {"asset_id": asset_id, "title": title, "description": description,
+            "risk_owner": risk_owner.strip() or None, "stride": stride or None}
+    try:
+        risk = risk_register.create_risk(session, RiskCreate.model_validate(form), role,
+                                         request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _new_risk(request, role, 422, error=problem(error), form=form)
+    return go(f"/ui/risks/{risk.risk_id}")
+
+
+def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int = 200, **values):
+    risk = risk_register.get_risk(session, risk_id)
+    known = [f for f in findings.list_findings(session, False, PAGE, 0)
+             if f.asset_id == risk.asset_id]
+    return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS,
+                history=assessments.history(session, risk_id, PAGE, 0),
+                linked=[f for f in known if risk_id in f.risk_ids],
+                others=[f for f in known if risk_id not in f.risk_ids], **values)
+
+
+@router.get("/risks/{risk_id}")
+def risk_page(request: Request, session: Db, role: Role, risk_id: UUID):
+    return _risk(request, session, role, risk_id)
+
+
+@router.post("/risks/{risk_id}/assess")
+def assess(request: Request, session: Db, role: Role, risk_id: UUID,
+           initiation: Annotated[str, Form()] = "", adverse: Annotated[str, Form()] = "",
+           impact: Annotated[str, Form()] = "", rationale: Annotated[str, Form()] = ""):
+    form = {"method": "nist_sp_800_30", "rationale": rationale, "inputs": {
+        "likelihood_of_initiation_or_occurrence": initiation,
+        "likelihood_of_adverse_impact": adverse, "impact": impact}}
+    try:
+        assessments.assess_risk(session, risk_id, AssessmentCreate.model_validate(form), role,
+                                request.state.request_id)
+    except ValidationError as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.post("/risks/{risk_id}/link")
+def link(request: Request, session: Db, role: Role, risk_id: UUID,
+         finding_id: Annotated[UUID, Form()]):
+    try:
+        findings.link_by_hand(session, risk_id, finding_id, role, request.state.request_id)
+    except ApiError as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.get("/findings")
+def findings_page(request: Request, session: Db, role: Role):
+    return show(request, "findings.html", role=role, refresh=5,
+                findings=findings.list_findings(session, False, PAGE, 0))
+
+
+@router.get("/methods")
+def methods_page(request: Request, role: Role):
+    return show(request, "methods.html", role=role, methods=METHODS.values())
+
+
+@router.get("/audit")
+def audit_page(request: Request, session: Db, role: Role):
+    return show(request, "audit.html", role=role, rows=risk_register.list_audit(session, PAGE, 0))
+
+
+def install_pages(app: FastAPI) -> None:
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    app.include_router(public)
+    app.include_router(router)
+
+    @app.exception_handler(auth.NeedsLogin)
+    async def to_login(request: Request, _: auth.NeedsLogin):
+        return go("/ui/login")
+
+    @app.middleware("http")
+    async def page_headers(request: Request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/ui"):
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'none'; style-src 'self'; form-action 'self'; "
+                "frame-ancestors 'none'; base-uri 'none'")
+            response.headers["Cache-Control"] = "no-store"
+        return response

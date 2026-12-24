@@ -1,6 +1,6 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 2 done.** Risk register, audit log, inherent risk based on NIST SP 800-30, and verified Red findings that raise it.
+**Status: Stage 2 done.** Risk register, audit log, inherent risk based on NIST SP 800-30, and verified Red findings that raise it, with screens for all of these.
 The other methods, Blue updates, residual risk, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
@@ -10,6 +10,7 @@ All data is synthetic (SRS A-01).
 |---|---|
 | `app/main.py`, `app/config.py` | FastAPI app and settings |
 | `app/api/` | Endpoints |
+| `app/web/` | Screens (Jinja2) and browser sign-in |
 | `app/services/` | Rules, and saving a change with its audit row |
 | `app/domain/methodologies/` | Scoring methods: calculation only, no database |
 | `config/` | Method tables with their source |
@@ -45,12 +46,14 @@ python -m venv .venv
 .venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
 ```
 
-Open http://127.0.0.1:8005/docs, press **Authorize** and paste your `GRC_API_KEY`.
+Open http://127.0.0.1:8005 and sign in with your `GRC_API_KEY`. The screens work with the network off.
+The API page, http://127.0.0.1:8005/docs, needs the internet because FastAPI loads its design from there. Press **Authorize** and paste the same key.
 Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
 
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Database reachable and migrated? No key needed |
+| `GET /api/v1/assets` | The shared assets, from `fixtures/assets.json` |
 | `POST /api/v1/risks` | Create a risk register entry |
 | `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |
 | `GET /api/v1/methodologies` | Methods with their tables and source |
@@ -81,11 +84,13 @@ Our own rule (team assumption, in `config/evidence_rules.json`), not from the SR
 
 An identical repeat changes nothing. A risk already at its highest level stays there, and the finding is kept as evidence.
 
-To try it: create a risk on `web-portal-01` with stride `information_disclosure`, assess it, then run:
+To try it: on the screens, add a risk on `web-portal-01` with stride `information_disclosure`, assess it, then run:
 
 ```
 .venv\Scripts\python.exe -m grc.risk.scripts.send_sample_finding
 ```
+
+Open the risk again to see the level before and now.
 
 ## Test
 ```

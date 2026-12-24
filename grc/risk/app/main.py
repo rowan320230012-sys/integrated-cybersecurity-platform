@@ -7,6 +7,7 @@ from sqlalchemy import create_engine
 from grc.risk.app.api import findings, health, risks
 from grc.risk.app.config import database_url
 from grc.risk.app.ingestion.fixtures import load_assets
+from grc.risk.app.web.pages import install_pages
 from shared.services.errors import install_errors
 
 
@@ -27,6 +28,7 @@ def create_app(url: str | None = None) -> FastAPI:
     app.include_router(risks.router)
     app.include_router(findings.router)
     app.include_router(findings.webhooks)
+    install_pages(app)
     return app
 
 

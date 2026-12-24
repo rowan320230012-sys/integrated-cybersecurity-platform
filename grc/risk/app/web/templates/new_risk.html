@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% set form = form or {} %}
+{% block title %}Add risk{% endblock %}
+{% block content %}
+<h1>Add risk</h1>
+<section>
+  <form method="post" action="/ui/risks/new">
+    <label>Asset
+      <select name="asset_id" required><option value="">Choose an asset</option>
+      {% for asset in assets %}<option value="{{ asset.asset_id }}"{% if form.asset_id == asset.asset_id|string %} selected{% endif %}>{{ asset.hostname }} (tier {{ asset.criticality_tier }})</option>{% endfor %}
+      </select></label>
+    <label>Title <input name="title" required maxlength="200" value="{{ form.title or '' }}"></label>
+    <label>Description <textarea name="description" required maxlength="5000" rows="4">{{ form.description or '' }}</textarea></label>
+    <label>STRIDE category, used to match findings
+      <select name="stride"><option value="">None: link findings by hand</option>
+      {% for stride in strides %}<option value="{{ stride }}"{% if form.stride == stride %} selected{% endif %}>{{ stride|label }}</option>{% endfor %}
+      </select></label>
+    <label>Owner, if not the asset's business owner <input name="risk_owner" maxlength="200" value="{{ form.risk_owner or '' }}"></label>
+    <button>Add risk</button>
+  </form>
+</section>
+{% endblock %}

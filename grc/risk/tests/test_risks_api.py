@@ -17,6 +17,12 @@ def test_health(client):
     assert reply["status"] == "ok" and reply["revision"] == "0003"
 
 
+def test_assets_come_from_the_shared_registry(client):
+    assets = client.get("/api/v1/assets", headers=CISO).json()
+    assert len(assets) == 12 and assets[1]["hostname"] == "web-portal-01"
+    assert client.get("/api/v1/assets").status_code == 401
+
+
 def test_create_then_read(client):
     created = client.post("/api/v1/risks", json=BODY, headers=CISO)
     assert created.status_code == 201

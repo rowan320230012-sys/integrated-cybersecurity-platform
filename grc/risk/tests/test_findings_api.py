@@ -102,6 +102,12 @@ def test_ciso_links_by_hand(client):
     assert client.post(url, json={"finding_id": str(uuid4())}, headers=CISO).status_code == 404
 
 
+def test_nul_character_in_a_finding_is_stored(client):
+    assert send(client, description="a\x00b").status_code == 201
+    [row] = client.get("/api/v1/findings", headers=CISO).json()
+    assert row["data"]["description"] == "a\x00b"
+
+
 @pytest.mark.parametrize("finding_first", [True, False])
 def test_order_does_not_matter(client, finding_first):
     if finding_first:

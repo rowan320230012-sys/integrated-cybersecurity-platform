@@ -7,9 +7,11 @@ from sqlalchemy.orm import Session
 
 from grc.risk.app.db.session import get_session
 from grc.risk.app.domain.methodologies import METHODS
+from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate, AssessmentRead
 from grc.risk.app.schemas.risk import AuditRead, RiskCreate, RiskRead
 from grc.risk.app.services import assessments, risk_register
+from shared.models.asset import Asset
 from shared.services.auth import require
 
 allowed = require("ciso", "admin")
@@ -34,6 +36,12 @@ def list_risks(session: Db, asset_id: UUID | None = None, limit: Limit = 50, off
 @router.get("/risks/{risk_id}", response_model=RiskRead)
 def get_risk(risk_id: UUID, session: Db):
     return risk_register.get_risk(session, risk_id)
+
+
+@router.get("/assets", response_model=list[Asset])
+def list_assets():
+    """The shared asset registry, read from fixtures/assets.json."""
+    return list(load_assets().values())
 
 
 @router.get("/methodologies")

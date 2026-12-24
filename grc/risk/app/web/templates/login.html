@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>GRC Risk</h1>
+<section>
+  <form method="post" action="/ui/login">
+    <label>Your GRC_API_KEY, from the .env file
+      <input type="password" name="key" required autofocus autocomplete="off"></label>
+    <button>Sign in</button>
+  </form>
+</section>
+{% endblock %}

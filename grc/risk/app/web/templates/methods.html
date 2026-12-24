@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Methods{% endblock %}
+{% block content %}
+<h1>Methods</h1>
+{% for method in methods %}{% set c = method.CONFIG %}
+<section>
+  <h2>{{ c.name }}</h2>
+  <p>{{ c.note }} Scoring step only, not the full process.</p>
+  <p class="note">{{ c.source_status|capitalize }}: {{ c.source.document }}</p>
+</section>
+{% for t in [c.overall_likelihood, c.level_of_risk] %}
+<section>
+  <h2>Table {{ t.table }} ({{ c.source.tables[t.table] }})</h2>
+  <table>
+    <thead><tr><th>{{ t.row|label }} (rows) / {{ t.column|label }} (columns)</th>{% for l in c.levels %}<th>{{ l|label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for l in c.levels|reverse %}<tr><th>{{ l|label }}</th>{% for cell in t.cells[l] %}<td>{{ level(cell) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+</section>{% endfor %}
+<section>
+  <h2>Rule for verified findings</h2>
+  <p><strong>Team assumption, not from the SRS or NIST.</strong> {{ method.RULE.field|label }} becomes at least {{ method.RULE.at_least|label }}.</p>
+  <p>{{ method.RULE.reason }}</p>
+</section>{% endfor %}
+{% endblock %}
