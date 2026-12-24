@@ -14,7 +14,7 @@ BODY = {"asset_id": WEB_PORTAL, "title": "Portal data leak",
 
 def test_health(client):
     reply = client.get("/health").json()
-    assert reply["status"] == "ok" and reply["revision"] == "0002"
+    assert reply["status"] == "ok" and reply["revision"] == "0003"
 
 
 def test_create_then_read(client):

@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 1 done.** Risk register, audit log, and inherent risk based on NIST SP 800-30.
-The other methods, live Red/Blue updates, residual risk, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: Stage 2 done.** Risk register, audit log, inherent risk based on NIST SP 800-30, and verified Red findings that raise it.
+The other methods, Blue updates, residual risk, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -56,6 +56,9 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `GET /api/v1/methodologies` | Methods with their tables and source |
 | `POST /api/v1/risks/{risk_id}/recalculate` | Assess a risk; adds a history row |
 | `GET /api/v1/risks/{risk_id}/history` | All assessments, newest first |
+| `POST /webhooks/finding` | Receive a verified finding. Key: `GRC_WEBHOOK_KEY` if set, or `ADMIN_API_KEY` for a demo |
+| `GET /api/v1/findings?unlinked=true` | Findings that match no risk and need a person |
+| `POST /api/v1/risks/{risk_id}/findings` | Link a finding by hand |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## How the NIST-based level is found
@@ -67,6 +70,21 @@ This is the scoring step only, not the full NIST process. NIST defines no numeri
 
 ```
 .venv\Scripts\python.exe grc/risk/scripts/verify_nist_tables.py path\to\nistspecialpublication800-30r1.pdf
+```
+
+## How a finding raises the risk (M10-03)
+Our own rule (team assumption, in `config/evidence_rules.json`), not from the SRS or NIST:
+
+1. The finding is linked to risks on the same asset with the same STRIDE category.
+2. *Likelihood of adverse impact* becomes Very High, because the exploit was proven. The other two inputs stay.
+3. The level is looked up again and saved as a new history row that names the finding.
+
+An identical repeat changes nothing. A risk already at its highest level stays there, and the finding is kept as evidence.
+
+To try it: create a risk on `web-portal-01` with stride `information_disclosure`, assess it, then run:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.send_sample_finding
 ```
 
 ## Test

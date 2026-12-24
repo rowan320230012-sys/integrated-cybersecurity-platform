@@ -20,7 +20,9 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] Assessment history (append-only in code), migration `0002`
 
 ## Stage 2: M10-03 (P0)
-- [ ] Verified finding raises inherent risk; repeats and unverified findings handled
+- [x] Verified finding raises inherent risk; repeats and unverified findings handled
+- [x] Matching by asset and STRIDE category; a CISO can link other findings by hand
+- [ ] Team confirms the rule in `config/evidence_rules.json` (Q8)
 
 ## Stage 3: M10-04 (P0)
 - [ ] Executed containment lowers residual risk; before/after shown

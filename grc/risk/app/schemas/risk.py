@@ -5,6 +5,8 @@ from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
 
+from shared.models.finding import Stride
+
 
 def _no_nul(value: str) -> str:
     if "\x00" in value:  # PostgreSQL cannot store it
@@ -24,6 +26,7 @@ class RiskCreate(BaseModel):
     title: Name
     description: LongText
     risk_owner: Name | None = None  # empty: the asset's business owner
+    stride: Stride | None = None  # empty: no finding is matched automatically
 
 
 class RiskRead(BaseModel):
@@ -33,6 +36,7 @@ class RiskRead(BaseModel):
     title: str
     description: str
     risk_owner: str
+    stride: str | None
     inherent_level: str | None  # newest assessment; None if not assessed yet
     created_at: datetime
 

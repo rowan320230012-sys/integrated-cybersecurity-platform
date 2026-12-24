@@ -1,5 +1,6 @@
 """The lookup itself. The cells are compared with the PDF by scripts/verify_nist_tables.py."""
 from itertools import product
+from uuid import UUID
 
 import pytest
 
@@ -41,3 +42,11 @@ def test_config_names_its_source():
     assert CONFIG["source_status"] == "official source"
     assert CONFIG["source"]["url"].startswith("https://nvlpubs.nist.gov/")
     assert CONFIG["levels"] == [level.value for level in ORDER]
+
+
+def test_findings_never_lower_the_risk():
+    for levels in product(ORDER, repeat=3):
+        inputs = NistInputs(**dict(zip(FIELDS, levels, strict=True)))
+        before, after = assess(inputs), assess(inputs, [UUID(int=1)])
+        assert ORDER.index(after.risk_level) >= ORDER.index(before.risk_level)
+        assert inputs == NistInputs(**dict(zip(FIELDS, levels, strict=True)))  # not modified

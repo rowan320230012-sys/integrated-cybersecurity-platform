@@ -15,7 +15,7 @@ def tables(url):
 def test_upgrade_and_downgrade(database, alembic_config):
     command.upgrade(alembic_config, "head")
     assert tables(database) == {"alembic_version", "risks", "audit_log",
-                                "risk_assessments"}
+                                "risk_assessments", "findings", "risk_findings"}
     command.downgrade(alembic_config, "base")
     assert tables(database) == {"alembic_version"}
 

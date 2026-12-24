@@ -11,15 +11,18 @@ from shared.services.errors import ApiError
 
 
 def create_risk(session: Session, data: RiskCreate, role: str, request_id: str) -> Risk:
+    from grc.risk.app.services import findings  # here, because findings imports this module
     asset = load_assets().get(data.asset_id)
     if asset is None:
         raise ApiError(422, "UNKNOWN_ASSET", f"Unknown asset_id: {data.asset_id}")
     risk = Risk(asset_id=data.asset_id, title=data.title, description=data.description,
-                risk_owner=data.risk_owner or asset.business_owner)
+                risk_owner=data.risk_owner or asset.business_owner,
+                stride=data.stride.value if data.stride else None)
     session.add(risk)
     session.flush()  # creates risk_id
     session.add(AuditLog(role=role, action="risk.create", entity_id=risk.risk_id,
                          request_id=request_id))
+    findings.link_existing(session, risk, role, request_id)
     session.commit()
     return risk
 

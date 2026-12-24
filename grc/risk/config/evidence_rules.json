@@ -1,0 +1,12 @@
+{
+  "status": "team assumption",
+  "approved": "Member 5, 2026-12-24",
+  "note": "SRS M10-03 asks for the rise but gives no amount. These rules come neither from the SRS nor from NIST.",
+  "matching": "A finding is linked to risks on the same asset with the same STRIDE category. A CISO can link others by hand.",
+  "nist_sp_800_30": {
+    "id": "verified-finding-1",
+    "field": "likelihood_of_adverse_impact",
+    "at_least": "very_high",
+    "reason": "The exploit was proven to work, so if the event is initiated, adverse impact is treated as almost certain (compare NIST Table G-4). The likelihood of initiation and the impact are not changed."
+  }
+}

@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (JSON, DateTime, ForeignKey, MetaData, String, Text, TypeDecorator, event,
                         select)
-from sqlalchemy.orm import DeclarativeBase, Mapped, column_property, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, column_property, mapped_column, relationship
 
 
 def utc_now() -> datetime:
@@ -49,6 +49,7 @@ class Risk(Base):
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
     risk_owner: Mapped[str] = mapped_column(String(200))
+    stride: Mapped[str | None] = mapped_column(String(50))  # used to match findings
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
@@ -76,6 +77,30 @@ class RiskAssessment(Base):
     rationale: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class FindingRecord(Base):
+    """A verified Red finding, stored once per finding_id."""
+    __tablename__ = "findings"
+    finding_id: Mapped[UUID] = mapped_column(primary_key=True)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    stride: Mapped[str] = mapped_column(String(50))
+    detected_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    received_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    data: Mapped[dict] = mapped_column(JSON)
+    links: Mapped[list["RiskFinding"]] = relationship()
+
+    @property
+    def risk_ids(self) -> list[UUID]:
+        return [link.risk_id for link in self.links]
+
+
+class RiskFinding(Base):
+    """Which findings are evidence for which risk."""
+    __tablename__ = "risk_findings"
+    risk_id: Mapped[UUID] = mapped_column(ForeignKey("risks.risk_id"), primary_key=True)
+    finding_id: Mapped[UUID] = mapped_column(ForeignKey("findings.finding_id"), primary_key=True)
+    linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
 # Read-only: the level from the newest assessment, or None if never assessed.

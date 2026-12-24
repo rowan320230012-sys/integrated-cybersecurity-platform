@@ -11,7 +11,8 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q5 | Does "AI-assisted" in M10-02 require an LLM? | Instructor | M10-02 |
 | Q6 | PDPL deadline: sources disagree between 72 hours and three working days. Check the official text of Law 151/2020 and its Executive Regulations | Member 5 with Member 4 | M12-03 |
 | Q7 | Official scales and tables for the methods other than NIST, above all CRAMM and MEHARI. ISO 27005 shares one SRS item with NIST; we have no copy of its text | Member 5 | M10-01 |
-| Q8 | How much does a finding raise, and a containment or patch lower, a score? The SRS gives no formula. CVSS is not a likelihood | Member 5, to be documented as a team assumption | M10-03, M10-04 |
+| Q8a | How much does a finding raise a score? The SRS gives no formula. **Chosen by Member 5 on 2026-12-24 as a team assumption:** likelihood of adverse impact becomes Very High. Matching by asset and STRIDE category is also our assumption. The team has not confirmed either | Team | M10-03 |
+| Q8b | How much does a containment, or a verified patch, lower residual risk? | Member 5 | M10-04 |
 | Q9 | Extra incident fields (message below) | Members 1, 3 | M10-04, M12-03 |
 | Q10 | Does "ROI" in M11-02 mean risk reduction only, or a money value too? | Instructor | M11-02 |
 | Q11 | Course rules on AI assistance and how to declare it | Instructor | Report |

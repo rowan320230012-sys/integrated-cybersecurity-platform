@@ -39,7 +39,8 @@ def get_risk(risk_id: UUID, session: Db):
 @router.get("/methodologies")
 def list_methodologies():
     """Every method with its full tables and source, so that nothing is hidden."""
-    return [method.CONFIG for method in METHODS.values()]
+    return [{**method.CONFIG, "evidence_rule": {"status": "team assumption", **method.RULE}}
+            for method in METHODS.values()]
 
 
 @router.post("/risks/{risk_id}/recalculate", status_code=201, response_model=AssessmentRead)
