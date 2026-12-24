@@ -1,5 +1,8 @@
-# Same versions as the root requirements.txt, so shared/ behaves the same here.
+# The first five match the root requirements.txt, so shared/ behaves the same here.
 fastapi==0.168.0
+uvicorn[standard]==0.54.0
 pydantic==2.13.5
+sqlalchemy==2.1.10
 jsonschema==4.26.0
-pytest==9.1.1
+alembic==1.20.1
+psycopg[binary]==3.3.11

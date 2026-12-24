@@ -1,0 +1,31 @@
+"""GRC risk service (Member 5). Runs alone and never calls the M01 server."""
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from sqlalchemy import create_engine
+
+from grc.risk.app.api import health, risks
+from grc.risk.app.config import database_url
+from grc.risk.app.ingestion.fixtures import load_assets
+from shared.services.errors import install_errors
+
+
+def create_app(url: str | None = None) -> FastAPI:
+    engine = create_engine(url or database_url(), pool_pre_ping=True)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        load_assets()  # fail at startup if the registry is broken
+        yield
+        engine.dispose()
+
+    app = FastAPI(title="GRC Risk Management", version="0.2.0", lifespan=lifespan,
+                  description="M10, M11, M12. So far: risk register and NIST-based inherent risk.")
+    app.state.engine = engine
+    install_errors(app)
+    app.include_router(health.router)
+    app.include_router(risks.router)
+    return app
+
+
+app = create_app()

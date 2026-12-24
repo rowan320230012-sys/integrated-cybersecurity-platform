@@ -1,26 +1,78 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 0 (setup).** No risk, BIA or optimizer logic exists yet.
+**Status: Stage 1 done.** Risk register, audit log, and inherent risk based on NIST SP 800-30.
+The other methods, live Red/Blue updates, residual risk, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
-Runs standalone from the files in `fixtures/`. It does not call the M01 server.
+Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
 
 | Path | Content |
 |---|---|
+| `app/main.py`, `app/config.py` | FastAPI app and settings |
+| `app/api/` | Endpoints |
+| `app/services/` | Rules, and saving a change with its audit row |
+| `app/domain/methodologies/` | Scoring methods: calculation only, no database |
+| `config/` | Method tables with their source |
+| `app/db/` | SQLAlchemy models and session |
+| `app/schemas/` | Pydantic input and output |
 | `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
-| `docs/RTM.md` | Requirement traceability matrix |
-| `docs/FIXTURES_REVIEW.md` | What the shared fixtures give us and what they lack |
-| `docs/OPEN_QUESTIONS.md` | Decisions still needed, and messages for the team |
-| `docs/adr/` | Architecture decisions (proposed) |
-| `tests/` | Tests for this part |
+| `migrations/` | Alembic database migrations |
+| `scripts/local_postgres.py` | Local PostgreSQL without Docker |
+| `docs/` | RTM, checklist, open questions, fixture review, ADRs |
 
-## Run the tests
-From the repository root, with Python installed:
+## Set up once
+From the repository root, in PowerShell:
 
 ```
 python -m venv .venv
-.venv\Scripts\python.exe -m pip install -r grc/risk/requirements.txt
+.venv\Scripts\python.exe -m pip install -r grc/risk/requirements-dev.txt
+.venv\Scripts\python.exe scripts/make_env.py
+```
+
+`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`.
+
+## Run
+**Terminal 1**, leave it open:
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/local_postgres.py
+```
+
+**Terminal 2:** paste the `$env:GRC_DATABASE_URL = ...` line that terminal 1 printed (the port changes at every start), then:
+
+```
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+Open http://127.0.0.1:8005/docs, press **Authorize** and paste your `GRC_API_KEY`.
+Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Database reachable and migrated? No key needed |
+| `POST /api/v1/risks` | Create a risk register entry |
+| `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |
+| `GET /api/v1/methodologies` | Methods with their tables and source |
+| `POST /api/v1/risks/{risk_id}/recalculate` | Assess a risk; adds a history row |
+| `GET /api/v1/risks/{risk_id}/history` | All assessments, newest first |
+| `GET /api/v1/audit-log` | Who did what |
+
+## How the NIST-based level is found
+1. A person chooses three levels and writes the reason.
+2. Table G-5: likelihood of initiation or occurrence x likelihood of adverse impact = overall likelihood.
+3. Table I-2: overall likelihood x impact = level of risk.
+
+This is the scoring step only, not the full NIST process. NIST defines no numeric weights here, so none are shown. To compare our tables with the official PDF:
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/verify_nist_tables.py path\to\nistspecialpublication800-30r1.pdf
+```
+
+## Test
+```
 .venv\Scripts\python.exe -m pytest grc/risk/tests -q
 ```
 
+Each database test runs on SQLite **and** on a real temporary PostgreSQL.
 The repository's automatic check runs only `tests/`, so it does **not** run these tests.

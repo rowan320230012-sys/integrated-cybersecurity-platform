@@ -4,13 +4,13 @@ Source: course SRS v2.0. The wording below is a summary; the SRS decides.
 Baseline of the shared code: `main` at `f7d7e9d`.
 
 Status values: `Not started`, `In progress`, `Implemented`, `Verified` (tests ran and passed).
-Endpoints, modules and test names are **planned**, not existing. Open items (Q) are in `OPEN_QUESTIONS.md`.
+Endpoints and modules below are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Open items (Q) are in `OPEN_QUESTIONS.md`.
 
 ## Mandatory features (4 x P0, 7 x P1)
 
 | ID | Pri | Requirement | Rubric | Planned module | Planned endpoint | Acceptance check | Stage | Open | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| M10-01 | P1 | Selectable scoring: OCTAVE Allegro, CRAMM, MEHARI, EBIOS, ISO 27005 / NIST SP 800-30, with visible weights | 419-1 | `domain/methodologies` | `GET /methodologies`, `POST /risks/{id}/recalculate` | Each method matches values taken from its cited source; weights visible | 1, 7 | Q7 | Not started |
+| M10-01 | P1 | Selectable scoring: OCTAVE Allegro, CRAMM, MEHARI, EBIOS, ISO 27005 / NIST SP 800-30, with visible weights | 419-1 | `domain/methodologies` | `GET /methodologies`, `POST /risks/{id}/recalculate` | Each method matches values taken from its cited source; weights visible | 1, 7 | Q7 | In progress: NIST SP 800-30 done; OCTAVE Allegro, CRAMM, MEHARI and EBIOS not started |
 | M10-02 | P1 | AI-assisted SPOF detection on the asset graph and STRIDE classification | 419-1 | `threat_model` | `GET /threat-models`, `GET /threat-models/spof` | Known graph gives the known SPOFs; all six STRIDE classes handled | 7 | Q5 | Not started |
 | M10-03 | **P0** | A verified Red finding raises likelihood/exploitability and recalculates inherent risk | 419-3 | `ingestion`, `domain/risk_engine` | `POST /webhooks/finding` | Risk rises; a repeat has no second effect; an unverified finding is refused | 2 | Q2, Q8 | Not started |
 | M10-04 | **P0** | A Blue containment or patch outcome recalculates residual risk and shows before/after | 419-3 | `ingestion`, `domain/risk_engine` | `POST /webhooks/incident` | Only an executed containment lowers residual risk; updates to a known incident are applied; before/after shown | 3 | Q2, Q8, Q9 | Not started |

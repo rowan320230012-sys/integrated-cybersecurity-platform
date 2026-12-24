@@ -1,0 +1,52 @@
+# Implementation checklist
+
+A box is ticked only after the code ran and its tests passed. Requirement details are in `RTM.md`.
+
+## Stage 0: setup
+- [x] Documents analysed, RTM, open questions, fixture review
+- [x] Shared fixtures load and validate
+
+## Stage 1a: foundation (no scoring)
+- [x] FastAPI app, settings, health check
+- [x] SQLAlchemy models: `risks`, `audit_log`
+- [x] Alembic migration `0001`, up and down
+- [x] Pydantic schemas: unknown fields and invalid input refused
+- [x] CISO and admin roles only; creation is audited
+- [x] Tests on SQLite and PostgreSQL
+- [x] Member 5 approves moving to M10
+
+## Stage 1b: first method (M10-01, NIST part)
+- [x] NIST SP 800-30 tables G-5, I-2 and I-3 copied from the official PDF; 55 entries checked by `scripts/verify_nist_tables.py`
+- [x] Assessment history (append-only in code), migration `0002`
+
+## Stage 2: M10-03 (P0)
+- [ ] Verified finding raises inherent risk; repeats and unverified findings handled
+
+## Stage 3: M10-04 (P0)
+- [ ] Executed containment lowers residual risk; before/after shown
+
+## Stage 4: M12-01 (P0)
+- [ ] `RTO + WRT <= MTD`, RPO separate
+
+## Stage 5: M11-03 (P0) and M11-01
+- [ ] Four treatments; acceptance locked until the CISO signs
+
+## Stage 6: M11-02
+- [ ] Budget optimizer checked against brute force
+
+## Stage 7: M10-01 (other methods) and M10-02
+- [ ] OCTAVE Allegro, CRAMM, MEHARI, EBIOS, each with a checked source
+- [ ] SPOF and STRIDE
+
+## Stage 8: M12-02, M12-03, M12-04
+- [ ] Recovery site and SLA audit
+- [ ] CSIRT roles and breach clocks
+- [ ] After-action review
+
+## Stage 9: release
+- [ ] Screens finished
+- [ ] Dockerfile and `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
+- [ ] Chaos tests
+
+## Stage 10: Integrated Mode (needs the team's agreement)
+- [ ] Live data from M01
