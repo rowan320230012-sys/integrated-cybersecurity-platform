@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<h1>Ask the knowledge base</h1><form><input name="q" value="{{ q }}" size="60" placeholder="How fast must a breach be reported?"><button>Ask</button></form>
+{% if error %}<p class="msg">{{ error }}</p>{% endif %}
+{% if result %}{% if result.answer %}<div class="card"><p>{{ result.answer }}</p>{% for c in result.citations %}<blockquote>{{ c.quote }} <small>{{ c.id }}</small></blockquote>{% endfor %}<small>AI wording; the quotes were checked, the answer itself was not.</small></div>{% endif %}
+{% if result.note %}<p class="msg">{{ result.note }}</p>{% endif %}
+{% for c in result.clauses %}<div class="card"><b>{{ cite(c) }}</b><br><span dir="auto">{{ c.text[:700] }}</span><br><small>{{ c.verification }}</small></div>{% endfor %}{% endif %}
+{% endblock %}

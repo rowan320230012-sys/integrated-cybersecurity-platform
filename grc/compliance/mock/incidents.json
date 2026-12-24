@@ -1,0 +1,28 @@
+[
+ {
+  "incident_id": "c4000000-0000-4000-8000-000000000001",
+  "exercise_run_id": null,
+  "asset_id": "a1000000-0000-4000-8000-000000000004",
+  "alert_type": "object_access_anomaly",
+  "mitre_attack_id": "T1190",
+  "confidence": 0.8,
+  "xai_explanation": {
+   "top_features": [
+    {
+     "name": "distinct_account_ids",
+     "contribution": 0.7
+    }
+   ],
+   "evidence": [
+    "MOCK log: one session read many account ids"
+   ],
+   "rationale": "One user read other accounts."
+  },
+  "detected_at": "2026-12-02T09:02:00Z",
+  "containment": {
+   "action": "disable_session",
+   "status": "pending_approval",
+   "tier": 2
+  }
+ }
+]

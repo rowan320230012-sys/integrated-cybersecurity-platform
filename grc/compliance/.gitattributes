@@ -1,0 +1,2 @@
+# stop Git on Windows from rewriting line endings inside PDFs
+*.pdf binary

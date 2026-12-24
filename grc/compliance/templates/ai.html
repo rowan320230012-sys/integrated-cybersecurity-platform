@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<h1>AI model governance register</h1>
+<table><tr><th>Model</th><th>Data minimisation</th><th>Autonomy limit</th><th>Prompt injection control</th><th>PDPL / GDPR</th><th>Problems</th></tr>
+{% for m in models %}<tr><td><b>{{ m.model_id }}</b> {{ m.name }}<br><small>{{ m.team }} &middot; {{ m.status }} &middot; owner: {{ m.owner or "none" }}</small></td><td>{{ m.data_minimisation }}</td><td>{{ m.autonomy_limit }}</td><td>{{ m.injection_control }}</td><td>{{ m.privacy_basis }}</td>
+<td>{% for p in m.problems %}<span class="tag missing">{{ p }}</span> {% else %}<span class="tag implemented">all fields described</span>{% endfor %}</td></tr>{% endfor %}</table>
+<p><small>The check confirms that each control is described, not that it works.</small></p>
+<div class="card"><h3>Add or replace a model (same id replaces)</h3><form method="post" action="/ai">{% for f in fields %}<input name="{{ f }}" placeholder="{{ f.replace('_',' ') }}" {{ "required" if f in ["model_id","name"] }}>{% endfor %}<button>Save</button></form></div>
+{% endblock %}
