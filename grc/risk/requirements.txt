@@ -1,0 +1,5 @@
+# Same versions as the root requirements.txt, so shared/ behaves the same here.
+fastapi==0.168.0
+pydantic==2.13.5
+jsonschema==4.26.0
+pytest==9.1.1

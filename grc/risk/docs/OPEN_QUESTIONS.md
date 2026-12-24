@@ -1,0 +1,25 @@
+# Open questions
+
+All are **open**. The SRS does not answer them; nothing here is an instructor decision.
+
+| # | Question | Who decides | Blocks |
+|---|---|---|---|
+| Q1 | Which course week is it, and what is the deadline? | Member 5 | Planning |
+| Q2 | Who receives the `GRC_URL` webhook, Member 4 or 5? Who owns policy exceptions? | Members 4, 5 | Integration, M11-03 |
+| Q3 | What counts as a "signed" rationale? | Team / instructor | M11-03 |
+| Q4 | Targets for MTTD/MTTC/MTTR; synthetic budget; safeguard and site costs | Member 5, team | M11-02, M12-02, M12-04 |
+| Q5 | Does "AI-assisted" in M10-02 require an LLM? | Instructor | M10-02 |
+| Q6 | PDPL deadline: sources disagree between 72 hours and three working days. Check the official text of Law 151/2020 and its Executive Regulations | Member 5 with Member 4 | M12-03 |
+| Q7 | Official scales and tables for each method, above all CRAMM and MEHARI | Member 5 | M10-01 |
+| Q8 | How much does a finding raise, and a containment or patch lower, a score? The SRS gives no formula. CVSS is not a likelihood | Member 5, to be documented as a team assumption | M10-03, M10-04 |
+| Q9 | Extra incident fields (message below) | Members 1, 3 | M10-04, M12-03 |
+| Q10 | Does "ROI" in M11-02 mean risk reduction only, or a money value too? | Instructor | M11-02 |
+| Q11 | Course rules on AI assistance and how to declare it | Instructor | Report |
+
+## Draft message to Members 1 and 3 (not sent)
+
+> Before we freeze DEP-01, could the incident format get these optional fields?
+> `related_finding_ids`, `patch_status`, `patch_verified_at`, `personal_data_affected`, `updated_at`.
+> M10-04 needs patching outcomes, and today an incident has containment only and no link to a finding.
+> `updated_at` lets GRC ignore an old delivery that arrives after a newer one.
+> Also, PATCH sends the same `incident_id` again with new content, so "ignore repeats by ID" in the handoff should say "ignore identical repeats".
