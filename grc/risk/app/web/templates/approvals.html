@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="top"><h1>CISO approvals</h1><a class="button" href="/ui/exceptions/new">Ask for a policy exception</a></div>
+<section>
+{% if rows %}
+  <table>
+    <thead><tr><th>Status</th><th>Request</th><th>Asset</th><th>Valid until</th><th>Seal</th></tr></thead>
+    <tbody>{% for a in rows %}
+      <tr><td><strong>{{ a.status }}</strong></td>
+        <td><a href="/ui/approvals/{{ a.approval_id }}">{{ a.kind|label }}: {{ a.request.risk_title or a.request.policy }}</a></td>
+        <td>{{ a.asset_id|hostname }}</td><td>{{ a.request.valid_until }}</td><td>{{ a.seal_status|label }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% else %}<p>No requests yet. To accept a risk, open the risk and choose Accept.</p>{% endif %}
+</section>
+{% endblock %}

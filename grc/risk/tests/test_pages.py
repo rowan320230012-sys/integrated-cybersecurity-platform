@@ -64,6 +64,7 @@ def test_link_incident_by_hand_on_the_screen(browser):
 
 
 @pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets", "/ui/bia",
+                                  "/ui/approvals", "/ui/exceptions/new",
                                   "/ui/methods", "/ui/audit"])
 def test_pages_need_sign_in(client, path):
     assert client.get(path).url.path == "/ui/login"

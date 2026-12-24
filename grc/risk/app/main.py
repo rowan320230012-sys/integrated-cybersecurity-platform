@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import create_engine
 
-from grc.risk.app.api import bia, findings, health, incidents, risks
+from grc.risk.app.api import bia, findings, health, incidents, risks, treatments
 from grc.risk.app.config import database_url
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.web.pages import install_pages
@@ -20,9 +20,9 @@ def create_app(url: str | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="GRC Risk Management", version="0.5.0", lifespan=lifespan,
+    app = FastAPI(title="GRC Risk Management", version="0.6.0", lifespan=lifespan,
                   description="M10, M11, M12. So far: risk register, NIST-based inherent risk, "
-                              "Red findings, residual risk, BIA.")
+                              "Red findings, residual risk, BIA, treatments, CISO approvals.")
     app.state.engine = engine
     install_errors(app)
     app.include_router(health.router)
@@ -32,6 +32,7 @@ def create_app(url: str | None = None) -> FastAPI:
     app.include_router(incidents.router)
     app.include_router(incidents.webhooks)
     app.include_router(bia.router)
+    app.include_router(treatments.router)
     install_pages(app)
     return app
 

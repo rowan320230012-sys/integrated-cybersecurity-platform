@@ -53,6 +53,17 @@
   </form>{% endif %}
 </section>
 <section>
+  <h2>Treatment</h2>
+  <p>Add: {% for s in strategies %}<a href="/ui/risks/{{ risk.risk_id }}/treat/{{ s }}">{{ s|label }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  {% for t in treatments %}
+  <article>
+    <p><strong>{{ t.strategy|label }}: {{ t.state }}</strong>{% if t.state == 'APPROVED' %} ({{ 'in force' if signed[t.treatment_id].in_force else 'not in force' }}){% endif %}{% if t.approval_id %} · <a href="/ui/approvals/{{ t.approval_id }}">Open approval</a>{% endif %}</p>
+    <ul>{% for name, value in t.plan.items() if name not in ('risk_id', 'risk_title') %}<li>{{ name|label }}: {{ value|label if name == 'transfer_type' else value }}</li>{% endfor %}</ul>
+    {% if next_status[t.state] %}<form class="row" method="post" action="/ui/treatments/{{ t.treatment_id }}/status"><input type="hidden" name="risk_id" value="{{ risk.risk_id }}">{% for n in next_status[t.state] %}<button name="status" value="{{ n }}">{{ {'IN_PROGRESS': 'Start', 'COMPLETED': 'Complete', 'CANCELLED': 'Cancel treatment'}[n] }}</button> {% endfor %}</form>{% endif %}
+  </article>{% else %}<p>No treatment yet.</p>{% endfor %}
+  {% if treatments %}<p class="note">Treatments do not change the risk level by themselves.</p>{% endif %}
+</section>
+<section>
   <h2>History</h2>
   {% if history %}
   <table>

@@ -9,6 +9,8 @@ erDiagram
   findings ||--o{ risk_findings : ""
   risks ||--o{ risk_incidents : ""
   incidents ||--o{ risk_incidents : ""
+  risks ||--o{ treatments : ""
+  treatments ||--o| approvals : "only accept"
 ```
 
 | Table | One row is | Notes |
@@ -19,7 +21,9 @@ erDiagram
 | `incidents` | The newest known state of a Blue incident | `data` is the full message. Updated when the incident changes |
 | `risk_findings`, `risk_incidents` | A link between a risk and its evidence | |
 | `bia_assessments` | Recovery times chosen for an asset | Append-only in the code. CHECK constraints refuse RTO + WRT > MTD and invalid minutes. An asset without a row uses the times in `fixtures/assets.json` |
-| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident or asset ID |
+| `treatments` | What is done about a risk | An acceptance has no status here: its state is the state of its approval |
+| `approvals` | A risk acceptance or a policy exception | A CHECK constraint refuses a decision without role `ciso`, name, reason, time and seal |
+| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment or approval ID |
 
 - The newest `risk_assessments` row is the current level. There is no separate copy that could disagree.
 - `risk_assessments`, `bia_assessments` and `audit_log` are append-only **in the code**. The database does not enforce it.

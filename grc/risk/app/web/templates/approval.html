@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% from "fields.html" import inputs %}
+{% block title %}Approval{% endblock %}
+{% block content %}
+<h1>{{ a.kind|label }}: {{ a.request.risk_title or a.request.policy }}</h1>
+{% if a.seal_status == 'broken' %}<p class="error" role="alert"><strong>The seal does not match.</strong> This decision was changed after it was signed, or the signing key was changed. Do not rely on it.</p>{% endif %}
+{% if a.level_changed %}<p class="error">The risk level has changed since the CISO signed. Consider a new decision.</p>{% endif %}
+<section>
+  <h2>Request</h2>
+  <p>Status: <strong>{{ a.status }}</strong>{% if a.status == 'APPROVED' %} ({{ 'in force' if a.in_force else 'not in force' }}){% endif %}</p>
+  <p>Asset: {{ a.asset_id|hostname }}</p>
+  {% if risk %}<p>Risk: <a href="/ui/risks/{{ risk.risk_id }}">{{ risk.title }}</a>. Now: inherent {{ level(risk.inherent_level) }} residual {{ level(risk.residual_level, 'Not calculated') }}</p>{% endif %}
+  <p>Reason: {{ a.request.reason }}</p>
+  {% if a.request.compensating_controls %}<p>Compensating controls: {{ a.request.compensating_controls }}</p>{% endif %}
+  <p>Valid until: {{ a.request.valid_until }}</p>
+  <p class="note">Asked by role {{ a.requested_role }}, {{ a.requested_at|when }}</p>
+</section>
+<section>
+  <h2>CISO decision</h2>
+  {% if a.status != 'PENDING_CISO_APPROVAL' %}
+  <p><strong>{{ a.status }}</strong> by {{ a.approver_name }}, {{ a.decided_at|when }}</p>
+  <p>{{ a.rationale }}</p>
+  {% if a.levels %}<p>When signed: inherent {{ level(a.levels.inherent) }} residual {{ level(a.levels.residual, 'Not calculated') }}</p>{% endif %}
+  <p>Seal: <strong>{{ a.seal_status|label }}</strong></p>
+  <p class="note">The seal shows whether this decision was changed later. It does not prove who typed the name.</p>
+  {% elif role == 'ciso' %}
+  <form method="post" action="/ui/approvals/{{ a.approval_id }}">
+    {{ inputs([('decision', 'Decision', ['APPROVED', 'REJECTED']), ('approver_name', 'Your name', 'text'), ('rationale', 'Reason for the decision', 'long')], form or {}) }}
+    <button>Sign decision</button>
+  </form>
+  {% else %}<p>Waiting for the CISO. Your role cannot sign.</p>{% endif %}
+</section>
+{% endblock %}

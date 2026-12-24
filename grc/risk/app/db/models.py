@@ -156,6 +156,69 @@ class BiaAssessment(Base):
                                    wrt_minutes=self.wrt_minutes, rpo_minutes=self.rpo_minutes))
 
 
+class Treatment(Base):
+    """What is done about a risk. An acceptance has no status here: its state is the
+    state of its approval, so the two can never disagree."""
+    __tablename__ = "treatments"
+    __table_args__ = (CheckConstraint(
+        "(strategy = 'accept' AND status IS NULL) OR "
+        "(strategy IN ('mitigate', 'transfer', 'avoid') AND status IS NOT NULL AND "
+        "status IN ('PLANNED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'))",
+        name="strategy_and_status"),)
+    treatment_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    risk_id: Mapped[UUID] = mapped_column(ForeignKey("risks.risk_id"), index=True)
+    strategy: Mapped[str] = mapped_column(String(50))
+    stored_plan: Mapped[dict] = mapped_column("plan", JSON)
+    status: Mapped[str | None] = mapped_column(String(50))
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    approval: Mapped["Approval | None"] = relationship(back_populates="treatment")
+
+    @property
+    def state(self) -> str:
+        return self.approval.status if self.approval else self.status
+
+    @property
+    def plan(self) -> dict:
+        return self.approval.request if self.approval else self.stored_plan
+
+    @property
+    def approval_id(self) -> UUID | None:
+        return self.approval.approval_id if self.approval else None
+
+
+class Approval(Base):
+    """A request that only a CISO can decide, once. The database enforces the lock too."""
+    __tablename__ = "approvals"
+    __table_args__ = (
+        CheckConstraint("(kind = 'risk_acceptance' AND treatment_id IS NOT NULL) OR "
+                        "(kind = 'policy_exception' AND treatment_id IS NULL)", name="kind"),
+        CheckConstraint(
+            "(status = 'PENDING_CISO_APPROVAL' AND approver_name IS NULL AND rationale IS NULL "
+            "AND decided_role IS NULL AND decided_at IS NULL AND seal IS NULL) OR "
+            "(status IN ('APPROVED', 'REJECTED') AND approver_name IS NOT NULL "
+            "AND length(trim(approver_name)) > 0 AND rationale IS NOT NULL "
+            "AND length(trim(rationale)) > 0 AND decided_role IS NOT NULL "
+            "AND decided_role = 'ciso' AND decided_at IS NOT NULL AND seal IS NOT NULL "
+            "AND length(seal) = 64)", name="ciso_lock"))
+    approval_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    kind: Mapped[str] = mapped_column(String(50))
+    asset_id: Mapped[UUID]
+    treatment_id: Mapped[UUID | None] = mapped_column(ForeignKey("treatments.treatment_id"),
+                                                      unique=True)
+    request: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(50))
+    requested_role: Mapped[str] = mapped_column(String(50))
+    requested_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    approver_name: Mapped[str | None] = mapped_column(String(200))
+    rationale: Mapped[str | None] = mapped_column(Text)
+    decided_role: Mapped[str | None] = mapped_column(String(50))
+    decided_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+    levels: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
+    seal: Mapped[str | None] = mapped_column(String(64))
+    treatment: Mapped[Treatment | None] = relationship(back_populates="approval")
+
+
 def _newest(column):
     """Read-only: the value from the newest assessment, or None if never assessed."""
     return column_property(
@@ -174,5 +237,7 @@ Risk.residual_level = _newest(RiskAssessment.residual_level)
 @event.listens_for(RiskAssessment, "before_delete")
 @event.listens_for(BiaAssessment, "before_update")
 @event.listens_for(BiaAssessment, "before_delete")
+@event.listens_for(Approval, "before_update")  # services/approvals.py has the only way
+@event.listens_for(Approval, "before_delete")
 def _append_only(mapper, connection, target):
     raise RuntimeError(f"{target.__tablename__} rows cannot be changed or deleted")

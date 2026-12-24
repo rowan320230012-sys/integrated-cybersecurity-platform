@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, NIST-based inherent risk, Red findings, residual risk, BIA.",
-    "version": "0.5.0"
+    "description": "M10, M11, M12. So far: risk register, NIST-based inherent risk, Red findings, residual risk, BIA, treatments, CISO approvals.",
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {
@@ -971,10 +971,627 @@
           }
         }
       }
+    },
+    "/api/v1/risks/{risk_id}/treatments": {
+      "post": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Create Treatment",
+        "description": "`accept` starts as PENDING_CISO_APPROVAL, the other three as PLANNED.",
+        "operationId": "create_treatment_api_v1_risks__risk_id__treatments_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "risk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Risk Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Mitigate"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Transfer"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Avoid"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Accept"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "strategy",
+                  "mapping": {
+                    "mitigate": "#/components/schemas/Mitigate",
+                    "transfer": "#/components/schemas/Transfer",
+                    "avoid": "#/components/schemas/Avoid",
+                    "accept": "#/components/schemas/Accept"
+                  }
+                },
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "List Treatments",
+        "operationId": "list_treatments_api_v1_risks__risk_id__treatments_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "risk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Risk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TreatmentRead"
+                  },
+                  "title": "Response List Treatments Api V1 Risks  Risk Id  Treatments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/treatments/{treatment_id}/status": {
+      "post": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Change Status",
+        "operationId": "change_status_api_v1_treatments__treatment_id__status_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "treatment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Treatment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatusChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TreatmentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/policy-exceptions": {
+      "post": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Request Exception",
+        "operationId": "request_exception_api_v1_policy_exceptions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExceptionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/approvals": {
+      "get": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "List Approvals",
+        "operationId": "list_approvals_api_v1_approvals_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "PENDING_CISO_APPROVAL",
+                    "APPROVED",
+                    "REJECTED"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ApprovalRead"
+                  },
+                  "title": "Response List Approvals Api V1 Approvals Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approval_id}": {
+      "get": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Get Approval",
+        "operationId": "get_approval_api_v1_approvals__approval_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "approval_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Approval Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approval_id}/decision": {
+      "post": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Decide",
+        "description": "Role `ciso` only: an admin cannot approve.",
+        "operationId": "decide_api_v1_approvals__approval_id__decision_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "approval_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Approval Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "Accept": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "const": "accept",
+            "title": "Strategy"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "reason",
+          "valid_until"
+        ],
+        "title": "Accept"
+      },
+      "ApprovalRead": {
+        "properties": {
+          "approval_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Approval Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "risk_acceptance",
+              "policy_exception"
+            ],
+            "title": "Kind"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "treatment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treatment Id"
+          },
+          "request": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Request"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "requested_role": {
+            "type": "string",
+            "title": "Requested Role"
+          },
+          "requested_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Requested At"
+          },
+          "approver_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approver Name"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "decided_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided Role"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "levels": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Levels"
+          },
+          "seal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seal"
+          },
+          "seal_status": {
+            "type": "string",
+            "enum": [
+              "not_signed",
+              "valid",
+              "broken",
+              "cannot_check"
+            ],
+            "title": "Seal Status"
+          },
+          "in_force": {
+            "type": "boolean",
+            "title": "In Force"
+          },
+          "level_changed": {
+            "type": "boolean",
+            "title": "Level Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approval_id",
+          "kind",
+          "asset_id",
+          "treatment_id",
+          "request",
+          "status",
+          "requested_role",
+          "requested_at",
+          "approver_name",
+          "rationale",
+          "decided_role",
+          "decided_at",
+          "levels",
+          "seal",
+          "seal_status",
+          "in_force",
+          "level_changed"
+        ],
+        "title": "ApprovalRead"
+      },
       "AssessmentCreate": {
         "properties": {
           "method": {
@@ -1219,6 +1836,48 @@
         ],
         "title": "AuditRead"
       },
+      "Avoid": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "const": "avoid",
+            "title": "Strategy"
+          },
+          "activity_to_stop": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Activity To Stop"
+          },
+          "business_effect": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Business Effect"
+          },
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Responsible"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "activity_to_stop",
+          "business_effect",
+          "responsible",
+          "due_date"
+        ],
+        "title": "Avoid"
+      },
       "BiaCreate": {
         "properties": {
           "mtd_minutes": {
@@ -1432,6 +2091,80 @@
           "failed"
         ],
         "title": "ContainmentStatus"
+      },
+      "DecisionCreate": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ],
+            "title": "Decision"
+          },
+          "approver_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Approver Name"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "decision",
+          "approver_name",
+          "rationale"
+        ],
+        "title": "DecisionCreate"
+      },
+      "ExceptionCreate": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "policy": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Policy"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "compensating_controls": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Compensating Controls"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "policy",
+          "reason",
+          "compensating_controls",
+          "valid_until"
+        ],
+        "title": "ExceptionCreate"
       },
       "Explanation": {
         "properties": {
@@ -1960,6 +2693,48 @@
         ],
         "title": "LinkCreate"
       },
+      "Mitigate": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "const": "mitigate",
+            "title": "Strategy"
+          },
+          "safeguard": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Safeguard"
+          },
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Responsible"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          },
+          "cost": {
+            "type": "integer",
+            "maximum": 2000000000.0,
+            "minimum": 0.0,
+            "title": "Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "safeguard",
+          "responsible",
+          "due_date",
+          "cost"
+        ],
+        "title": "Mitigate"
+      },
       "NetworkZone": {
         "type": "string",
         "enum": [
@@ -2258,6 +3033,25 @@
         ],
         "title": "Severity"
       },
+      "StatusChange": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "StatusChange"
+      },
       "Stride": {
         "type": "string",
         "enum": [
@@ -2292,6 +3086,117 @@
           "valid"
         ],
         "title": "Timeline"
+      },
+      "Transfer": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "const": "transfer",
+            "title": "Strategy"
+          },
+          "transfer_type": {
+            "type": "string",
+            "enum": [
+              "cyber_insurance",
+              "outsourcing"
+            ],
+            "title": "Transfer Type"
+          },
+          "third_party": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Third Party"
+          },
+          "coverage": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Coverage"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          },
+          "cost": {
+            "type": "integer",
+            "maximum": 2000000000.0,
+            "minimum": 0.0,
+            "title": "Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "strategy",
+          "transfer_type",
+          "third_party",
+          "coverage",
+          "valid_until",
+          "cost"
+        ],
+        "title": "Transfer"
+      },
+      "TreatmentRead": {
+        "properties": {
+          "treatment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Treatment Id"
+          },
+          "risk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Risk Id"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "plan": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Plan"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "treatment_id",
+          "risk_id",
+          "strategy",
+          "plan",
+          "state",
+          "approval_id",
+          "role",
+          "created_at"
+        ],
+        "title": "TreatmentRead"
       },
       "ValidationError": {
         "properties": {

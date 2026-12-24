@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, FastAPI, Form, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from grc.risk.app.api.risks import Db
 from grc.risk.app.domain.methodologies import METHODS
@@ -17,7 +17,9 @@ from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
 from grc.risk.app.schemas.bia import BiaCreate
 from grc.risk.app.schemas.risk import RiskCreate
-from grc.risk.app.services import assessments, bia, findings, incidents, risk_register
+from grc.risk.app.schemas.treatment import DecisionCreate, ExceptionCreate, TreatmentCreate
+from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, risk_register,
+                                    treatments)
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -25,6 +27,22 @@ from shared.services.errors import ApiError
 HERE = Path(__file__).parent
 LEVELS = [level.value for level in Level]
 PAGE = 200  # rows shown per screen
+_DUE = ("due_date", "Due date", "date")
+_UNTIL = ("valid_until", "Valid until", "date")
+_COST = ("cost", "Cost (synthetic, whole number)", "number")
+_WHO = ("responsible", "Responsible person", "text")
+TREATMENT_FIELDS = {
+    "mitigate": [("safeguard", "Safeguard to add", "text"), _WHO, _DUE, _COST],
+    "transfer": [("transfer_type", "Type", ["cyber_insurance", "outsourcing"]),
+                 ("third_party", "Third party", "text"),
+                 ("coverage", "What they take over, and what stays with us", "long"),
+                 _UNTIL, _COST],
+    "avoid": [("activity_to_stop", "Activity to stop", "long"),
+              ("business_effect", "Effect on the business", "long"), _WHO, _DUE],
+    "accept": [("reason", "Why should this risk be accepted?", "long"), _UNTIL]}
+EXCEPTION_FIELDS = [("policy", "Policy that will not be followed", "text"),
+                    ("reason", "Reason", "long"),
+                    ("compensating_controls", "Controls used instead", "long"), _UNTIL]
 
 templates = Jinja2Templates(HERE / "templates")
 templates.env.filters["label"] = lambda text: str(text).replace("_", " ").capitalize()
@@ -38,6 +56,14 @@ router = APIRouter(prefix="/ui", include_in_schema=False)
 
 def show(request: Request, page: str, status: int = 200, **values):
     return templates.TemplateResponse(request, page, values, status_code=status)
+
+
+async def form_text(request: Request) -> dict[str, str]:
+    return {name: value for name, value in (await request.form()).items()
+            if isinstance(value, str)}
+
+
+Typed = Annotated[dict[str, str], Depends(form_text)]
 
 
 def go(path: str) -> RedirectResponse:
@@ -115,7 +141,11 @@ def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int =
     risk = risk_register.get_risk(session, risk_id)
     known = findings.list_findings(session, False, PAGE, 0, risk.asset_id)
     alerts = incidents.list_incidents(session, False, PAGE, 0, risk.asset_id)
+    plans = treatments.list_for_risk(session, risk_id)
     return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS,
+                strategies=TREATMENT_FIELDS, next_status=treatments.NEXT,
+                treatments=plans, signed={t.treatment_id: approvals.view(session, t.approval)
+                                          for t in plans if t.approval},
                 history=assessments.history(session, risk_id, PAGE, 0),
                 linked=[f for f in known if risk_id in f.risk_ids],
                 others=[f for f in known if risk_id not in f.risk_ids],
@@ -215,6 +245,95 @@ def bia_assess(request: Request, session: Db, role: Role, asset_id: UUID,
     except (ValidationError, ApiError) as error:
         return _bia_asset(request, session, role, asset_id, 422, typed, error=problem(error))
     return go(f"/ui/bia/{asset_id}")
+
+
+def _treat(request: Request, session: Db, role: str, risk_id: UUID, strategy: str,
+           status: int = 200, **values):
+    if strategy not in TREATMENT_FIELDS:
+        raise ApiError(404, "NOT_FOUND", "Unknown strategy")
+    return show(request, "treat.html", status, role=role, strategy=strategy,
+                risk=risk_register.get_risk(session, risk_id),
+                fields=TREATMENT_FIELDS[strategy], **values)
+
+
+@router.get("/risks/{risk_id}/treat/{strategy}")
+def treat_page(request: Request, session: Db, role: Role, risk_id: UUID, strategy: str):
+    return _treat(request, session, role, risk_id, strategy)
+
+
+@router.post("/risks/{risk_id}/treat/{strategy}")
+def treat(request: Request, session: Db, role: Role, risk_id: UUID, strategy: str, typed: Typed):
+    form = {**typed, "strategy": strategy}
+    if re.fullmatch(r"[0-9]{1,10}", typed.get("cost", "")):
+        form["cost"] = int(typed["cost"])
+    try:
+        row = treatments.create(session, risk_id, TypeAdapter(TreatmentCreate).validate_python(
+            form), role, request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _treat(request, session, role, risk_id, strategy, 422, form=typed,
+                      error=problem(error))
+    return go(f"/ui/approvals/{row.approval_id}" if row.approval_id else f"/ui/risks/{risk_id}")
+
+
+@router.post("/treatments/{treatment_id}/status")
+def treatment_status(request: Request, session: Db, role: Role, treatment_id: UUID,
+                     risk_id: Annotated[UUID, Form()], status: Annotated[str, Form()]):
+    try:
+        treatments.change_status(session, treatment_id, status, role, request.state.request_id)
+    except ApiError as error:
+        return _risk(request, session, role, risk_id, 409, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.get("/approvals")
+def approvals_page(request: Request, session: Db, role: Role):
+    return show(request, "approvals.html", role=role,
+                rows=[approvals.view(session, row)
+                      for row in approvals.list_approvals(session, None, PAGE, 0)])
+
+
+def _approval(request: Request, session: Db, role: str, approval_id: UUID, status: int = 200,
+              **values):
+    row = approvals.get_approval(session, approval_id)
+    risk = risk_register.get_risk(session, row.treatment.risk_id) if row.treatment else None
+    return show(request, "approval.html", status, role=role, risk=risk,
+                a=approvals.view(session, row), **values)
+
+
+@router.get("/approvals/{approval_id}")
+def approval_page(request: Request, session: Db, role: Role, approval_id: UUID):
+    return _approval(request, session, role, approval_id)
+
+
+@router.post("/approvals/{approval_id}")
+def sign(request: Request, session: Db, role: Role, approval_id: UUID, typed: Typed):
+    try:
+        approvals.decide(session, approval_id, DecisionCreate.model_validate(typed), role,
+                         request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _approval(request, session, role, approval_id,
+                         getattr(error, "status_code", 422), form=typed, error=problem(error))
+    return go(f"/ui/approvals/{approval_id}")
+
+
+def _exception(request: Request, role: str, status: int = 200, **values):
+    return show(request, "new_exception.html", status, role=role, fields=EXCEPTION_FIELDS,
+                assets=load_assets().values(), **values)
+
+
+@router.get("/exceptions/new")
+def exception_page(request: Request, role: Role):
+    return _exception(request, role)
+
+
+@router.post("/exceptions/new")
+def ask_exception(request: Request, session: Db, role: Role, typed: Typed):
+    try:
+        row = approvals.request_exception(session, ExceptionCreate.model_validate(typed), role,
+                                          request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _exception(request, role, 422, form=typed, error=problem(error))
+    return go(f"/ui/approvals/{row.approval_id}")
 
 
 @router.get("/methods")

@@ -1,4 +1,4 @@
-# Defense notes: stages 0 to 4
+# Defense notes: stages 0 to 5
 
 ## The path of one finding
 1. `app/api/findings.py`: checks the key, and Pydantic checks the format with M01's `Finding` model.
@@ -25,6 +25,14 @@ MTD is 60 minutes.
 | 45 | 15 | 60 | Accepted, margin 0: the rule allows equal |
 | 45 | 16 | 61 | Refused, nothing saved |
 
+## CISO sign-off (M11-03)
+1. Accept, or ask for a policy exception: the request starts as `PENDING_CISO_APPROVAL`.
+2. Only role `ciso` can decide, once, with a name and a reason. An admin gets 403.
+3. The service calculates an HMAC-SHA256 over the whole decision with a secret key and stores it.
+4. Each time the decision is shown, the HMAC is calculated again. A different result means a change.
+
+To demonstrate: sign an acceptance, change `rationale` directly in the database, open the approval again.
+
 ## Likely questions
 
 | Question | Short answer |
@@ -37,6 +45,9 @@ MTD is 60 minutes.
 | What if the attack works again after containment? | A linked finding with the same ATT&CK ID detected later stops the containment from counting |
 | Why is RPO not in the sum? | RTO and WRT are time after the outage. RPO looks back from the outage: how much data may be lost |
 | What if someone skips your code and writes to the database? | The database has the same rule as a CHECK constraint and refuses |
+| Is the seal a real signature? | No. It shows changes. It does not prove the person, because the CISO key belongs to a role |
+| Who could forge a seal? | Someone who has both the database and `GRC_SIGNING_KEY`. Deleting a whole row is not detected either |
+| Can an approval be skipped? | Three barriers: the service has one way out, the database refuses incomplete decisions, and the seal shows direct changes |
 | Does an AI decide the level? | No. A person chooses the inputs and plain tested code does the lookup (SRS A-03) |
 | Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
 | Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |

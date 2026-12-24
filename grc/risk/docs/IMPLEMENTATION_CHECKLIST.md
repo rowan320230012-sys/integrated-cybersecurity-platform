@@ -44,7 +44,10 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] BIA screen and history per asset
 
 ## Stage 5: M11-03 (P0) and M11-01
-- [ ] Four treatments; acceptance locked until the CISO signs
+- [x] Mitigate, Transfer, Avoid, Accept: own required fields and states, for every risk
+- [x] Acceptances and policy exceptions stay `PENDING_CISO_APPROVAL` until the CISO signs; also a database constraint
+- [x] Name, reason and HMAC seal; a later change is shown and the decision is no longer in force
+- [ ] Team or instructor confirms what counts as a signature (Q3) and who owns policy exceptions (Q2)
 
 ## Stage 6: M11-02
 - [ ] Budget optimizer checked against brute force

@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 4 done, except patching from Stage 3.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, executed Blue containments that lower residual risk, and the BIA rule RTO + WRT <= MTD, with screens for all of these.
-Patching outcomes, the other methods, treatments and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: Stage 5 done, except patching from Stage 3.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
+Patching outcomes, the other methods and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -28,9 +28,10 @@ From the repository root, in PowerShell:
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install -r grc/risk/requirements-dev.txt
 .venv\Scripts\python.exe scripts/make_env.py
+.venv\Scripts\python.exe -m grc.risk.scripts.make_signing_key
 ```
 
-`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`.
+`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`. The last command adds `GRC_SIGNING_KEY` for sealing CISO decisions. Keep it: without it, earlier seals cannot be checked.
 
 ## Run
 **Terminal 1**, leave it open:
@@ -67,6 +68,11 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `POST /api/v1/risks/{risk_id}/incidents` | Link an incident by hand |
 | `POST /api/v1/bia/assess` | Save recovery times; refused if RTO + WRT > MTD |
 | `GET /api/v1/bia`, `GET /api/v1/bia/{asset_id}/history` | Times in use for every asset, and earlier ones |
+| `POST /api/v1/risks/{risk_id}/treatments`, `GET` the same | Mitigate, transfer, avoid or accept |
+| `POST /api/v1/treatments/{treatment_id}/status` | Start, complete or cancel; not for accept |
+| `POST /api/v1/policy-exceptions` | Ask for a policy exception |
+| `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
+| `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## How the NIST-based level is found
@@ -114,6 +120,11 @@ After the finding above, run:
 
 ## Recovery times (M12-01)
 The rule comes from the SRS: **RTO + WRT <= MTD**. Equal is accepted, one minute more is refused. RPO is stored and shown, but never added. Assets start with the times in `fixtures/assets.json`; a saved BIA replaces them here and does not change that file.
+
+## Treatments and CISO approval (M11-01, M11-03)
+Every risk can be mitigated, transferred, avoided or accepted. An acceptance or a policy exception stays `PENDING_CISO_APPROVAL` until the CISO records a name and a reason. The decision is sealed (HMAC-SHA256), so a later change in the database is shown and the decision is no longer in force. It is **not a personal signature**: the CISO key belongs to a role and the name is typed.
+
+The required fields, the end date and the states of the other three strategies are our own choice. Treatments do not change the risk level (Q13).
 
 ## Test
 ```

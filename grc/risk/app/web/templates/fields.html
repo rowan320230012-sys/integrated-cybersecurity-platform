@@ -1,0 +1,6 @@
+{% macro inputs(fields, form) %}{% for name, text, kind in fields %}
+    <label>{{ text }}
+      {% if kind == 'long' %}<textarea name="{{ name }}" required maxlength="5000" rows="3">{{ form[name] or '' }}</textarea>
+      {% elif kind is not string %}<select name="{{ name }}" required><option value="">Choose</option>{% for o in kind %}<option value="{{ o }}"{% if form[name] == o %} selected{% endif %}>{{ o|label }}</option>{% endfor %}</select>
+      {% else %}<input type="{{ kind }}" name="{{ name }}" required{% if kind == 'number' %} min="0" step="1"{% elif kind == 'text' %} maxlength="200"{% endif %} value="{{ form[name] or '' }}">{% endif %}</label>{% endfor %}
+{% endmacro %}

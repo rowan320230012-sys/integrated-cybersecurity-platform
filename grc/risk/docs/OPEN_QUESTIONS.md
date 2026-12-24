@@ -6,7 +6,7 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 |---|---|---|---|
 | Q1 | Which course week is it, and what is the deadline? | Member 5 | Planning |
 | Q2 | Who receives the `GRC_URL` webhook, Member 4 or 5? Who owns policy exceptions? | Members 4, 5 | Integration, M11-03 |
-| Q3 | What counts as a "signed" rationale? | Team / instructor | M11-03 |
+| Q3 | What counts as a "signed" rationale? **Chosen by Member 5 on 2026-12-24 as a team assumption:** typed name, reason and an HMAC seal that shows later changes. It does not prove who the person was, because the CISO key belongs to a role | Team / instructor | M11-03 |
 | Q4 | Targets for MTTD/MTTC/MTTR; synthetic budget; safeguard and site costs | Member 5, team | M11-02, M12-02, M12-04 |
 | Q5 | Does "AI-assisted" in M10-02 require an LLM? | Instructor | M10-02 |
 | Q6 | PDPL deadline: sources disagree between 72 hours and three working days. Check the official text of Law 151/2020 and its Executive Regulations | Member 5 with Member 4 | M12-03 |
@@ -17,6 +17,7 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q10 | Does "ROI" in M11-02 mean risk reduction only, or a money value too? | Instructor | M11-02 |
 | Q11 | Course rules on AI assistance and how to declare it | Instructor | Report |
 | Q12 | If a new verified finding with the same ATT&CK ID is detected **after** the containment, should the containment still lower residual risk? **Built as recommended, not confirmed yet:** it stops counting. If the incident has no `contained_at`, it still counts | Member 5, team | M10-04, E08-01 |
+| Q13 | Should a completed treatment lower residual risk, and by how much? The SRS gives no rule. Today treatments do not change the level | Member 5, team | M11-01, M11-02 |
 
 ## Draft message to Members 1 and 3 (not sent)
 
