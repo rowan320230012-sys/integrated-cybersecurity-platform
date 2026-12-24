@@ -1,0 +1,50 @@
+[
+ {
+  "model_id": "AI-01",
+  "name": "Red attack planner",
+  "team": "Red",
+  "purpose": "Plans tests against the lab",
+  "status": "planned (mock entry)",
+  "data_minimisation": "Synthetic lab data only",
+  "autonomy_limit": "Allowlisted lab targets and a step budget",
+  "injection_control": "Target responses are treated as data",
+  "privacy_basis": "No real personal data (SRS A-01)",
+  "owner": "Red team member"
+ },
+ {
+  "model_id": "AI-02",
+  "name": "Blue anomaly detector and triage",
+  "team": "Blue",
+  "purpose": "Detects and explains attacks",
+  "status": "planned (mock entry)",
+  "data_minimisation": "Exercise tags stripped before features",
+  "autonomy_limit": "Human approval before isolating tier 1-2 assets",
+  "injection_control": "Log text is treated as data",
+  "privacy_basis": "Synthetic logs only",
+  "owner": "Blue team member"
+ },
+ {
+  "model_id": "AI-03",
+  "name": "Compliance assistant",
+  "team": "GRC compliance",
+  "purpose": "Proposes mappings and answers with citations",
+  "status": "optional, off by default",
+  "data_minimisation": "Sends only regulation text to a local model",
+  "autonomy_limit": "Proposes only; a person approves",
+  "injection_control": "Clause text is marked as data and quotes are verified",
+  "privacy_basis": "No personal data is processed",
+  "owner": "Member 4"
+ },
+ {
+  "model_id": "AI-04",
+  "name": "Customer support chatbot",
+  "team": "Company system",
+  "purpose": "Answers customer questions",
+  "status": "in scope for testing (mock entry)",
+  "data_minimisation": "",
+  "autonomy_limit": "",
+  "injection_control": "",
+  "privacy_basis": "",
+  "owner": "Head of Customer Care (synthetic)"
+ }
+]

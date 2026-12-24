@@ -1,0 +1,173 @@
+"""M09-03 gaps and drift, M09-04 traceability, M08-03 policies, E03-01 conflicts."""
+import json
+from itertools import product
+
+from grc.compliance import inputs, store
+from grc.compliance.facets import FACETS, plain
+from grc.compliance.mapping import cite
+
+# Which requirement a successful attack shows to be failing. Unknown CWE -> manual review.
+CWE_FACETS = {
+    "CWE-89": ["dev.secure", "test.security"], "CWE-79": ["dev.secure", "test.security"],
+    "CWE-918": ["dev.secure"], "CWE-352": ["dev.secure"],
+    "CWE-639": ["access.least_privilege"], "CWE-862": ["access.least_privilege"],
+    "CWE-863": ["access.least_privilege"], "CWE-284": ["access.least_privilege"],
+    "CWE-287": ["access.mfa"], "CWE-384": ["access.mfa"],
+    "CWE-319": ["crypto.transit"], "CWE-312": ["crypto.rest"], "CWE-778": ["log.record"],
+    "CWE-1427": ["ai.oversight", "ai.monitor"],
+}
+# data.standard names used by M01's assets -> our framework names
+ASSET_STANDARDS = {"ISO27001", "ISO42001", "GDPR", "PCI-DSS", "EGYPT-PDPL"}
+
+
+def controls() -> list[dict]:
+    """The company's controls (mock data we invented for the fictional company)."""
+    return json.loads((store.HERE / "data" / "controls.json").read_text(encoding="utf-8"))
+
+
+def drift() -> list[dict]:
+    assets, out = inputs.assets(), []
+    for f in inputs.findings():
+        asset = assets.get(f["asset_id"], {})
+        facets = set(CWE_FACETS.get(f["cwe"], []))
+        applicable = set(asset.get("applicable_standards", [])) & ASSET_STANDARDS
+        out.append({"finding": f, "hostname": asset.get("hostname", "unknown asset"), "facets": sorted(facets),
+                    "controls": [c for c in controls() if facets & set(c["covers"])],
+                    "clauses": [c for c in store.clauses() if c["framework"] in applicable
+                                and facets & set(c["facets"])],
+                    "manual_review": not facets})
+    return out
+
+
+def control_states() -> dict[str, str]:
+    """implemented / partial / missing as declared, or 'drifted' when an attack proved otherwise."""
+    drifted = {c["control_id"] for d in drift() for c in d["controls"]}
+    return {c["control_id"]: "drifted" if c["control_id"] in drifted and c["status"] != "missing"
+            else c["status"] for c in controls()}
+
+
+def facet_states() -> dict[str, str]:
+    order = {"implemented": 0, "drifted": 1, "partial": 2, "missing": 3}
+    states, out = control_states(), {}
+    for c in controls():
+        for facet in c["covers"]:
+            state = states[c["control_id"]]
+            if facet not in out or order[state] > order[out[facet]]:
+                out[facet] = state  # the weakest control decides
+    return out
+
+
+def gaps(framework: str) -> list[dict]:
+    """Every requirement of the framework that is not fully met today."""
+    states, rows = facet_states(), []
+    for c in store.clauses(framework=framework):
+        for facet in c["facets"]:
+            state = states.get(facet, "missing")
+            if state != "implemented":
+                rows.append({"clause": c, "facet": facet, "requirement": FACETS[facet][1], "state": state})
+        if not c["facets"] and any(s.get("obligation") for s in c["statements"]):
+            rows.append({"clause": c, "facet": "", "requirement": "not recognised: a person must read this",
+                         "state": "needs review"})
+    return rows
+
+
+def beyond(framework_a: str, framework_b: str) -> list[dict]:
+    """What complying with A would still miss in B."""
+    in_a = {f for c in store.clauses(framework=framework_a) for f in c["facets"]}
+    return [{"clause": c, "missing": plain(set(c["facets"]) - in_a)}
+            for c in store.clauses(framework=framework_b) if set(c["facets"]) - in_a]
+
+
+def policies() -> list[dict]:
+    """Three tiers per topic, built from the clauses so every line traces back to a citation."""
+    by_facet = {}
+    for c in store.clauses():
+        for facet in c["facets"]:
+            by_facet.setdefault(facet, []).append(cite(c))
+    out = []
+    for topic in dict.fromkeys(v[0] for v in FACETS.values()):
+        used = [f for f, v in FACETS.items() if v[0] == topic and f in by_facet]
+        if not used:
+            continue
+        key = topic.upper()
+        out.append({
+            "topic": topic,
+            "policy": {"id": f"POL-{key}", "statement":
+                       f"Management of the online payment company requires that it will {plain(used)}. "
+                       "The CISO owns this policy and reviews it every year."},
+            "standard": {"id": f"STD-{key}", "parent": f"POL-{key}", "requirements":
+                         [{"id": f"STD-{key}-{n}", "facet": f, "text": f"The company must {FACETS[f][1]}.",
+                           "citations": by_facet[f]} for n, f in enumerate(used, 1)]},
+            "procedure": {"id": f"SOP-{key}", "parent": f"STD-{key}", "steps":
+                          [{"id": f"SOP-{key}-{n}", "implements": f"STD-{key}-{n}", "text": FACETS[f][2]}
+                           for n, f in enumerate(used, 1)]},
+        })
+    return out
+
+
+def policies_markdown() -> str:
+    lines = ["# Policy hierarchy (draft generated from the knowledge base; needs CISO approval)"]
+    for p in policies():
+        lines += [f"\n## {p['policy']['id']}: {p['topic']}", p["policy"]["statement"],
+                  f"\n### {p['standard']['id']} (under {p['standard']['parent']})"]
+        lines += [f"- **{r['id']}** {r['text']} _Source: {', '.join(r['citations'])}_" for r in p["standard"]["requirements"]]
+        lines += [f"\n### {p['procedure']['id']} (under {p['procedure']['parent']})"]
+        lines += [f"{n}. **{s['id']}** (implements {s['implements']}) {s['text']}" for n, s in enumerate(p["procedure"]["steps"], 1)]
+    return "\n".join(lines) + "\n"
+
+
+def trace(control_id: str) -> dict | None:
+    """Clause -> control -> policy/SOP -> Red/Blue evidence -> risk item."""
+    control = next((c for c in controls() if c["control_id"] == control_id), None)
+    if not control:
+        return None
+    covers = set(control["covers"])
+    documents = []
+    for p in policies():
+        for req, step in zip(p["standard"]["requirements"], p["procedure"]["steps"]):
+            if req["facet"] in covers:
+                documents.append({"policy": p["policy"]["id"], "standard": req["id"], "sop": step["id"]})
+    found = [d["finding"] for d in drift() if control_id in {c["control_id"] for c in d["controls"]}]
+    hits = {(f["asset_id"], f["mitre_attack_id"]) for f in found}  # same asset AND same technique
+    evidence = [{"type": "Red finding", "id": f["finding_id"], "title": f["title"], "source": f["source"]} for f in found]
+    evidence += [{"type": "Blue incident", "id": i["incident_id"], "title": i["alert_type"], "source": i["source"]}
+                 for i in inputs.incidents() if (i["asset_id"], i["mitre_attack_id"]) in hits]
+    return {"control": control, "state": control_states()[control_id],
+            "clauses": [{"id": c["id"], "citation": cite(c)} for c in store.clauses() if covers & set(c["facets"])],
+            "documents": documents, "evidence": evidence,
+            "risk_item": {"risk_id": f"RISK-{control_id}", "status": "proposed ID, to agree with Member 5"}}
+
+
+def export() -> dict:
+    """The hand-over file for Member 5 (risk) and for later integration."""
+    states = control_states()
+    return {"schema": "compliance-export/0.1 (proposed, not agreed)", "generated_at": store.now(),
+            "controls": [{**c, "state": states[c["control_id"]]} for c in controls()],
+            "gaps": [{"framework": f, "citation": cite(g["clause"]), "requirement": g["requirement"], "state": g["state"]}
+                     for f in store.frameworks() for g in gaps(f)],
+            "traces": [trace(c["control_id"]) for c in controls()]}
+
+
+def conflicts() -> list[dict]:
+    """A duty to KEEP records meeting a duty to DELETE data. A person decides; we never do."""
+    everything = store.clauses()
+    keep = [c for c in everything if "log.retain" in c["facets"]]
+    erase = [c for c in everything if "data.delete" in c["facets"]
+             and c["scope"] in ("personal data", "as defined in the document")]
+    reviews, out = store.reviews(), []
+    for k, e in product(keep, erase):
+        if k["framework"] == e["framework"]:
+            continue
+        # a clause with no stated period leaves the company free to choose one: no conflict
+        if "[organization-defined]" in k["text"]:
+            continue
+        item = f"conflict:{k['id']}|{e['id']}"
+        out.append({"id": item, "keep": k, "erase": e,
+                    "keep_text": [s["text"] for s in k["statements"] if "log.retain" in s["facets"]],
+                    "erase_text": [s["text"] for s in e["statements"] if "data.delete" in s["facets"]],
+                    "why": (f"{cite(k)} requires logs to be kept, while {cite(e)} requires personal data to be deleted. "
+                            "Logs often contain personal data (usernames, IP addresses). This is a POTENTIAL conflict: "
+                            "erasure laws can make exceptions for legal duties, and a contractual standard such as "
+                            "PCI DSS is not automatically one. Legal review is needed."),
+                    "review": reviews.get(item, {"status": "open"})})
+    return out

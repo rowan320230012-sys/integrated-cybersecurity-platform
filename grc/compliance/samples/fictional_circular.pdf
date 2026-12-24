@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 455 >>
+stream
+BT /F1 11 Tf 50 780 Td (FICTIONAL SAMPLE CIRCULAR - NOT A REAL REGULATION) Tj 0 -18 Td (Article 1 Encryption) Tj 0 -18 Td (Payment firms shall encrypt customer data stored in databases.) Tj 0 -18 Td (Article 2 Record keeping) Tj 0 -18 Td (Firms must retain audit logs of payment systems for at least five years.) Tj 0 -18 Td (Article 3 Breach reporting) Tj 0 -18 Td (A firm shall report any data breach to the central bank within 24 hours.) Tj 0 -18 Td ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 275 >>
+stream
+BT /F1 11 Tf 50 780 Td (Article 4 Customer care) Tj 0 -18 Td (Firms must answer every customer complaint within ten working days.) Tj 0 -18 Td (Article 5 Strong authentication) Tj 0 -18 Td (Staff access to payment systems must use multi-factor authentication.) Tj 0 -18 Td ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000317 00000 n 
+0000000823 00000 n 
+0000000949 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1275
+%%EOF

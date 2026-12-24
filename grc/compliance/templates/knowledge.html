@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block body %}
+<h1>Knowledge base</h1>
+<form><input name="q" value="{{ q }}" placeholder="search, e.g. breach"><button>Search</button></form>
+<form><select name="framework"><option value="">all frameworks</option>{% for f in frameworks %}<option {{ "selected" if f==selected }}>{{ f }}</option>{% endfor %}</select><button>Filter</button></form>
+<div class="card"><h3>Add a regulation (PDF with selectable text, up to 10 MB)</h3>
+<form method="post" action="/upload" enctype="multipart/form-data"><input name="framework" required maxlength="40" placeholder="short name, e.g. CBE-CIRCULAR"><input type="file" name="file" accept="application/pdf" required><button>Upload and index</button></form>
+<small>Files stay on this computer.</small>
+{% for d in documents if d.doc_id != "core" %}<form method="post" action="/documents/delete">{{ d.framework }} ({{ d.name }}) <input type="hidden" name="doc_id" value="{{ d.doc_id }}"><button>Remove</button></form>{% endfor %}</div>
+{% for c in clauses %}<div class="card"><b>{{ cite(c) }}</b> {{ c.title }}<br>
+{% for s in c.statements %}<div dir="auto">{{ s.text }} {% for f in s.facets %}<span class="tag">{{ f }}</span>{% endfor %}{% if s.obligation and not s.facets %}<span class="tag partial">obligation, not recognised</span>{% endif %}</div>{% endfor %}
+<small>{{ c.verification }}{% if c.source_url %} &middot; <a href="{{ c.source_url }}">source</a>{% endif %}</small></div>
+{% else %}<p>Nothing found.</p>{% endfor %}
+{% endblock %}

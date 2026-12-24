@@ -1,0 +1,866 @@
+[
+ {
+  "id": "GDPR:Art. 5(1)(c),(e)",
+  "framework": "GDPR",
+  "ref": "Art. 5(1)(c),(e)",
+  "title": "Minimisation and storage limitation",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "Personal data must be limited to what is necessary for the purpose.",
+    "facets": [
+     "data.minimise"
+    ]
+   },
+   {
+    "text": "Personal data must not be kept in identifiable form longer than the purpose needs.",
+    "facets": [
+     "data.delete"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 6",
+  "framework": "GDPR",
+  "ref": "Art. 6",
+  "title": "Lawful basis",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "Processing is lawful only with consent or another listed legal basis.",
+    "facets": [
+     "data.lawful_basis"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 9",
+  "framework": "GDPR",
+  "ref": "Art. 9",
+  "title": "Special categories",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "Special categories such as health and biometric data may not be processed unless a listed exception applies.",
+    "facets": [
+     "data.sensitive"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 17",
+  "framework": "GDPR",
+  "ref": "Art. 17",
+  "title": "Right to erasure",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "The controller must erase personal data without undue delay when a listed ground applies.",
+    "facets": [
+     "data.delete"
+    ]
+   },
+   {
+    "text": "Erasure does not apply where keeping the data is needed to comply with a legal obligation.",
+    "facets": []
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 30",
+  "framework": "GDPR",
+  "ref": "Art. 30",
+  "title": "Records of processing",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "The controller must keep a record of its processing activities.",
+    "facets": [
+     "data.record"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 32",
+  "framework": "GDPR",
+  "ref": "Art. 32",
+  "title": "Security of processing",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "Appropriate measures must include, as appropriate, encryption of personal data (applied here to stored data).",
+    "facets": [
+     "crypto.rest"
+    ]
+   },
+   {
+    "text": "Appropriate measures must keep processing confidential (applied here to data in transmission).",
+    "facets": [
+     "crypto.transit"
+    ]
+   },
+   {
+    "text": "Access to personal data must be limited to persons acting on instructions.",
+    "facets": [
+     "access.least_privilege"
+    ]
+   },
+   {
+    "text": "There must be a process for regularly testing and evaluating the security measures.",
+    "facets": [
+     "test.security"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 33",
+  "framework": "GDPR",
+  "ref": "Art. 33",
+  "title": "Breach notification to authority",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "A personal data breach must be notified to the supervisory authority where feasible within 72 hours of awareness, unless it is unlikely to create a risk to people.",
+    "facets": [
+     "incident.notify_authority",
+     "incident.72h"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 34",
+  "framework": "GDPR",
+  "ref": "Art. 34",
+  "title": "Breach communication to people",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "A breach likely to create a high risk must be communicated to the affected people without undue delay.",
+    "facets": [
+     "incident.notify_subject"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 35",
+  "framework": "GDPR",
+  "ref": "Art. 35",
+  "title": "Data protection impact assessment",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "High-risk processing needs an impact assessment before it starts.",
+    "facets": [
+     "risk.assess"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "GDPR:Art. 44",
+  "framework": "GDPR",
+  "ref": "Art. 44",
+  "title": "Transfers outside the EU",
+  "scope": "personal data",
+  "verification": "our summary; checked against the unofficial reproduction at gdpr-info.eu, not against EUR-Lex",
+  "source_url": "https://gdpr-info.eu/",
+  "statements": [
+   {
+    "text": "Personal data may be transferred abroad only under the conditions of the transfer chapter.",
+    "facets": [
+     "data.transfer"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "EGYPT-PDPL:Art. 2",
+  "framework": "EGYPT-PDPL",
+  "ref": "Art. 2",
+  "title": "Rights of data subjects and consent",
+  "scope": "personal data",
+  "verification": "our summary; article number checked against an unofficial translation (Arabic text prevails)",
+  "source_url": "https://youssrysaleh.com/en/egypts-personal-data-protection-law-pdpl-english-translation/",
+  "statements": [
+   {
+    "text": "Personal data may be processed only with the subject's express consent or where the law allows it.",
+    "facets": [
+     "data.lawful_basis"
+    ]
+   },
+   {
+    "text": "The subject may have their data corrected or erased.",
+    "facets": [
+     "data.delete"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "EGYPT-PDPL:Art. 4",
+  "framework": "EGYPT-PDPL",
+  "ref": "Art. 4",
+  "title": "Controller obligations",
+  "scope": "personal data",
+  "verification": "our summary; article number checked against an unofficial translation (Arabic text prevails)",
+  "source_url": "https://youssrysaleh.com/en/egypts-personal-data-protection-law-pdpl-english-translation/",
+  "statements": [
+   {
+    "text": "The controller must apply technical and organisational safeguards against breach and tampering.",
+    "facets": [
+     "access.least_privilege"
+    ]
+   },
+   {
+    "text": "The controller must erase data when its purpose ends, or de-identify it if it is kept for a lawful reason.",
+    "facets": [
+     "data.delete"
+    ]
+   },
+   {
+    "text": "The controller must keep a data record.",
+    "facets": [
+     "data.record"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "EGYPT-PDPL:Art. 7",
+  "framework": "EGYPT-PDPL",
+  "ref": "Art. 7",
+  "title": "Breach notification",
+  "scope": "personal data",
+  "verification": "our summary; article number checked against an unofficial translation (Arabic text prevails)",
+  "source_url": "https://youssrysaleh.com/en/egypts-personal-data-protection-law-pdpl-english-translation/",
+  "statements": [
+   {
+    "text": "A breach must be reported to the Personal Data Protection Center within 72 hours of awareness, and immediately if national security is involved.",
+    "facets": [
+     "incident.notify_authority",
+     "incident.72h"
+    ]
+   },
+   {
+    "text": "Affected data subjects must be notified within three working days of the report to the Center.",
+    "facets": [
+     "incident.notify_subject"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "EGYPT-PDPL:Art. 12",
+  "framework": "EGYPT-PDPL",
+  "ref": "Art. 12",
+  "title": "Sensitive data",
+  "scope": "personal data",
+  "verification": "our summary; article number checked against an unofficial translation (Arabic text prevails)",
+  "source_url": "https://youssrysaleh.com/en/egypts-personal-data-protection-law-pdpl-english-translation/",
+  "statements": [
+   {
+    "text": "Sensitive data, including financial data, may be processed only under a licence from the Center and with express written consent unless the law allows otherwise.",
+    "facets": [
+     "data.sensitive"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "EGYPT-PDPL:Art. 14",
+  "framework": "EGYPT-PDPL",
+  "ref": "Art. 14",
+  "title": "Cross-border transfer",
+  "scope": "personal data",
+  "verification": "our summary; article number checked against an unofficial translation (Arabic text prevails)",
+  "source_url": "https://youssrysaleh.com/en/egypts-personal-data-protection-law-pdpl-english-translation/",
+  "statements": [
+   {
+    "text": "Personal data may not be transferred abroad without equivalent protection there and a licence or permit from the Center.",
+    "facets": [
+     "data.transfer"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 3.2.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 3.2.1",
+  "title": "Keep account data to a minimum",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Stored account data must be kept to a minimum through retention and disposal rules.",
+    "facets": [
+     "data.minimise"
+    ]
+   },
+   {
+    "text": "Account data must be securely deleted when it is no longer needed.",
+    "facets": [
+     "data.delete"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 3.5.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 3.5.1",
+  "title": "Protect stored card numbers",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "The primary account number must be unreadable wherever it is stored.",
+    "facets": [
+     "crypto.rest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 4.2.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 4.2.1",
+  "title": "Protect card numbers in transit",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Strong cryptography must protect card numbers sent over open, public networks.",
+    "facets": [
+     "crypto.transit"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 6.2.4",
+  "framework": "PCI-DSS",
+  "ref": "Req. 6.2.4",
+  "title": "Prevent common software attacks",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Software engineering methods must prevent or reduce common attacks such as injection.",
+    "facets": [
+     "dev.secure"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 7.2.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 7.2.1",
+  "title": "Access control model",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Access must follow a defined model that grants only the least privilege needed.",
+    "facets": [
+     "access.least_privilege"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 8.4.2",
+  "framework": "PCI-DSS",
+  "ref": "Req. 8.4.2",
+  "title": "Multi-factor authentication",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Multi-factor authentication is required for access into the cardholder data environment.",
+    "facets": [
+     "access.mfa"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 10.2.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 10.2.1",
+  "title": "Audit logs",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Audit logs must be enabled for system components and cardholder data.",
+    "facets": [
+     "log.record"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 10.5.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 10.5.1",
+  "title": "Audit log retention",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Audit log history must be retained for at least 12 months, with the latest three months immediately available.",
+    "facets": [
+     "log.retain"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 11.4.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 11.4.1",
+  "title": "Penetration testing",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "A penetration testing method must be defined and followed.",
+    "facets": [
+     "test.pentest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "PCI-DSS:Req. 12.10.1",
+  "framework": "PCI-DSS",
+  "ref": "Req. 12.10.1",
+  "title": "Incident response plan",
+  "scope": "card data",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "An incident response plan must exist and be ready to use.",
+    "facets": [
+     "incident.plan"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.5.15",
+  "framework": "ISO27001",
+  "ref": "A.5.15",
+  "title": "Access control",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Rules to control access must be established on business and security requirements.",
+    "facets": [
+     "access.least_privilege"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.5.24",
+  "framework": "ISO27001",
+  "ref": "A.5.24",
+  "title": "Incident management planning",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Incident management must be planned with defined processes and roles.",
+    "facets": [
+     "incident.plan"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.5",
+  "framework": "ISO27001",
+  "ref": "A.8.5",
+  "title": "Secure authentication",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Secure authentication must be implemented according to access restrictions.",
+    "facets": [
+     "access.mfa"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.8",
+  "framework": "ISO27001",
+  "ref": "A.8.8",
+  "title": "Technical vulnerabilities",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Technical vulnerabilities must be identified, evaluated and treated.",
+    "facets": [
+     "vuln.manage"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.10",
+  "framework": "ISO27001",
+  "ref": "A.8.10",
+  "title": "Information deletion",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Information must be deleted when it is no longer required.",
+    "facets": [
+     "data.delete"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.15",
+  "framework": "ISO27001",
+  "ref": "A.8.15",
+  "title": "Logging",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Logs of activities and events must be produced, protected and analysed.",
+    "facets": [
+     "log.record",
+     "log.review"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.24",
+  "framework": "ISO27001",
+  "ref": "A.8.24",
+  "title": "Use of cryptography",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Rules for cryptography must be defined for stored information.",
+    "facets": [
+     "crypto.rest"
+    ]
+   },
+   {
+    "text": "Rules for cryptography must be defined for transmitted information.",
+    "facets": [
+     "crypto.transit"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.28",
+  "framework": "ISO27001",
+  "ref": "A.8.28",
+  "title": "Secure coding",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Secure coding principles must be applied to software development.",
+    "facets": [
+     "dev.secure"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO27001:A.8.29",
+  "framework": "ISO27001",
+  "ref": "A.8.29",
+  "title": "Security testing",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Security testing must be defined and carried out in development and acceptance.",
+    "facets": [
+     "test.security"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO42001:A.5.2",
+  "framework": "ISO42001",
+  "ref": "A.5.2",
+  "title": "AI impact assessment",
+  "scope": "AI system",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "A process must assess the possible impacts of an AI system on people and society.",
+    "facets": [
+     "ai.impact"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO42001:A.6.2.6",
+  "framework": "ISO42001",
+  "ref": "A.6.2.6",
+  "title": "AI operation and monitoring",
+  "scope": "AI system",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Operation of an AI system must include monitoring of its behaviour.",
+    "facets": [
+     "ai.monitor"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO42001:A.6.2.8",
+  "framework": "ISO42001",
+  "ref": "A.6.2.8",
+  "title": "AI event logs",
+  "scope": "AI system",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Event logging must be enabled at defined phases of the AI system life cycle.",
+    "facets": [
+     "log.record"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO42001:A.7.2",
+  "framework": "ISO42001",
+  "ref": "A.7.2",
+  "title": "Data for AI development",
+  "scope": "AI system",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Data management processes must be defined for data used to develop AI systems.",
+    "facets": [
+     "ai.data"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ISO42001:A.9.2",
+  "framework": "ISO42001",
+  "ref": "A.9.2",
+  "title": "Responsible use of AI",
+  "scope": "AI system",
+  "verification": "our summary; NOT yet checked against a licensed copy",
+  "source_url": "",
+  "statements": [
+   {
+    "text": "Processes for the responsible use of AI systems, including human oversight, must be defined.",
+    "facets": [
+     "ai.oversight"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:AC-6",
+  "framework": "NIST-800-53",
+  "ref": "AC-6",
+  "title": "Least Privilege",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.",
+    "facets": [
+     "access.least_privilege"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:SC-8",
+  "framework": "NIST-800-53",
+  "ref": "SC-8",
+  "title": "Transmission Confidentiality and Integrity",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Protect the [organization-defined] of transmitted information.",
+    "facets": [
+     "crypto.transit"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:SC-28",
+  "framework": "NIST-800-53",
+  "ref": "SC-28",
+  "title": "Protection of Information at Rest",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Protect the [organization-defined] of the following information at rest: [organization-defined].",
+    "facets": [
+     "crypto.rest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:AU-11",
+  "framework": "NIST-800-53",
+  "ref": "AU-11",
+  "title": "Audit Record Retention",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Retain audit records for [organization-defined] to provide support for after-the-fact investigations of incidents and to meet regulatory and organizational information retention requirements.",
+    "facets": [
+     "log.retain"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:CA-8",
+  "framework": "NIST-800-53",
+  "ref": "CA-8",
+  "title": "Penetration Testing",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Conduct penetration testing [organization-defined] on [organization-defined].",
+    "facets": [
+     "test.pentest"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:IR-8",
+  "framework": "NIST-800-53",
+  "ref": "IR-8",
+  "title": "Incident Response Plan",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Develop an incident response plan that: Provides the organization with a roadmap for implementing its incident response capability",
+    "facets": [
+     "incident.plan"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-53:SI-12",
+  "framework": "NIST-800-53",
+  "ref": "SI-12",
+  "title": "Information Management and Retention",
+  "scope": "information systems",
+  "verification": "official text (NIST OSCAL, rev 5.2.0; [organization-defined] values omitted)",
+  "source_url": "https://github.com/usnistgov/oscal-content",
+  "statements": [
+   {
+    "text": "Manage and retain information within the system and information output from the system in accordance with applicable laws, executive orders, directives, regulations, policies, standards, guidelines and operational requirements.",
+    "facets": []
+   }
+  ]
+ },
+ {
+  "id": "NIST-800-30:Sec. 3",
+  "framework": "NIST-800-30",
+  "ref": "Sec. 3",
+  "title": "Risk assessment process",
+  "scope": "information systems",
+  "verification": "our summary; NOT yet checked against the publication",
+  "source_url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+  "statements": [
+   {
+    "text": "Risk assessment is done in steps: prepare, conduct, communicate results and maintain the assessment.",
+    "facets": [
+     "risk.assess"
+    ]
+   }
+  ]
+ }
+]

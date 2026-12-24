@@ -1,0 +1,140 @@
+[
+ {
+  "control_id": "CTL-01",
+  "title": "Role-based access control",
+  "covers": [
+   "access.least_privilege"
+  ],
+  "status": "implemented",
+  "note": "Roles reviewed quarterly"
+ },
+ {
+  "control_id": "CTL-02",
+  "title": "Multi-factor authentication",
+  "covers": [
+   "access.mfa"
+  ],
+  "status": "partial",
+  "note": "Admins only"
+ },
+ {
+  "control_id": "CTL-03",
+  "title": "Encryption of databases and backups",
+  "covers": [
+   "crypto.rest"
+  ],
+  "status": "implemented",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-04",
+  "title": "TLS on public services",
+  "covers": [
+   "crypto.transit"
+  ],
+  "status": "implemented",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-05",
+  "title": "Central logging",
+  "covers": [
+   "log.record",
+   "log.review"
+  ],
+  "status": "implemented",
+  "note": "Logs go to siem-01"
+ },
+ {
+  "control_id": "CTL-06",
+  "title": "Log retention",
+  "covers": [
+   "log.retain"
+  ],
+  "status": "partial",
+  "note": "90 days kept today"
+ },
+ {
+  "control_id": "CTL-07",
+  "title": "Retention and deletion process",
+  "covers": [
+   "data.delete",
+   "data.minimise"
+  ],
+  "status": "partial",
+  "note": "Deletion is manual"
+ },
+ {
+  "control_id": "CTL-08",
+  "title": "Privacy records and consent",
+  "covers": [
+   "data.lawful_basis",
+   "data.record",
+   "data.sensitive",
+   "data.transfer"
+  ],
+  "status": "partial",
+  "note": "Record incomplete"
+ },
+ {
+  "control_id": "CTL-09",
+  "title": "Incident response plan",
+  "covers": [
+   "incident.plan"
+  ],
+  "status": "implemented",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-10",
+  "title": "Breach notification procedure",
+  "covers": [
+   "incident.notify_authority",
+   "incident.72h",
+   "incident.notify_subject"
+  ],
+  "status": "missing",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-11",
+  "title": "Secure development and code review",
+  "covers": [
+   "dev.secure",
+   "test.security"
+  ],
+  "status": "implemented",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-12",
+  "title": "Vulnerability management and penetration tests",
+  "covers": [
+   "vuln.manage",
+   "test.pentest"
+  ],
+  "status": "partial",
+  "note": "No yearly external test"
+ },
+ {
+  "control_id": "CTL-13",
+  "title": "Risk assessment",
+  "covers": [
+   "risk.assess"
+  ],
+  "status": "implemented",
+  "note": ""
+ },
+ {
+  "control_id": "CTL-14",
+  "title": "AI governance",
+  "covers": [
+   "ai.impact",
+   "ai.monitor",
+   "ai.data",
+   "ai.oversight"
+  ],
+  "status": "missing",
+  "note": ""
+ }
+]

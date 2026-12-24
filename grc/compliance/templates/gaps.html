@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<h1>Gaps and drift</h1>
+<form><select name="framework">{% for f in frameworks %}<option {{ "selected" if f==framework }}>{{ f }}</option>{% endfor %}</select><button>Show our gaps</button></form>
+<table><tr><th>Clause</th><th>Requirement not fully met</th><th>State</th></tr>{% for g in gaps %}<tr><td>{{ cite(g.clause) }}</td><td>{{ g.requirement }}</td><td><span class="tag {{ g.state }}">{{ g.state }}</span></td></tr>{% else %}<tr><td colspan="3">No gaps among the stored clauses.</td></tr>{% endfor %}</table>
+<h2>If we satisfy one framework, what does the other still need?</h2>
+<form>We meet <select name="a">{% for f in frameworks %}<option {{ "selected" if f==a }}>{{ f }}</option>{% endfor %}</select> fully. Missing for <select name="b">{% for f in frameworks %}<option {{ "selected" if f==b }}>{{ f }}</option>{% endfor %}</select><button>Compare</button></form>
+<table><tr><th>Clause</th><th>Still missing</th></tr>{% for r in beyond %}<tr><td>{{ cite(r.clause) }}</td><td>{{ r.missing }}</td></tr>{% else %}<tr><td colspan="2">Nothing among the stored clauses.</td></tr>{% endfor %}</table>
+<h2>Company controls (mock data)</h2><table><tr><th>Control</th><th>State</th><th>Note</th></tr>{% for c in controls %}<tr><td><a href="/trace?control={{ c.control_id }}">{{ c.control_id }}</a> {{ c.title }}</td><td><span class="tag {{ c.state }}">{{ c.state }}</span></td><td>{{ c.note }}</td></tr>{% endfor %}</table>
+{% endblock %}
