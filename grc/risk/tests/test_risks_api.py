@@ -1,9 +1,12 @@
+import json
 from uuid import uuid4
 
 import pytest
 from sqlalchemy.orm import Session
 
+from grc.risk.app.config import RISK_ROOT
 from grc.risk.app.db.models import AuditLog
+from grc.risk.app.main import create_app
 
 CISO = {"X-API-Key": "test-grc"}
 ADMIN = {"X-API-Key": "test-admin"}
@@ -14,13 +17,18 @@ BODY = {"asset_id": WEB_PORTAL, "title": "Portal data leak",
 
 def test_health(client):
     reply = client.get("/health").json()
-    assert reply["status"] == "ok" and reply["revision"] == "0003"
+    assert reply["status"] == "ok" and reply["revision"] == "0004"
 
 
 def test_assets_come_from_the_shared_registry(client):
     assets = client.get("/api/v1/assets", headers=CISO).json()
     assert len(assets) == 12 and assets[1]["hostname"] == "web-portal-01"
     assert client.get("/api/v1/assets").status_code == 401
+
+
+def test_saved_api_description_is_current():
+    saved = json.loads((RISK_ROOT / "docs" / "openapi.json").read_text(encoding="utf-8"))
+    assert saved == create_app("sqlite://").openapi(), "run scripts/export_openapi.py"
 
 
 def test_create_then_read(client):

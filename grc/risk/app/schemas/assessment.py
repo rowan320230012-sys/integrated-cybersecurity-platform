@@ -25,6 +25,7 @@ class AssessmentRead(BaseModel):
     inputs: dict[str, Any]
     result: dict[str, Any]
     inherent_level: str
+    residual_level: str | None  # None: assessed before M10-04 existed
     rationale: str
     role: str
     created_at: datetime

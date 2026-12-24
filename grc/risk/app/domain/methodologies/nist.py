@@ -13,8 +13,8 @@ from pydantic import BaseModel, ConfigDict
 
 _FILES = Path(__file__).resolve().parents[3] / "config"
 CONFIG = json.loads((_FILES / "nist_sp800_30.json").read_text(encoding="utf-8"))
-# How verified findings change the inputs: a team assumption, not part of NIST.
-RULE = json.loads((_FILES / "evidence_rules.json").read_text(encoding="utf-8"))["nist_sp_800_30"]
+# How findings and containments change the inputs: team assumptions, not part of NIST.
+RULES = json.loads((_FILES / "evidence_rules.json").read_text(encoding="utf-8"))["nist_sp_800_30"]
 
 
 class Level(str, Enum):
@@ -49,11 +49,30 @@ class Adjustment(BaseModel):
     finding_ids: list[UUID]
 
 
+class ContainmentAdjustment(BaseModel):
+    """An input that executed containments lowered, for residual risk only."""
+    rule: str
+    field: str
+    before: Level
+    used: Level
+    incident_ids: list[UUID]
+
+
+class Residual(BaseModel):
+    """The same lookups after containment. Equal to inherent risk if nothing was contained."""
+    adjustments: list[ContainmentAdjustment]
+    overall_likelihood: Level
+    risk_level: Level
+    steps: list[Step]
+
+
 class NistResult(BaseModel):
+    """The first four fields are inherent risk."""
     adjustments: list[Adjustment]
     overall_likelihood: Level
     risk_level: Level
     steps: list[Step]
+    residual: Residual
 
 
 def _look_up(name: str, row: Level, column: Level) -> Step:
@@ -66,20 +85,40 @@ def _apply_findings(inputs: NistInputs, finding_ids: Sequence[UUID]):
     """Raise one input to the rule's level. It never lowers an input."""
     if not finding_ids:
         return inputs, []
-    chosen = getattr(inputs, RULE["field"])
-    used = max(chosen, Level(RULE["at_least"]), key=list(Level).index)
-    return inputs.model_copy(update={RULE["field"]: used}), [Adjustment(
-        rule=RULE["id"], field=RULE["field"], chosen=chosen, used=used,
+    rule = RULES["verified_finding"]
+    chosen = getattr(inputs, rule["field"])
+    used = max(chosen, Level(rule["at_least"]), key=list(Level).index)
+    return inputs.model_copy(update={rule["field"]: used}), [Adjustment(
+        rule=rule["id"], field=rule["field"], chosen=chosen, used=used,
         finding_ids=list(finding_ids))]
 
 
-def assess(inputs: NistInputs, finding_ids: Sequence[UUID] = ()) -> NistResult:
-    inputs, adjustments = _apply_findings(inputs, finding_ids)
+def _apply_containments(inputs: NistInputs, incident_ids: Sequence[UUID]):
+    """Lower one input by the rule's number of levels, however many containments there are."""
+    if not incident_ids:
+        return inputs, []
+    rule = RULES["executed_containment"]
+    before = getattr(inputs, rule["field"])
+    used = list(Level)[max(0, list(Level).index(before) - rule["lower_by"])]
+    return inputs.model_copy(update={rule["field"]: used}), [ContainmentAdjustment(
+        rule=rule["id"], field=rule["field"], before=before, used=used,
+        incident_ids=list(incident_ids))]
+
+
+def _score(inputs: NistInputs) -> dict:
     likelihood = _look_up("overall_likelihood", inputs.likelihood_of_initiation_or_occurrence,
                           inputs.likelihood_of_adverse_impact)
     risk = _look_up("level_of_risk", likelihood.result, inputs.impact)
-    return NistResult(adjustments=adjustments, overall_likelihood=likelihood.result,
-                      risk_level=risk.result, steps=[likelihood, risk])
+    return {"overall_likelihood": likelihood.result, "risk_level": risk.result,
+            "steps": [likelihood, risk]}
+
+
+def assess(inputs: NistInputs, finding_ids: Sequence[UUID] = (),
+           contained_incident_ids: Sequence[UUID] = ()) -> NistResult:
+    inputs, raised = _apply_findings(inputs, finding_ids)
+    residual_inputs, lowered = _apply_containments(inputs, contained_incident_ids)
+    return NistResult(adjustments=raised, **_score(inputs),
+                      residual=Residual(adjustments=lowered, **_score(residual_inputs)))
 
 
 Inputs = NistInputs

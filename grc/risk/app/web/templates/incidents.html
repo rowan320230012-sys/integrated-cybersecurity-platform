@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Incidents{% endblock %}
+{% block content %}
+<h1>Incidents</h1>
+<section>
+{% if incidents %}
+  <table>
+    <thead><tr><th>Incident</th><th>Asset</th><th>ATT&amp;CK</th><th>Containment</th><th>Last change</th><th>Risks</th></tr></thead>
+    <tbody>{% for i in incidents %}
+      <tr><td>{{ i.data.alert_type|label }}</td><td>{{ i.asset_id|hostname }}</td><td>{{ i.mitre_attack_id }}</td>
+        <td>{{ i.data.containment.action|label }}: <strong>{{ i.containment_status|label }}</strong></td><td>{{ i.updated_at|when }}</td>
+        <td>{% for id in i.risk_ids %}<a href="/ui/risks/{{ id }}">Open risk {{ loop.index }}</a> {% else %}<strong>Not linked: needs review</strong>{% endfor %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% else %}<p>No incidents received yet.</p>{% endif %}
+</section>
+<p class="note">Only an executed containment lowers residual risk. To link an incident by hand, open a risk on the same asset. This page updates every 5 seconds.</p>
+{% endblock %}

@@ -4,9 +4,11 @@ import re
 import pytest
 
 from grc.risk.app.config import RISK_ROOT
-from grc.risk.app.ingestion.fixtures import load_finding
+from grc.risk.app.ingestion.fixtures import load_finding, load_incident
 
 FINDING = load_finding().model_dump(mode="json")
+INCIDENT = load_incident().model_dump(mode="json")
+HOOK = {"X-API-Key": "test-webhook"}
 RISK = {"asset_id": FINDING["asset_id"], "title": "Portal data leak", "description": "Synthetic",
         "stride": FINDING["stride"]}
 LEVELS = {"initiation": "moderate", "adverse": "low", "impact": "high", "rationale": "Synthetic"}
@@ -19,6 +21,7 @@ def browser(client):
 
 
 def change(page) -> list[str]:
+    """Inherent (before, now), then residual (before containment, after)."""
     return re.findall(r'class="level (\w*)"', page.text.split("<h2>Assess</h2>")[0])
 
 
@@ -26,27 +29,42 @@ def test_story_on_the_screen(browser):
     page = browser.post("/ui/risks/new", data=RISK)
     risk = page.url.path
     assert "Not assessed" in page.text
-    assert change(browser.post(f"{risk}/assess", data=LEVELS)) == ["low"]
-    browser.post("/webhooks/finding", json=FINDING, headers={"X-API-Key": "test-webhook"})
+    assert change(browser.post(f"{risk}/assess", data=LEVELS)) == ["low", "low"]
+    browser.post("/webhooks/finding", json=FINDING, headers=HOOK)
     page = browser.get(risk)
-    assert change(page) == ["low", "high"]  # before, now
+    assert change(page) == ["low", "high", "high"]
     assert FINDING["title"] in page.text and "rule verified-finding-1" in page.text
     assert 'class="level high"' in browser.get("/ui/risks").text
-    for path in ("/ui/findings", "/ui/methods", "/ui/audit"):
+    browser.post("/webhooks/incident", json=INCIDENT, headers=HOOK)
+    page = browser.get(risk)
+    assert change(page) == ["low", "high", "high", "moderate"]
+    assert "rule executed-containment-1" in page.text
+    assets = browser.get("/ui/assets").text
+    assert "payments-api-01" in assets and RISK["title"] in assets
+    for path in ("/ui/incidents", "/ui/findings", "/ui/methods", "/ui/audit"):
         assert browser.get(path).status_code == 200
 
 
 def test_link_by_hand_on_the_screen(browser):
     risk = browser.post("/ui/risks/new", data={**RISK, "stride": ""}).url.path
     browser.post(f"{risk}/assess", data=LEVELS)
-    browser.post("/webhooks/finding", json=FINDING, headers={"X-API-Key": "test-webhook"})
+    browser.post("/webhooks/finding", json=FINDING, headers=HOOK)
     assert "1 finding</a> not linked" in browser.get("/ui/risks").text
     page = browser.post(f"{risk}/link", data={"finding_id": FINDING["finding_id"]})
-    assert change(page) == ["low", "high"]
+    assert change(page) == ["low", "high", "high"]
 
 
-@pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/methods",
-                                  "/ui/audit"])
+def test_link_incident_by_hand_on_the_screen(browser):
+    risk = browser.post("/ui/risks/new", data=RISK).url.path
+    browser.post(f"{risk}/assess", data={**LEVELS, "adverse": "very_high"})
+    browser.post("/webhooks/incident", json=INCIDENT, headers=HOOK)
+    assert "1 incident</a> not linked" in browser.get("/ui/risks").text
+    page = browser.post(f"{risk}/link-incident", data={"incident_id": INCIDENT["incident_id"]})
+    assert change(page)[-2:] == ["high", "moderate"]
+
+
+@pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets",
+                                  "/ui/methods", "/ui/audit"])
 def test_pages_need_sign_in(client, path):
     assert client.get(path).url.path == "/ui/login"
 

@@ -50,3 +50,12 @@ def test_findings_never_lower_the_risk():
         before, after = assess(inputs), assess(inputs, [UUID(int=1)])
         assert ORDER.index(after.risk_level) >= ORDER.index(before.risk_level)
         assert inputs == NistInputs(**dict(zip(FIELDS, levels, strict=True)))  # not modified
+
+
+def test_containment_never_raises_the_risk_or_changes_inherent():
+    for levels in product(ORDER, repeat=3):
+        inputs = NistInputs(**dict(zip(FIELDS, levels, strict=True)))
+        for findings in ([], [UUID(int=1)]):
+            plain, contained = assess(inputs, findings), assess(inputs, findings, [UUID(int=2)])
+            assert plain.residual.risk_level == plain.risk_level == contained.risk_level
+            assert ORDER.index(contained.residual.risk_level) <= ORDER.index(plain.risk_level)

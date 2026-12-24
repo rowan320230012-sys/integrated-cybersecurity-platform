@@ -15,7 +15,7 @@ from grc.risk.app.domain.methodologies.nist import Level
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
 from grc.risk.app.schemas.risk import RiskCreate
-from grc.risk.app.services import assessments, findings, risk_register
+from grc.risk.app.services import assessments, findings, incidents, risk_register
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -80,7 +80,8 @@ def logout(request: Request):
 def risks_page(request: Request, session: Db, role: Role):
     rows = sorted(risk_register.list_risks(session, None, PAGE, 0), reverse=True,
                   key=lambda r: LEVELS.index(r.inherent_level) if r.inherent_level else -1)
-    waiting = len(findings.list_findings(session, True, PAGE, 0))
+    waiting = {"finding": len(findings.list_findings(session, True, PAGE, 0)),
+               "incident": len(incidents.list_incidents(session, True, PAGE, 0))}
     return show(request, "risks.html", role=role, risks=rows, waiting=waiting, refresh=5)
 
 
@@ -110,12 +111,14 @@ def new_risk(request: Request, session: Db, role: Role, asset_id: Annotated[str,
 
 def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int = 200, **values):
     risk = risk_register.get_risk(session, risk_id)
-    known = [f for f in findings.list_findings(session, False, PAGE, 0)
-             if f.asset_id == risk.asset_id]
+    known = findings.list_findings(session, False, PAGE, 0, risk.asset_id)
+    alerts = incidents.list_incidents(session, False, PAGE, 0, risk.asset_id)
     return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS,
                 history=assessments.history(session, risk_id, PAGE, 0),
                 linked=[f for f in known if risk_id in f.risk_ids],
-                others=[f for f in known if risk_id not in f.risk_ids], **values)
+                others=[f for f in known if risk_id not in f.risk_ids],
+                linked_incidents=[i for i in alerts if risk_id in i.risk_ids],
+                other_incidents=[i for i in alerts if risk_id not in i.risk_ids], **values)
 
 
 @router.get("/risks/{risk_id}")
@@ -148,10 +151,32 @@ def link(request: Request, session: Db, role: Role, risk_id: UUID,
     return go(f"/ui/risks/{risk_id}")
 
 
+@router.post("/risks/{risk_id}/link-incident")
+def link_incident(request: Request, session: Db, role: Role, risk_id: UUID,
+                  incident_id: Annotated[UUID, Form()]):
+    try:
+        incidents.link_by_hand(session, risk_id, incident_id, role, request.state.request_id)
+    except ApiError as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.get("/incidents")
+def incidents_page(request: Request, session: Db, role: Role):
+    return show(request, "incidents.html", role=role, refresh=5,
+                incidents=incidents.list_incidents(session, False, PAGE, 0))
+
+
 @router.get("/findings")
 def findings_page(request: Request, session: Db, role: Role):
     return show(request, "findings.html", role=role, refresh=5,
                 findings=findings.list_findings(session, False, PAGE, 0))
+
+
+@router.get("/assets")
+def assets_page(request: Request, session: Db, role: Role):
+    return show(request, "assets.html", role=role, assets=load_assets().values(),
+                risks=risk_register.list_risks(session, None, PAGE, 0))
 
 
 @router.get("/methods")

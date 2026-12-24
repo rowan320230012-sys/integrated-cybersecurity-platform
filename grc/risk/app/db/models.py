@@ -65,7 +65,7 @@ class AuditLog(Base):
 
 
 class RiskAssessment(Base):
-    """History: one row per assessment, never changed. Residual risk comes with M10-04."""
+    """History: one row per assessment, never changed."""
     __tablename__ = "risk_assessments"
     id: Mapped[int] = mapped_column(primary_key=True)
     risk_id: Mapped[UUID] = mapped_column(ForeignKey("risks.risk_id"), index=True)
@@ -74,6 +74,7 @@ class RiskAssessment(Base):
     inputs: Mapped[dict] = mapped_column(JSON)
     result: Mapped[dict] = mapped_column(JSON)
     inherent_level: Mapped[str] = mapped_column(String(50))
+    residual_level: Mapped[str | None] = mapped_column(String(50))  # None: before M10-04
     rationale: Mapped[str] = mapped_column(Text)
     role: Mapped[str] = mapped_column(String(50))
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
@@ -103,11 +104,43 @@ class RiskFinding(Base):
     linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
-# Read-only: the level from the newest assessment, or None if never assessed.
-Risk.inherent_level = column_property(
-    select(RiskAssessment.inherent_level).where(RiskAssessment.risk_id == Risk.risk_id)
-    .order_by(RiskAssessment.id.desc()).limit(1).correlate_except(RiskAssessment)
-    .scalar_subquery())
+class IncidentRecord(Base):
+    """The newest known state of a Blue incident."""
+    __tablename__ = "incidents"
+    incident_id: Mapped[UUID] = mapped_column(primary_key=True)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    mitre_attack_id: Mapped[str] = mapped_column(String(20))
+    containment_status: Mapped[str] = mapped_column(String(50))
+    detected_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    received_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    data: Mapped[dict] = mapped_column(JSON)
+    links: Mapped[list["RiskIncident"]] = relationship()
+
+    @property
+    def risk_ids(self) -> list[UUID]:
+        return [link.risk_id for link in self.links]
+
+
+class RiskIncident(Base):
+    """Which incidents are evidence for which risk."""
+    __tablename__ = "risk_incidents"
+    risk_id: Mapped[UUID] = mapped_column(ForeignKey("risks.risk_id"), primary_key=True)
+    incident_id: Mapped[UUID] = mapped_column(ForeignKey("incidents.incident_id"),
+                                              primary_key=True)
+    linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+def _newest(column):
+    """Read-only: the value from the newest assessment, or None if never assessed."""
+    return column_property(
+        select(column).where(RiskAssessment.risk_id == Risk.risk_id)
+        .order_by(RiskAssessment.id.desc()).limit(1).correlate_except(RiskAssessment)
+        .scalar_subquery())
+
+
+Risk.inherent_level = _newest(RiskAssessment.inherent_level)
+Risk.residual_level = _newest(RiskAssessment.residual_level)
 
 
 @event.listens_for(AuditLog, "before_update")

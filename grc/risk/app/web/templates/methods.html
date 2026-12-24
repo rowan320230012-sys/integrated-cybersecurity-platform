@@ -18,8 +18,11 @@
   </table>
 </section>{% endfor %}
 <section>
-  <h2>Rule for verified findings</h2>
-  <p><strong>Team assumption, not from the SRS or NIST.</strong> {{ method.RULE.field|label }} becomes at least {{ method.RULE.at_least|label }}.</p>
-  <p>{{ method.RULE.reason }}</p>
+  <h2>Rules for findings and containments</h2>
+  <p><strong>Team assumptions, not from the SRS or NIST.</strong></p>
+  {% set f = method.RULES.verified_finding %}{% set c = method.RULES.executed_containment %}
+  <p><strong>Verified finding</strong> ({{ f.changes }}): {{ f.field|label }} becomes at least {{ f.at_least|label }}. {{ f.reason }}</p>
+  <p><strong>Executed containment</strong> ({{ c.changes }}): {{ c.field|label }} goes down by {{ c.lower_by }} level. {{ c.reason }}</p>
+  <p><strong>It stops counting when:</strong> {{ c.stops_when }}</p>
 </section>{% endfor %}
 {% endblock %}

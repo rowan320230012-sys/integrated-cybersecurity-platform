@@ -47,7 +47,7 @@ def list_assets():
 @router.get("/methodologies")
 def list_methodologies():
     """Every method with its full tables and source, so that nothing is hidden."""
-    return [{**method.CONFIG, "evidence_rule": {"status": "team assumption", **method.RULE}}
+    return [{**method.CONFIG, "evidence_rules": {"status": "team assumption", **method.RULES}}
             for method in METHODS.values()]
 
 

@@ -1,1 +1,1 @@
-{% macro level(value) %}<span class="level {{ value or '' }}">{{ value|label if value else 'Not assessed' }}</span>{% endmacro %}
+{% macro level(value, empty='Not assessed') %}<span class="level {{ value or '' }}">{{ value|label if value else empty }}</span>{% endmacro %}

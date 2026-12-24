@@ -11,10 +11,12 @@ from shared.services.errors import ApiError
 
 
 def create_risk(session: Session, data: RiskCreate, role: str, request_id: str) -> Risk:
-    from grc.risk.app.services import findings  # here, because findings imports this module
+    # Imported here, because these modules import this one.
+    from grc.risk.app.services import assessments, findings
     asset = load_assets().get(data.asset_id)
     if asset is None:
         raise ApiError(422, "UNKNOWN_ASSET", f"Unknown asset_id: {data.asset_id}")
+    assessments.lock_asset(session, data.asset_id)
     risk = Risk(asset_id=data.asset_id, title=data.title, description=data.description,
                 risk_owner=data.risk_owner or asset.business_owner,
                 stride=data.stride.value if data.stride else None)

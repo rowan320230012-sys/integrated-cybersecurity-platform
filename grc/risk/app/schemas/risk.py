@@ -38,6 +38,7 @@ class RiskRead(BaseModel):
     risk_owner: str
     stride: str | None
     inherent_level: str | None  # newest assessment; None if not assessed yet
+    residual_level: str | None  # after executed containments
     created_at: datetime
 
 

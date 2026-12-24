@@ -26,7 +26,17 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Team confirms the rule in `config/evidence_rules.json` (Q8a)
 
 ## Stage 3: M10-04 (P0)
-- [ ] Executed containment lowers residual risk; before/after shown
+- [x] Executed containment lowers residual risk; inherent risk stays; before/after shown
+- [x] Updates to a known incident applied; repeats and older versions ignored
+- [x] Matching by asset and ATT&CK ID through a linked finding; a CISO can link others by hand
+- [x] A containment stops counting when the same attack is proven again later (Q12)
+- [ ] Verified patch lowers residual risk (blocked: M01's incident has no patch result, Q9)
+- [ ] Team confirms the containment rule (Q8b) and Q12
+
+## Review of stages 0 to 3
+- [x] Compared with the original documents; one PostgreSQL bug found and fixed
+- [x] Asset inventory screen
+- [x] `DATABASE.md`, `TEST_REPORT.md`, `DEFENSE_NOTES.md`, `openapi.json`
 
 ## Stage 4: M12-01 (P0)
 - [ ] `RTO + WRT <= MTD`, RPO separate

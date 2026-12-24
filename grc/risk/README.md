@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 2 done.** Risk register, audit log, inherent risk based on NIST SP 800-30, and verified Red findings that raise it, with screens for all of these.
-The other methods, Blue updates, residual risk, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: Stage 3 done, except patching.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, and executed Blue containments that lower residual risk, with screens for all of these.
+Patching outcomes, the other methods, BIA and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -19,7 +19,7 @@ All data is synthetic (SRS A-01).
 | `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
 | `migrations/` | Alembic database migrations |
 | `scripts/local_postgres.py` | Local PostgreSQL without Docker |
-| `docs/` | RTM, checklist, open questions, fixture review, ADRs |
+| `docs/` | RTM, checklist, open questions, fixture review, ADRs, database, test report, defense notes, `openapi.json` |
 
 ## Set up once
 From the repository root, in PowerShell:
@@ -62,6 +62,9 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `POST /webhooks/finding` | Receive a verified finding. Key: `GRC_WEBHOOK_KEY` if set, or `ADMIN_API_KEY` for a demo |
 | `GET /api/v1/findings?unlinked=true` | Findings that match no risk and need a person |
 | `POST /api/v1/risks/{risk_id}/findings` | Link a finding by hand |
+| `POST /webhooks/incident` | Receive an incident or its update. Same keys as for findings |
+| `GET /api/v1/incidents?unlinked=true` | Incidents that match no risk and need a person |
+| `POST /api/v1/risks/{risk_id}/incidents` | Link an incident by hand |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## How the NIST-based level is found
@@ -92,10 +95,31 @@ To try it: on the screens, add a risk on `web-portal-01` with stride `informatio
 
 Open the risk again to see the level before and now.
 
+## How a containment lowers residual risk (M10-04)
+Also our own rule (team assumption, same file):
+
+1. The incident is linked to risks on the same asset that have a linked finding with the same MITRE ATT&CK ID.
+2. If the containment status is `executed`, *likelihood of initiation or occurrence* goes down one level, for residual risk only. Several containments still count once.
+3. Inherent risk never goes down, because the weakness is still there until it is patched.
+
+If the status later changes to `failed`, or a linked finding with the same ATT&CK ID is detected after the containment, residual risk goes back up. A late older version of an incident is ignored when it lacks a time that we already have. Other late versions cannot be recognised without an `updated_at` from M01 (Q9). Depending on the tables, one step may not change the final level.
+
+After the finding above, run:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.send_sample_incident
+```
+
 ## Test
 ```
 .venv\Scripts\python.exe -m pytest grc/risk/tests -q
 ```
 
 Each database test runs on SQLite **and** on a real temporary PostgreSQL.
-The repository's automatic check runs only `tests/`, so it does **not** run these tests.
+The repository's automatic check runs only `tests/`, so it does **not** run these tests. Last results: `docs/TEST_REPORT.md`.
+
+After changing an endpoint, update the saved API description:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.export_openapi
+```

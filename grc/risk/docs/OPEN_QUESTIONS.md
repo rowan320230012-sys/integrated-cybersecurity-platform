@@ -12,10 +12,11 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q6 | PDPL deadline: sources disagree between 72 hours and three working days. Check the official text of Law 151/2020 and its Executive Regulations | Member 5 with Member 4 | M12-03 |
 | Q7 | Official scales and tables for the methods other than NIST, above all CRAMM and MEHARI. ISO 27005 shares one SRS item with NIST; we have no copy of its text | Member 5 | M10-01 |
 | Q8a | How much does a finding raise a score? The SRS gives no formula. **Chosen by Member 5 on 2026-12-24 as a team assumption:** likelihood of adverse impact becomes Very High. Matching by asset and STRIDE category is also our assumption. The team has not confirmed either | Team | M10-03 |
-| Q8b | How much does a containment, or a verified patch, lower residual risk? | Member 5 | M10-04 |
+| Q8b | How much does a containment lower residual risk? **Chosen by Member 5 on 2026-12-24 as a team assumption:** likelihood of initiation goes down one level, once, however many containments there are. Matching by asset and ATT&CK ID is also our assumption. The team has not confirmed either. The effect of a verified patch is still open | Team | M10-04 |
 | Q9 | Extra incident fields (message below) | Members 1, 3 | M10-04, M12-03 |
 | Q10 | Does "ROI" in M11-02 mean risk reduction only, or a money value too? | Instructor | M11-02 |
 | Q11 | Course rules on AI assistance and how to declare it | Instructor | Report |
+| Q12 | If a new verified finding with the same ATT&CK ID is detected **after** the containment, should the containment still lower residual risk? **Built as recommended, not confirmed yet:** it stops counting. If the incident has no `contained_at`, it still counts | Member 5, team | M10-04, E08-01 |
 
 ## Draft message to Members 1 and 3 (not sent)
 

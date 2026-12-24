@@ -1,7 +1,7 @@
 """Read the shared sample files and validate them with M01's models.
 
 This is the only module that reads inputs owned by other members. It checks the
-format only: the `verified` rule for findings (M10-03) belongs to Stage 2.
+format only: the `verified` rule for findings (M10-03) is in services/findings.py.
 """
 import json
 from pathlib import Path

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Assets{% endblock %}
+{% block content %}
+<h1>Asset inventory</h1>
+<section>
+  <table>
+    <thead><tr><th>Asset</th><th>Tier</th><th>Business owner</th><th>MTD / RTO / WRT / RPO (min)</th><th>Depends on</th><th>Risks</th></tr></thead>
+    <tbody>{% for a in assets %}
+      <tr><td><strong>{{ a.hostname }}</strong><br>{{ a.asset_type.value|label }}</td><td>{{ a.criticality_tier }}</td><td>{{ a.business_owner }}</td>
+        <td>{{ a.mtd_minutes }} / {{ a.rto_minutes }} / {{ a.wrt_minutes }} / {{ a.rpo_minutes }}</td>
+        <td>{% for d in a.dependencies %}{{ d|hostname }}<br>{% else %}-{% endfor %}</td>
+        <td>{% for r in risks if r.asset_id == a.asset_id %}<a href="/ui/risks/{{ r.risk_id }}">{{ r.title }}</a><br>{% else %}-{% endfor %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="note">Read from the shared file fixtures/assets.json (Member 1). It cannot be changed here.</p>
+{% endblock %}

@@ -5,8 +5,15 @@
 <h1>{{ risk.title }}</h1>
 <section>
   <h2>Inherent risk</h2>
-  <p class="change">{% if history|length > 1 %}<span>Before {{ level(history[1].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
-  {% if history %}<p>{{ history[0].rationale }}</p>{% endif %}
+  <p class="change">{% set earlier = history|rejectattr('inherent_level', 'equalto', risk.inherent_level)|first %}{% if earlier %}<span>Before {{ level(earlier.inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
+  <h2>Residual risk</h2>
+  {% set residual = history[0].result.get('residual') if history else none %}
+  {% if residual and residual.adjustments %}
+  <p class="change"><span>Before containment {{ level(history[0].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>After {{ level(residual.risk_level) }}</span></p>
+  <p>The weakness is still there until it is patched, so inherent risk does not go down.</p>
+  {% else %}<p class="change">{{ level(risk.residual_level, 'Not calculated') }}</p>
+  {% if residual %}<p>Same as inherent risk: no linked containment counts now.</p>{% endif %}{% endif %}
+  {% if history %}<p>Last change: {{ history[0].rationale }}</p>{% endif %}
   <p>{{ risk.description }}</p>
   <p class="note">{{ risk.asset_id|hostname }} · STRIDE: {{ risk.stride|label if risk.stride else 'none' }} · Owner: {{ risk.risk_owner }}</p>
 </section>
@@ -34,14 +41,28 @@
   </form>{% endif %}
 </section>
 <section>
+  <h2>Incidents</h2>
+  {% set residual = history[0].result.get('residual') if history else none %}
+  {% set counted = residual.adjustments|map(attribute='incident_ids')|sum(start=[]) if residual else [] %}
+  {% if linked_incidents %}<ul>{% for i in linked_incidents %}<li>{{ i.data.alert_type|label }} ({{ i.mitre_attack_id }}), {{ i.data.containment.action|label }}: <strong>{{ i.containment_status|label }}</strong>{% if residual and i.containment_status == 'executed' and i.incident_id|string not in counted %}. Not counted: the same attack was proven again later{% endif %}</li>{% endfor %}</ul>{% else %}<p>No incident is linked.</p>{% endif %}
+  {% if other_incidents %}
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/link-incident">
+    <label>Link another incident on this asset
+      <select name="incident_id">{% for i in other_incidents %}<option value="{{ i.incident_id }}">{{ i.data.alert_type|label }} ({{ i.containment_status|label }})</option>{% endfor %}</select></label>
+    <button>Link incident</button>
+  </form>{% endif %}
+</section>
+<section>
   <h2>History</h2>
   {% if history %}
   <table>
-    <thead><tr><th>When</th><th>Level</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
+    <thead><tr><th>When</th><th>Inherent</th><th>Residual</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
     <tbody>{% for row in history %}
-      <tr><td>{{ row.created_at|when }}</td><td>{{ level(row.inherent_level) }}</td>
+      <tr><td>{{ row.created_at|when }}</td><td>{{ level(row.inherent_level) }}</td><td>{{ level(row.residual_level, 'Not calculated') }}</td>
         <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} raised to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
-          {% for s in row.result.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}</td>
+          {% for s in row.result.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}
+          {% for a in (row.result.get('residual') or {}).get('adjustments', []) %}<strong>Residual:</strong> {{ a.field|label }}: {{ a.before|label }} lowered to {{ a.used|label }} by {{ a.incident_ids|length }} containment(s), rule {{ a.rule }}<br>
+          {% for s in row.result.residual.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}{% endfor %}</td>
         <td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}
     </tbody>
   </table>{% else %}<p>Not assessed yet.</p>{% endif %}

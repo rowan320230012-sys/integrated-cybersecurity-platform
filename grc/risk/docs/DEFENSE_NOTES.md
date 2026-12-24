@@ -1,0 +1,39 @@
+# Defense notes: stages 0 to 3
+
+## The path of one finding
+1. `app/api/findings.py`: checks the key, and Pydantic checks the format with M01's `Finding` model.
+2. `app/services/findings.py`: refuses unverified findings, stores the finding, links it to matching risks.
+3. `app/services/assessments.py`: collects all evidence for the risk and adds a new history row.
+4. `app/domain/methodologies/nist.py`: applies our rules and looks up the NIST tables. No database here.
+
+An incident takes the same path through `app/api/incidents.py` and `app/services/incidents.py`.
+
+## Example to calculate by hand
+A person chooses: initiation Moderate, adverse impact Low, impact High.
+
+| Step | Table G-5 | Table I-2 | Level |
+|---|---|---|---|
+| Start | Moderate, Low = Low | Low, High = Low | Low |
+| After a verified finding | Moderate, **Very High** = High | High, High = High | Inherent **High** |
+| After an executed containment | **Low**, Very High = Moderate | Moderate, High = Moderate | Residual **Moderate** |
+
+## Likely questions
+
+| Question | Short answer |
+|---|---|
+| Is this rule from NIST? | The tables are. How far a finding raises or a containment lowers a level is our team assumption, in `config/evidence_rules.json` |
+| Why does containment not lower inherent risk? | The weakness is still there. Blocking an IP does not patch the page |
+| Why recompute instead of adding points? | A repeated message would add twice. Recomputing from stored evidence gives the same answer every time |
+| What if the same message comes twice? | Identical: ignored. Finding with other content: refused with 409. Incident with other content: an update |
+| What if an older incident version arrives late? | Ignored if it lacks a time we already have. Otherwise we cannot tell without `updated_at` (Q9) |
+| What if the attack works again after containment? | A linked finding with the same ATT&CK ID detected later stops the containment from counting |
+| Does an AI decide the level? | No. A person chooses the inputs and plain tested code does the lookup (SRS A-03) |
+| Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
+| Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |
+| Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
+
+## Limits to say openly
+- Only the NIST method exists. It is the scoring step, not the full NIST process.
+- Patching outcomes are missing, because the shared incident format has none.
+- The audit log records the role, not a person, because the shared keys belong to roles.
+- All data is synthetic, and nothing was connected to the other members' parts.

@@ -1,10 +1,12 @@
 """Assess a risk with a chosen method. Every result is a new history row."""
+from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from grc.risk.app.db.models import AuditLog, Risk, RiskAssessment, RiskFinding
+from grc.risk.app.db.models import (AuditLog, FindingRecord, IncidentRecord, Risk, RiskAssessment,
+                                    RiskFinding, RiskIncident)
 from grc.risk.app.domain.methodologies import METHODS
 from grc.risk.app.schemas.assessment import AssessmentCreate
 from grc.risk.app.services.risk_register import get_risk
@@ -12,35 +14,78 @@ from grc.risk.app.services.risk_register import get_risk
 
 def assess_risk(session: Session, risk_id: UUID, data: AssessmentCreate, role: str,
                 request_id: str) -> RiskAssessment:
-    get_risk(session, risk_id)
-    lock(session, risk_id)
-    row = add_row(session, risk_id, data.method, data.inputs.model_dump(mode="json"),
-                  data.rationale, role, request_id)
+    lock_asset(session, get_risk(session, risk_id).asset_id)
+    row = _add_row(session, risk_id, data.method, data.inputs.model_dump(mode="json"),
+                   data.rationale, role, request_id)
     session.commit()
     return row
 
 
-def add_row(session: Session, risk_id: UUID, method_id: str, inputs: dict, rationale: str,
-            role: str, request_id: str) -> RiskAssessment:
+def recalculate(session: Session, risk_id: UUID, reason: str, role: str, request_id: str
+                ) -> tuple[RiskAssessment | None, RiskAssessment | None]:
+    """The assessment before and after. A new row is added only if the evidence changed."""
+    session.flush()
+    last = latest(session, risk_id)
+    if last is None or _evidence_used(last.result) == set(map(str, sum(_evidence(
+            session, risk_id), []))):
+        return last, last
+    return last, _add_row(session, risk_id, last.method, last.inputs, reason, role, request_id)
+
+
+def _evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID]]:
+    """Linked findings, and linked incidents whose containment is executed and still holds."""
+    findings = session.scalars(select(FindingRecord).join(RiskFinding)
+                               .where(RiskFinding.risk_id == risk_id)
+                               .order_by(FindingRecord.finding_id)).all()
+    executed = session.scalars(select(IncidentRecord).join(RiskIncident)
+                               .where(RiskIncident.risk_id == risk_id,
+                                      IncidentRecord.containment_status == "executed")
+                               .order_by(IncidentRecord.incident_id)).all()
+    return ([finding.finding_id for finding in findings],
+            [incident.incident_id for incident in executed if not _got_past(incident, findings)])
+
+
+def _got_past(incident: IncidentRecord, findings) -> bool:
+    """The same technique was proven again after the containment (team assumption, Q12).
+    Without a containment time this cannot be known, so the containment still counts."""
+    contained_at = incident.data["contained_at"]
+    return contained_at is not None and any(
+        finding.data["mitre_attack_id"] == incident.mitre_attack_id
+        and finding.detected_at > datetime.fromisoformat(contained_at) for finding in findings)
+
+
+def _evidence_used(result: dict) -> set[str]:
+    """Rows saved before Stage 2 or 3 have fewer keys."""
+    changes = result.get("adjustments", []) + (result.get("residual") or {}).get("adjustments", [])
+    return {item for change in changes
+            for item in change.get("finding_ids", []) + change.get("incident_ids", [])}
+
+
+def _add_row(session: Session, risk_id: UUID, method_id: str, inputs: dict, rationale: str,
+             role: str, request_id: str) -> RiskAssessment:
     """`inputs` are what a person chose. Evidence is applied fresh each time (ADR 0001)."""
     method = METHODS[method_id]
-    evidence = session.scalars(select(RiskFinding.finding_id)
-                               .where(RiskFinding.risk_id == risk_id)
-                               .order_by(RiskFinding.finding_id)).all()
-    result = method.assess(method.Inputs.model_validate(inputs), evidence)
+    result = method.assess(method.Inputs.model_validate(inputs), *_evidence(session, risk_id))
     row = RiskAssessment(
         risk_id=risk_id, method=method_id, method_version=method.CONFIG["version"],
         inputs=inputs, result=result.model_dump(mode="json"),
-        inherent_level=result.risk_level.value, rationale=rationale, role=role)
+        inherent_level=result.risk_level.value, residual_level=result.residual.risk_level.value,
+        rationale=rationale, role=role)
     session.add_all([row, AuditLog(role=role, action="risk.assess", entity_id=risk_id,
                                    request_id=request_id)])
     session.flush()
     return row
 
 
-def lock(session: Session, risk_id: UUID) -> None:
-    """One change at a time per risk (PostgreSQL; SQLite has a single writer anyway)."""
-    session.execute(select(Risk.risk_id).where(Risk.risk_id == risk_id).with_for_update())
+def lock_asset(session: Session, asset_id: UUID) -> None:
+    """One change at a time per asset, until commit. Events that arrive together for the same
+    asset can then always see each other."""
+    if session.get_bind().dialect.name == "postgresql":
+        key = (asset_id.int >> 64) ^ (asset_id.int & (2**64 - 1))
+        session.execute(select(func.pg_advisory_xact_lock(key - 2**63)))
+    else:  # SQLite: any write, even one that changes nothing, takes its single write lock
+        session.execute(update(Risk).where(Risk.asset_id == asset_id).values(asset_id=asset_id)
+                        .execution_options(synchronize_session=False))
 
 
 def latest(session: Session, risk_id: UUID) -> RiskAssessment | None:
