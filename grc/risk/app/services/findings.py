@@ -68,7 +68,8 @@ def link_existing(session: Session, risk: Risk, role: str, request_id: str) -> N
 
 def list_findings(session: Session, unlinked: bool, limit: int, offset: int,
                   asset_id: UUID | None = None):
-    rows = select(FindingRecord).options(selectinload(FindingRecord.links)).order_by(
+    rows = select(FindingRecord).options(
+        selectinload(FindingRecord.links), selectinload(FindingRecord.patch_checks)).order_by(
         FindingRecord.received_at.desc(), FindingRecord.finding_id).limit(limit).offset(offset)
     if unlinked:
         rows = rows.where(~FindingRecord.links.any())

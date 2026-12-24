@@ -12,6 +12,7 @@
 <h1>Methods</h1>
 <p>Each method keeps its own scale. A level in one method cannot be compared with a level in another. These are scoring steps, not certified use of the methods.</p>
 <p>{% for m in methods %}<a href="#{{ m.CONFIG.id }}">{{ m.CONFIG.name }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+<p><strong>Verified patch, all methods ({{ patch_rule.status }}):</strong> {{ patch_rule.effect }}</p>
 {% for method in methods %}{% set c = method.CONFIG %}
 <section id="{{ c.id }}">
   <h2>{{ c.name }}</h2>

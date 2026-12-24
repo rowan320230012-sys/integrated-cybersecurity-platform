@@ -3,7 +3,7 @@
   "info": {
     "title": "GRC Risk Management",
     "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, residual risk, BIA, treatments, CISO approvals.",
-    "version": "0.7.0"
+    "version": "0.8.0"
   },
   "paths": {
     "/health": {
@@ -609,6 +609,65 @@
                     "$ref": "#/components/schemas/FindingRead"
                   },
                   "title": "Response List Findings Api V1 Findings Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/findings/{finding_id}/patch": {
+      "post": {
+        "tags": [
+          "Findings"
+        ],
+        "summary": "Record Patch Check",
+        "description": "Record the retest of a finding after a patch. Only residual risk can change.",
+        "operationId": "record_patch_check_api_v1_findings__finding_id__patch_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatchOutcome"
                 }
               }
             }
@@ -2530,6 +2589,21 @@
             "type": "object",
             "title": "Data"
           },
+          "patch_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Status"
+          },
           "risk_ids": {
             "items": {
               "type": "string",
@@ -2547,6 +2621,7 @@
           "detected_at",
           "received_at",
           "data",
+          "patch_status",
           "risk_ids"
         ],
         "title": "FindingRead"
@@ -3015,6 +3090,69 @@
           "inputs"
         ],
         "title": "OctaveAssessment"
+      },
+      "PatchCreate": {
+        "properties": {
+          "result": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "failed"
+            ],
+            "title": "Result"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Checked At"
+          },
+          "evidence": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Evidence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result",
+          "checked_at",
+          "evidence"
+        ],
+        "title": "PatchCreate",
+        "description": "`verified`: the retest no longer works. `failed`: it still works."
+      },
+      "PatchOutcome": {
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Finding Id"
+          },
+          "patch_status": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "failed"
+            ],
+            "title": "Patch Status"
+          },
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ResidualChange"
+            },
+            "type": "array",
+            "title": "Changes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding_id",
+          "patch_status",
+          "changes"
+        ],
+        "title": "PatchOutcome"
       },
       "RecoveryTimes": {
         "properties": {

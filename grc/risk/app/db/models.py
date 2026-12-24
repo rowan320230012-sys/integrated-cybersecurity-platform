@@ -92,10 +92,30 @@ class FindingRecord(Base):
     received_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
     data: Mapped[dict] = mapped_column(JSON)
     links: Mapped[list["RiskFinding"]] = relationship()
+    patch_checks: Mapped[list["PatchCheck"]] = relationship(
+        order_by="(PatchCheck.checked_at, PatchCheck.id)")
 
     @property
     def risk_ids(self) -> list[UUID]:
         return [link.risk_id for link in self.links]
+
+    @property
+    def patch_status(self) -> str | None:
+        """The result of the latest check, or None if no patch was checked."""
+        return self.patch_checks[-1].result if self.patch_checks else None
+
+
+class PatchCheck(Base):
+    """One retest of a finding after a patch. History: never changed."""
+    __tablename__ = "patch_checks"
+    __table_args__ = (CheckConstraint("result IN ('verified', 'failed')", name="result"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    finding_id: Mapped[UUID] = mapped_column(ForeignKey("findings.finding_id"), index=True)
+    result: Mapped[str] = mapped_column(String(50))
+    checked_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    evidence: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
 class RiskFinding(Base):
@@ -238,6 +258,8 @@ Risk.residual_level = _newest(RiskAssessment.residual_level)
 @event.listens_for(RiskAssessment, "before_delete")
 @event.listens_for(BiaAssessment, "before_update")
 @event.listens_for(BiaAssessment, "before_delete")
+@event.listens_for(PatchCheck, "before_update")
+@event.listens_for(PatchCheck, "before_delete")
 @event.listens_for(Approval, "before_update")  # services/approvals.py has the only way
 @event.listens_for(Approval, "before_delete")
 def _append_only(mapper, connection, target):

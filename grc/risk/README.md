@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: stages 1 to 5 and 7 done, except patching (M10-04).** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
-Patching outcomes and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: stages 1 to 5 and 7 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
+Patch results are recorded by hand, because the shared incident format has none. The optimizer does **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -65,6 +65,7 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `POST /webhooks/finding` | Receive a verified finding. Key: `GRC_WEBHOOK_KEY` if set, or `ADMIN_API_KEY` for a demo |
 | `GET /api/v1/findings?unlinked=true` | Findings that match no risk and need a person |
 | `POST /api/v1/risks/{risk_id}/findings` | Link a finding by hand |
+| `POST /api/v1/findings/{finding_id}/patch` | Record the retest of a patched finding: `verified` or `failed` |
 | `POST /webhooks/incident` | Receive an incident or its update. Same keys as for findings |
 | `GET /api/v1/incidents?unlinked=true` | Incidents that match no risk and need a person |
 | `POST /api/v1/risks/{risk_id}/incidents` | Link an incident by hand |
@@ -142,6 +143,15 @@ After the finding above, run:
 ```
 .venv\Scripts\python.exe -m grc.risk.scripts.send_sample_incident
 ```
+
+## How a patch lowers residual risk (M10-04)
+Also our own rule (team assumption, approved by Member 5, Q15):
+
+1. A CISO or admin records the retest of a finding: result, time and evidence, on the risk page or through the API.
+2. A `verified` finding no longer raises **residual** risk. If every linked finding is patched, residual risk starts again from the levels a person chose. One open finding keeps it raised.
+3. Inherent risk stays. If a later retest fails, or a new finding arrives, residual risk goes up again.
+
+No amount is invented: the patch only removes what the finding added. The two sample findings describe the same weakness under two IDs, so each one needs its own retest.
 
 ## Recovery times (M12-01)
 The rule comes from the SRS: **RTO + WRT <= MTD**. Equal is accepted, one minute more is refused. RPO is stored and shown, but never added. Assets start with the times in `fixtures/assets.json`; a saved BIA replaces them here and does not change that file.

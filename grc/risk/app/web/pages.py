@@ -15,14 +15,16 @@ from pydantic import TypeAdapter, ValidationError
 from grc.risk.app.api.risks import Db
 from grc.risk.app.domain import threat_model
 from grc.risk.app.domain.methodologies import METHODS, level_order
+from grc.risk.app.domain.methodologies.common import ALL_RULES
 from grc.risk.app.domain.methodologies.nist import Level
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
 from grc.risk.app.schemas.bia import BiaCreate
+from grc.risk.app.schemas.finding import PatchCreate
 from grc.risk.app.schemas.risk import RiskCreate
 from grc.risk.app.schemas.treatment import DecisionCreate, ExceptionCreate, TreatmentCreate
-from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, risk_register,
-                                    treatments)
+from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, patches,
+                                    risk_register, treatments)
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -231,6 +233,20 @@ def link(request: Request, session: Db, role: Role, risk_id: UUID,
     return go(f"/ui/risks/{risk_id}")
 
 
+@router.post("/risks/{risk_id}/patch")
+def patch(request: Request, session: Db, role: Role, risk_id: UUID, typed: Typed,
+          finding_id: Annotated[UUID, Form()]):
+    # The browser sends local time without a zone; the form asks for UTC.
+    form = {"result": typed.get("result"), "evidence": typed.get("evidence"),
+            "checked_at": typed.get("checked_at", "") + "Z"}
+    try:
+        patches.record(session, finding_id, PatchCreate.model_validate(form), role,
+                       request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
 @router.post("/risks/{risk_id}/link-incident")
 def link_incident(request: Request, session: Db, role: Role, risk_id: UUID,
                   incident_id: Annotated[UUID, Form()]):
@@ -401,7 +417,8 @@ def ask_exception(request: Request, session: Db, role: Role, typed: Typed):
 
 @router.get("/methods")
 def methods_page(request: Request, role: Role):
-    return show(request, "methods.html", role=role, methods=METHODS.values())
+    return show(request, "methods.html", role=role, methods=METHODS.values(),
+                patch_rule=ALL_RULES["verified_patch"])
 
 
 @router.get("/audit")

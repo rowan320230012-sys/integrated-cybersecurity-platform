@@ -4,8 +4,8 @@ Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 5 an
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 292 | 0 |
-| Ours, real PostgreSQL 16 | 200 | 0 |
+| Ours, no database or SQLite | 315 | 0 |
+| Ours, real PostgreSQL 16 | 223 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
@@ -16,6 +16,7 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | M10-01, NIST part | `test_nist.py`, `test_assessments_api.py` |
 | M10-01, other methods | `test_methods.py`, `test_methods_api.py` |
 | M10-02 | `test_threat_model.py`, `test_methods_api.py` |
+| M10-04, patching | `test_patches_api.py` |
 | M10-03 | `test_findings_api.py` |
 | M10-04, containment part | `test_incidents_api.py` |
 | M11-01, M11-03 | `test_treatments.py` |

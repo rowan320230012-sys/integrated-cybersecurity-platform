@@ -7,6 +7,14 @@
     "incident": "Linked to risks on the same asset that have a linked finding with the same MITRE ATT&CK ID.",
     "by_hand": "A CISO can link others by hand, on the same asset only."
   },
+  "verified_patch": {
+    "id": "verified-patch-1",
+    "status": "team assumption, approved by Member 5",
+    "changes": "residual risk only",
+    "effect": "A finding whose latest retest is verified no longer raises residual risk. If every linked finding is patched, residual risk starts again from the levels a person chose. One finding that is still open keeps it raised.",
+    "stops_when": "A later retest fails.",
+    "reason": "No amount is invented: the patch only removes what the finding added. Inherent risk stays, because it is the risk without the fix. The same rule serves all six methods."
+  },
   "nist_sp_800_30": {
     "verified_finding": {
       "id": "verified-finding-1",
@@ -153,5 +161,5 @@
       "reason": "Same idea as the NIST rule: harder to start again for now, but the weakness is still there. Counted once."
     }
   },
-  "other_methods": "On 2026-12-24 Member 5 approved the NIST rules. The rules for the other methods carry the same idea to each method's own input and still need approval (Q14)."
+  "other_methods": "The rules for the other methods carry the idea of the NIST rules to each method's own input. Member 5 approved them and the patch rule after the NIST rules (Q14, Q15). The team has not confirmed them."
 }

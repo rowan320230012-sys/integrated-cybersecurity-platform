@@ -26,14 +26,14 @@ def recalculate(session: Session, risk_id: UUID, reason: str, role: str, request
     """The assessment before and after. A new row is added only if the evidence changed."""
     session.flush()
     last = latest(session, risk_id)
-    if last is None or _evidence_used(last.result) == set(map(str, sum(_evidence(
-            session, risk_id), []))):
+    if last is None or _evidence_used(last.result) == _evidence_now(session, risk_id):
         return last, last
     return last, _add_row(session, risk_id, last.method, last.inputs, reason, role, request_id)
 
 
-def _evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID]]:
-    """Linked findings, and linked incidents whose containment is executed and still holds."""
+def _evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID], list[UUID]]:
+    """Linked findings, linked incidents whose containment is executed and still holds, and
+    the findings whose patch passed its latest retest."""
     findings = session.scalars(select(FindingRecord).join(RiskFinding)
                                .where(RiskFinding.risk_id == risk_id)
                                .order_by(FindingRecord.finding_id)).all()
@@ -42,7 +42,8 @@ def _evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID]]:
                                       IncidentRecord.containment_status == "executed")
                                .order_by(IncidentRecord.incident_id)).all()
     return ([finding.finding_id for finding in findings],
-            [incident.incident_id for incident in executed if not _got_past(incident, findings)])
+            [incident.incident_id for incident in executed if not _got_past(incident, findings)],
+            [finding.finding_id for finding in findings if finding.patch_status == "verified"])
 
 
 def _got_past(incident: IncidentRecord, findings) -> bool:
@@ -54,11 +55,18 @@ def _got_past(incident: IncidentRecord, findings) -> bool:
         and finding.detected_at > datetime.fromisoformat(contained_at) for finding in findings)
 
 
+def _evidence_now(session: Session, risk_id: UUID) -> set[str]:
+    findings, contained, patched = _evidence(session, risk_id)
+    return {*map(str, findings + contained), *(f"patched {item}" for item in patched)}
+
+
 def _evidence_used(result: dict) -> set[str]:
-    """Rows saved before Stage 2 or 3 have fewer keys."""
+    """Rows saved by earlier versions have fewer keys."""
+    patch = (result.get("residual") or {}).get("patch") or {}
     changes = result.get("adjustments", []) + (result.get("residual") or {}).get("adjustments", [])
     return {item for change in changes
-            for item in change.get("finding_ids", []) + change.get("incident_ids", [])}
+            for item in change.get("finding_ids", []) + change.get("incident_ids", [])} | {
+        f"patched {item}" for item in patch.get("finding_ids", [])}
 
 
 def _add_row(session: Session, risk_id: UUID, method_id: str, inputs: dict, rationale: str,

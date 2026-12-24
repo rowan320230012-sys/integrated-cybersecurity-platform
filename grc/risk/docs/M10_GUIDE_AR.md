@@ -3,7 +3,7 @@
 كل البيانات synthetic. نسخة من الدليل اللي على جهاز Member 5، والمسارات فيه بتاعة الجهاز ده.
 
 ## شغّل المشروع الأول
-نفس الخطوات في `START_HERE.md`، وبعدها افتح http://127.0.0.1:8005 وادخل بالـ `GRC_API_KEY`.
+نفس الخطوات في `START_HERE.md` (سطر `alembic` مهم، لأن فيه جدول جديد)، وبعدها افتح http://127.0.0.1:8005 وادخل بالـ `GRC_API_KEY`.
 
 ## 1. Asset and Risk Management
 **الفكرة:** الـ assets بتيجي من ملف Member 1. إنت بتضيف risks عليها، وكل risk ليه owner وSTRIDE.
@@ -48,6 +48,16 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 
 الـ residual بقى **6**، والـ inherent فضل 7.
 
+**الـ patch:** لما الثغرة تتصلّح ونعيد اختبارها، الـ finding بيبطّل يرفع الـ residual.
+
+**جرّب:**
+1. في نفس الـ risk، قيّم بـ NIST: Moderate ثم Low ثم High. يطلع inherent = **High** وresidual = **Moderate**، لأن الـ finding والـ containment محسوبين.
+2. تحت Verified findings، املا "Record a patch check": اختار Verified، ووقت بعد تاريخ الـ finding (مثلًا 2026-12-05 10:00)، واكتب الدليل.
+3. الـ residual ينزل لـ **Low**، والـ inherent يفضل High.
+4. سجّل Failed بوقت أحدث: الـ residual يرجع Moderate.
+
+ملحوظة: في مثال CRAMM اللي فوق (9، High، Medium) الـ residual هيفضل 6 بعد الـ patch، لأن الخانتين في الجدول قيمتهم 6.
+
 في بعض الطرق المستوى ممكن ما يتغيّرش، لأن خانات الجدول واسعة. الشاشة بتقول ده.
 
 ## 4. الـ History
@@ -85,4 +95,4 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 3. ما قريناش ISO 27005 الكامل لأنه مدفوع. الأرقام فيه اختيارنا.
 4. مقدار تأثير الـ finding والـ containment قاعدة من عندنا، مش من الـ SRS ولا من الطرق.
 5. مفيش AI في STRIDE وSPOF، دي قواعد ثابتة. الـ SRS كاتب "AI-Assisted"، فاسأل الدكتور.
-6. الـ patch لسه مش موجود، لأن صيغة الـ incident المشتركة مفيهاش نتيجة patch.
+6. نتيجة الـ patch حد بيسجّلها بإيده. مش بتيجي من الـ Blue Team أوتوماتيك، لأن صيغة الـ incident المشتركة مفيهاش نتيجة patch.

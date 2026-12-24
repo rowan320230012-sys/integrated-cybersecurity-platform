@@ -27,5 +27,7 @@ def _score(inputs: Inputs) -> common.Score:
             "vulnerability": inputs.vulnerability})])
 
 
-def assess(inputs, finding_ids=(), contained_incident_ids=()) -> common.MethodResult:
-    return common.assess(RULES, inputs, finding_ids, contained_incident_ids, _score)
+def assess(inputs, finding_ids=(), contained_incident_ids=(),
+           patched_finding_ids=()) -> common.MethodResult:
+    return common.assess(RULES, inputs, finding_ids, contained_incident_ids,
+                         patched_finding_ids, _score)

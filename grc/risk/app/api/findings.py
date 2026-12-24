@@ -7,8 +7,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, Security
 
 from grc.risk.app.api.risks import Db, Limit, Offset, allowed
-from grc.risk.app.schemas.finding import FindingOutcome, FindingRead, LinkCreate, RiskChange
-from grc.risk.app.services import findings
+from grc.risk.app.schemas.finding import (FindingOutcome, FindingRead, LinkCreate, PatchCreate,
+                                          PatchOutcome, RiskChange)
+from grc.risk.app.services import findings, patches
 from shared.models.finding import Finding
 from shared.services.auth import current_role, header
 
@@ -41,6 +42,13 @@ def receive_finding(finding: Finding, request: Request, response: Response, sess
 def list_findings(session: Db, unlinked: bool = False, limit: Limit = 50, offset: Offset = 0):
     """`unlinked=true` shows the findings that match no risk and need a person."""
     return findings.list_findings(session, unlinked, limit, offset)
+
+
+@router.post("/findings/{finding_id}/patch", status_code=201, response_model=PatchOutcome)
+def record_patch_check(finding_id: UUID, body: PatchCreate, request: Request, session: Db,
+                       role: Annotated[str, Depends(allowed)]):
+    """Record the retest of a finding after a patch. Only residual risk can change."""
+    return patches.record(session, finding_id, body, role, request.state.request_id)
 
 
 @router.post("/risks/{risk_id}/findings", response_model=RiskChange)

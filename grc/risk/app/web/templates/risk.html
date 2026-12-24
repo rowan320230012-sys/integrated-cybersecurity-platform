@@ -10,12 +10,14 @@
   {% if history %}<p>{{ names[risk.method] }}{% if history[0].result.get('decision') %}: <strong>{{ history[0].result.decision }}</strong>{% endif %}</p>{% endif %}
   <h2>Residual risk</h2>
   {% set residual = history[0].result.get('residual') if history else none %}
-  {% if residual and residual.adjustments %}
-  <p class="change"><span>Before containment {{ level(history[0].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>After {{ level(residual.risk_level) }}</span></p>
-  {% if risk.residual_level == risk.inherent_level %}<p>The containment changed an input, but the level stays the same in this method's table. See History.</p>{% endif %}
-  <p>The weakness is still there until it is patched, so inherent risk does not go down.</p>
+  {% set patch = residual.get('patch') if residual else none %}
+  {% if residual and (residual.adjustments or patch) %}
+  <p class="change"><span>Before {{ 'containment' if not patch else 'patch and containment' if residual.adjustments else 'patch' }} {{ level(history[0].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>After {{ level(residual.risk_level) }}</span></p>
+  {% if risk.residual_level == risk.inherent_level %}<p>{% if residual.adjustments %}The containment changed an input, but the level stays the same in this method's table.{% else %}The level stays the same after the patch.{% endif %} See History.</p>{% endif %}
+  {% if patch %}<p>{{ patch.finding_ids|length }} finding(s) patched and retested{% if patch.open_finding_ids %}, {{ patch.open_finding_ids|length }} still open: residual risk stays raised until all are patched{% endif %}. Inherent risk is the risk without the fix, so it does not go down.</p>
+  {% else %}<p>The weakness is still there until it is patched, so inherent risk does not go down.</p>{% endif %}
   {% else %}<p class="change">{{ level(risk.residual_level, 'Not calculated') }}</p>
-  {% if residual %}<p>{% if risk.residual_level == risk.inherent_level %}Same as inherent risk: no linked containment counts now.{% else %}Lower than inherent risk because of the security measures you entered.{% endif %}</p>{% endif %}{% endif %}
+  {% if residual %}<p>{% if risk.residual_level == risk.inherent_level %}Same as inherent risk: no linked containment or patch counts now.{% else %}Lower than inherent risk because of the security measures you entered.{% endif %}</p>{% endif %}{% endif %}
   {% if residual and residual.get('decision') %}<p>Residual: <strong>{{ residual.decision }}</strong></p>{% endif %}
   {% if history %}<p>Last change: {{ history[0].rationale }}</p>{% endif %}
   <p>{{ risk.description }}</p>
@@ -38,7 +40,17 @@
 </section>
 <section>
   <h2>Verified findings</h2>
-  {% if linked %}<ul>{% for f in linked %}<li>{{ f.data.title }} ({{ f.data.cwe }}, {{ f.data.mitre_attack_id }}), found {{ f.detected_at|when }}</li>{% endfor %}</ul>{% else %}<p>No finding is linked.</p>{% endif %}
+  {% if linked %}<ul>{% for f in linked %}<li>{{ f.data.title }} ({{ f.data.cwe }}, {{ f.data.mitre_attack_id }}), found {{ f.detected_at|when }}. Patch: <strong>{{ {'verified': 'Verified', 'failed': 'Failed, still open'}.get(f.patch_status, 'Not checked') }}</strong>{% if f.patch_checks %} ({{ f.patch_checks[-1].checked_at|when }}: {{ f.patch_checks[-1].evidence }}){% endif %}</li>{% endfor %}</ul>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/patch">
+    <h3>Record a patch check</h3>
+    <label>Finding
+      <select name="finding_id">{% for f in linked %}<option value="{{ f.finding_id }}">{{ f.data.title }}</option>{% endfor %}</select></label>
+    <label>Result of the retest
+      <select name="result" required><option value="">Choose</option><option value="verified">Verified: the attack no longer works</option><option value="failed">Failed: the attack still works</option></select></label>
+    <label>Time of the retest (UTC) <input type="datetime-local" name="checked_at" required></label>
+    <label>Evidence: what was patched and how it was retested <textarea name="evidence" required maxlength="5000" rows="3"></textarea></label>
+    <button>Save patch check</button>
+  </form>{% else %}<p>No finding is linked.</p>{% endif %}
   {% if others %}
   <form method="post" action="/ui/risks/{{ risk.risk_id }}/link">
     <label>Link another finding on this asset
@@ -78,6 +90,7 @@
       <tr><td>{{ row.created_at|when }}</td><td>{{ names[row.method] }}</td><td>{{ level(row.inherent_level) }}</td><td>{{ level(row.residual_level, 'Not calculated') }}</td>
         <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} {{ 'raised' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
           {{ steps(row.result.steps) }}
+          {% set p = (row.result.get('residual') or {}).get('patch') %}{% if p %}<strong>Residual:</strong> {{ p.finding_ids|length }} finding(s) patched, {{ p.open_finding_ids|length }} open{{ '' if p.open_finding_ids else ', so back to the chosen levels' }}, rule {{ p.rule }}<br>{% endif %}
           {% for a in (row.result.get('residual') or {}).get('adjustments', []) %}<strong>Residual:</strong> {{ a.field|label }}: {{ a.before|label }} {{ 'lowered' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.incident_ids|length }} containment(s), rule {{ a.rule }}<br>{% endfor %}
           {% set r = row.result.get('residual') %}{% if r and r.steps != row.result.steps %}<strong>Residual steps:</strong><br>{{ steps(r.steps) }}{% endif %}</td>
         <td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}

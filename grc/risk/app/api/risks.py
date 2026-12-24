@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from grc.risk.app.db.session import get_session
 from grc.risk.app.domain.methodologies import METHODS
+from grc.risk.app.domain.methodologies.common import ALL_RULES
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate, AssessmentRead
 from grc.risk.app.schemas.risk import AuditRead, RiskCreate, RiskRead
@@ -47,7 +48,8 @@ def list_assets():
 @router.get("/methodologies")
 def list_methodologies():
     """Every method with its full tables and source, so that nothing is hidden."""
-    return [{**method.CONFIG, "evidence_rules": {"status": "team assumption", **method.RULES}}
+    return [{**method.CONFIG, "evidence_rules": {"status": "team assumption", **method.RULES,
+                                                  "verified_patch": ALL_RULES["verified_patch"]}}
             for method in METHODS.values()]
 
 

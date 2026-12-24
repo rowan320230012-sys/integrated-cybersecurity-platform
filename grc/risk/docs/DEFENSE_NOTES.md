@@ -16,6 +16,7 @@ A person chooses: initiation Moderate, adverse impact Low, impact High.
 | Start | Moderate, Low = Low | Low, High = Low | Low |
 | After a verified finding | Moderate, **Very High** = High | High, High = High | Inherent **High** |
 | After an executed containment | **Low**, Very High = Moderate | Moderate, High = Moderate | Residual **Moderate** |
+| After a verified patch too | Low, **Low** = Low | Low, High = Low | Residual **Low**, inherent still **High** |
 
 ## One example per method (M10-01)
 
@@ -55,6 +56,8 @@ To demonstrate: sign an acceptance, change `rationale` directly in the database,
 | Where is the AI in the threat model? | There is none. Fixed rules, so the answer is always the same. Whether an AI is required is an open question (Q5) |
 | Is this rule from NIST? | The tables are. How far a finding raises or a containment lowers a level is our team assumption, in `config/evidence_rules.json` |
 | Why does containment not lower inherent risk? | The weakness is still there. Blocking an IP does not patch the page |
+| Containment or patch, what is the difference? | Containment makes the attack harder to start, so one input drops one level. A verified patch removes the weakness, so the finding stops raising residual risk |
+| Who says a patch worked? | A CISO or admin records a retest with time and evidence. The team's incident format has no patch result yet (Q9) |
 | Why recompute instead of adding points? | A repeated message would add twice. Recomputing from stored evidence gives the same answer every time |
 | What if the same message comes twice? | Identical: ignored. Finding with other content: refused with 409. Incident with other content: an update |
 | What if an older incident version arrives late? | Ignored if it lacks a time we already have. Otherwise we cannot tell without `updated_at` (Q9) |
@@ -71,6 +74,6 @@ To demonstrate: sign an acceptance, change `rationale` directly in the database,
 
 ## Limits to say openly
 - Six methods exist as scoring steps, not as full certified processes. CRAMM has a secondary source, and the ISO 27005 criteria are ours.
-- Patching outcomes are missing, because the shared incident format has none.
+- Patch results are typed in by a person. They do not come from Blue automatically, because the shared incident format has none.
 - The audit log records the role, not a person, because the shared keys belong to roles.
 - All data is synthetic, and nothing was connected to the other members' parts.

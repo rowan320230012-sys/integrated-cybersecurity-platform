@@ -30,7 +30,10 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] Updates to a known incident applied; repeats and older versions ignored
 - [x] Matching by asset and ATT&CK ID through a linked finding; a CISO can link others by hand
 - [x] A containment stops counting when the same attack is proven again later (Q12)
-- [ ] Verified patch lowers residual risk (blocked: M01's incident has no patch result, Q9)
+- [x] Verified patch lowers residual risk; the retest is recorded by hand
+- [ ] Patch result arrives from Blue automatically (blocked: M01's incident has no patch result, Q9)
+- [x] Member 5 approved the patch rule (Q15)
+- [ ] Team confirms the patch rule (Q15)
 - [ ] Team confirms the containment rule (Q8b) and Q12
 
 ## Review of stages 0 to 3
@@ -58,7 +61,8 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] SPOF and STRIDE from the asset graph, with a link to add a risk
 - [ ] Official CRAMM matrix and full ISO 27005 text (Q7)
 - [ ] Instructor says whether M10-02 needs an AI model (Q5)
-- [ ] Member 5 and the team confirm the evidence rules of the five new methods (Q14)
+- [x] Member 5 approved the evidence rules of the five new methods (Q14)
+- [ ] Team confirms them (Q14)
 
 ## Stage 8: M12-02, M12-03, M12-04
 - [ ] Recovery site and SLA audit

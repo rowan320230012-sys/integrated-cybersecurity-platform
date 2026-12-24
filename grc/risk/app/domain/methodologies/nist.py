@@ -11,6 +11,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from grc.risk.app.domain.methodologies.common import PatchEffect, patch_effect
+
 _FILES = Path(__file__).resolve().parents[3] / "config"
 CONFIG = json.loads((_FILES / "nist_sp800_30.json").read_text(encoding="utf-8"))
 # How findings and containments change the inputs: team assumptions, not part of NIST.
@@ -59,8 +61,9 @@ class ContainmentAdjustment(BaseModel):
 
 
 class Residual(BaseModel):
-    """The same lookups after containment. Equal to inherent risk if nothing was contained."""
+    """The same lookups after containments and patches. Equal to inherent risk without them."""
     adjustments: list[ContainmentAdjustment]
+    patch: PatchEffect | None
     overall_likelihood: Level
     risk_level: Level
     steps: list[Step]
@@ -114,11 +117,15 @@ def _score(inputs: NistInputs) -> dict:
 
 
 def assess(inputs: NistInputs, finding_ids: Sequence[UUID] = (),
-           contained_incident_ids: Sequence[UUID] = ()) -> NistResult:
+           contained_incident_ids: Sequence[UUID] = (),
+           patched_finding_ids: Sequence[UUID] = ()) -> NistResult:
+    chosen = inputs
     inputs, raised = _apply_findings(inputs, finding_ids)
-    residual_inputs, lowered = _apply_containments(inputs, contained_incident_ids)
+    patch = patch_effect(finding_ids, patched_finding_ids)
+    start = chosen if patch and not patch.open_finding_ids else inputs
+    residual_inputs, lowered = _apply_containments(start, contained_incident_ids)
     return NistResult(adjustments=raised, **_score(inputs),
-                      residual=Residual(adjustments=lowered, **_score(residual_inputs)))
+                      residual=Residual(adjustments=lowered, patch=patch, **_score(residual_inputs)))
 
 
 Inputs = NistInputs
