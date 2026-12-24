@@ -1,28 +1,44 @@
 {% extends "base.html" %}
 {% from "level.html" import level %}
 {% block title %}Methods{% endblock %}
+{% macro grid(title, corner, rows, columns, cells) %}
+<h3>{{ title }}</h3>
+<table>
+  <thead><tr><th>{{ corner }}</th>{% for c in columns %}<th>{{ c|label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in rows %}<tr><th>{{ r|label }}</th>{% for cell in (cells[r] if cells is mapping else cells[loop.index0]) %}<td>{% if cell is string %}{{ level(cell) }}{% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table>{% endmacro %}
+{% macro changes(rule) %}{% for f in rule.get('fields') or [rule] %}{{ f.field|label }} {% if f.at_least is defined %}becomes at least {{ f.at_least|label }}{% elif f.at_most is defined %}becomes at most {{ f.at_most|label }}{% elif f.raise_by is defined %}goes up by {{ f.raise_by }} level{% else %}goes down by {{ f.lower_by }} level{% endif %}{{ '' if loop.last else ', ' }}{% endfor %}.{% endmacro %}
 {% block content %}
 <h1>Methods</h1>
+<p>Each method keeps its own scale. A level in one method cannot be compared with a level in another. These are scoring steps, not certified use of the methods.</p>
+<p>{% for m in methods %}<a href="#{{ m.CONFIG.id }}">{{ m.CONFIG.name }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
 {% for method in methods %}{% set c = method.CONFIG %}
-<section>
+<section id="{{ c.id }}">
   <h2>{{ c.name }}</h2>
-  <p>{{ c.note }} Scoring step only, not the full process.</p>
-  <p class="note">{{ c.source_status|capitalize }}: {{ c.source.document }}</p>
-</section>
-{% for t in [c.overall_likelihood, c.level_of_risk] %}
-<section>
-  <h2>Table {{ t.table }} ({{ c.source.tables[t.table] }})</h2>
-  <table>
-    <thead><tr><th>{{ t.row|label }} (rows) / {{ t.column|label }} (columns)</th>{% for l in c.levels %}<th>{{ l|label }}</th>{% endfor %}</tr></thead>
-    <tbody>{% for l in c.levels|reverse %}<tr><th>{{ l|label }}</th>{% for cell in t.cells[l] %}<td>{{ level(cell) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
-  </table>
-</section>{% endfor %}
-<section>
-  <h2>Rules for findings and containments</h2>
-  <p><strong>Team assumptions, not from the SRS or NIST.</strong></p>
-  {% set f = method.RULES.verified_finding %}{% set c = method.RULES.executed_containment %}
-  <p><strong>Verified finding</strong> ({{ f.changes }}): {{ f.field|label }} becomes at least {{ f.at_least|label }}. {{ f.reason }}</p>
-  <p><strong>Executed containment</strong> ({{ c.changes }}): {{ c.field|label }} goes down by {{ c.lower_by }} level. {{ c.reason }}</p>
-  <p><strong>It stops counting when:</strong> {{ c.stops_when }}</p>
+  <p>{{ c.note }}</p>
+  {% if c.limits %}<p><strong>Limits:</strong> {{ c.limits }}</p>{% endif %}
+  <p class="note">{{ c.source_status|capitalize }}: {{ c.source.document }}{% if c.second_source %}; {{ c.second_source.document }}{% endif %}. {% for name, place in c.source.tables.items() %}{{ name }}: {{ place }}{{ '' if loop.last else '; ' }}{% endfor %}.</p>
+  {% if c.workflow %}<details><summary>Steps of the method, and where they are here</summary>
+  <table><thead><tr><th>Step</th><th>Here</th></tr></thead><tbody>{% for s in c.workflow %}<tr><td>{{ s.step }}</td><td>{{ s.here }}</td></tr>{% endfor %}</tbody></table></details>{% endif %}
+  <details><summary>Weights and tables</summary>
+  {% if c.id == 'nist_sp_800_30' %}{% for t in [c.overall_likelihood, c.level_of_risk] %}{{ grid('Table ' ~ t.table, t.row|label ~ ' (rows) / ' ~ t.column|label ~ ' (columns)', c.levels|reverse|list, c.levels, t.cells) }}{% endfor %}
+  {% elif c.id == 'iso_27005' %}{{ grid('NIST Table I-2, used as our criteria', 'Likelihood (rows) / Consequence (columns)', c.risk_levels|reverse|list, c.risk_levels, c.level_of_risk.cells) }}<p>Acceptance limit: {{ c.acceptance_limit|label }}.</p>
+  {% elif c.id == 'octave_allegro' %}
+    <h3>Weights</h3><p>{% for area, rank in c.impact_area_ranks|dictsort(by='value', reverse=true) %}{{ area|label }}: rank {{ rank }}{{ '' if loop.last else ', ' }}{% endfor %}. {% for name, value in c.impact_values.items() %}{{ name|label }} = {{ value }}{{ '' if loop.last else ', ' }}{% endfor %}.</p>
+    {{ grid('Relative Risk Matrix', 'Probability (rows) / Score (columns)', c.relative_risk_matrix|list, ['30 to 45', '16 to 29', '0 to 15'], c.relative_risk_matrix) }}
+  {% elif c.id == 'cramm' %}{% for t in c.threats %}{% set first = loop.index0 * 3 %}
+    <h3>Threat: {{ t|label }}</h3><table><thead><tr><th>Asset value (rows) / Vulnerability (columns)</th>{% for v in c.vulnerabilities %}<th>{{ v|label }}</th>{% endfor %}</tr></thead><tbody>{% for row in c.matrix %}<tr><th>{{ loop.index }}</th>{% for cell in row[first:first + 3] %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>{% endfor %}
+  {% elif c.id == 'ebios_rm' %}{{ grid('Risk grid', 'Severity (rows) / Likelihood (columns)', c.grid|list, c.likelihoods, c.grid) }}
+  {% elif c.id == 'mehari' %}
+    {{ grid('Seriousness', 'Impact (rows) / Likelihood (columns)', [1, 2, 3, 4], [1, 2, 3, 4], c.seriousness) }}
+    {% for cause, tables in c.status_p.items() %}{% for rows in tables %}{{ grid('STATUS-P, ' ~ cause|label ~ ', natural exposure ' ~ loop.index, 'Dissuasion (rows) / Prevention (columns)', range(1, rows|length + 1)|list, [1, 2, 3, 4], rows) }}{% endfor %}{% endfor %}
+    {% for criterion, tables in c.status_i.items() %}{% for rows in tables %}{{ grid('STATUS-I, ' ~ criterion|label ~ ', intrinsic impact ' ~ loop.index, 'Confinement (rows) / Palliation (columns)', ([1, 2, 3, 4, 'cannot be limited'])[:rows|length], range(1, rows[0]|length + 1)|list, rows) }}{% endfor %}{% endfor %}
+  {% endif %}</details>
+  {% set f = method.RULES.verified_finding %}{% set k = method.RULES.executed_containment %}
+  <details><summary>Rules for findings and containments (team assumptions)</summary>
+  <p><strong>Not from the SRS and not from the method.</strong></p>
+  <p><strong>Verified finding</strong> ({{ f.changes }}): {{ changes(f) }} {{ f.reason }}</p>
+  <p><strong>Executed containment</strong> ({{ k.changes }}): {{ changes(k) }} {{ k.reason }}</p>
+  <p><strong>It stops counting when:</strong> {{ k.stops_when }}</p></details>
 </section>{% endfor %}
 {% endblock %}

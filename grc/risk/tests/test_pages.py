@@ -41,7 +41,7 @@ def test_story_on_the_screen(browser):
     assert "rule executed-containment-1" in page.text
     assets = browser.get("/ui/assets").text
     assert "payments-api-01" in assets and RISK["title"] in assets
-    for path in ("/ui/incidents", "/ui/findings", "/ui/methods", "/ui/audit"):
+    for path in ("/ui/incidents", "/ui/findings", "/ui/methods", "/ui/threats", "/ui/audit"):
         assert browser.get(path).status_code == 200
 
 
@@ -63,7 +63,7 @@ def test_link_incident_by_hand_on_the_screen(browser):
     assert change(page)[-2:] == ["high", "moderate"]
 
 
-@pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets", "/ui/bia",
+@pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets", "/ui/bia", "/ui/threats",
                                   "/ui/approvals", "/ui/exceptions/new",
                                   "/ui/methods", "/ui/audit"])
 def test_pages_need_sign_in(client, path):

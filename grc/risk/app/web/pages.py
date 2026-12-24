@@ -1,7 +1,9 @@
 """Screens for the CISO (ADR 0003). They use the same services and rules as the API."""
 import re
+from collections import Counter, defaultdict
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, get_args
+from urllib.parse import urlencode
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, FastAPI, Form, Request
@@ -11,7 +13,8 @@ from fastapi.templating import Jinja2Templates
 from pydantic import TypeAdapter, ValidationError
 
 from grc.risk.app.api.risks import Db
-from grc.risk.app.domain.methodologies import METHODS
+from grc.risk.app.domain import threat_model
+from grc.risk.app.domain.methodologies import METHODS, level_order
 from grc.risk.app.domain.methodologies.nist import Level
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
@@ -26,6 +29,7 @@ from shared.services.errors import ApiError
 
 HERE = Path(__file__).parent
 LEVELS = [level.value for level in Level]
+NAMES = {name: method.CONFIG["name"] for name, method in METHODS.items()}
 PAGE = 200  # rows shown per screen
 _DUE = ("due_date", "Due date", "date")
 _UNTIL = ("valid_until", "Valid until", "date")
@@ -106,11 +110,14 @@ def logout(request: Request):
 
 @router.get("/risks")
 def risks_page(request: Request, session: Db, role: Role):
-    rows = sorted(risk_register.list_risks(session, None, PAGE, 0), reverse=True,
-                  key=lambda r: LEVELS.index(r.inherent_level) if r.inherent_level else -1)
+    order = list(METHODS)
+    rows = sorted(risk_register.list_risks(session, None, PAGE, 0), key=lambda r: (
+        (order.index(r.method), -level_order(r.method).index(r.inherent_level)) if r.method
+        else (len(order), 0)))
     waiting = {"finding": len(findings.list_findings(session, True, PAGE, 0)),
                "incident": len(incidents.list_incidents(session, True, PAGE, 0))}
-    return show(request, "risks.html", role=role, risks=rows, waiting=waiting, refresh=5)
+    return show(request, "risks.html", role=role, risks=rows, names=NAMES, waiting=waiting,
+                refresh=5)
 
 
 def _new_risk(request: Request, role: str, status: int = 200, **values):
@@ -120,7 +127,8 @@ def _new_risk(request: Request, role: str, status: int = 200, **values):
 
 @router.get("/risks/new")
 def new_risk_page(request: Request, role: Role):
-    return _new_risk(request, role)
+    """Links on the threat model page fill in the form. Nothing is saved until it is sent."""
+    return _new_risk(request, role, form=dict(request.query_params))
 
 
 @router.post("/risks/new")
@@ -142,7 +150,7 @@ def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int =
     known = findings.list_findings(session, False, PAGE, 0, risk.asset_id)
     alerts = incidents.list_incidents(session, False, PAGE, 0, risk.asset_id)
     plans = treatments.list_for_risk(session, risk_id)
-    return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS,
+    return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS, names=NAMES,
                 strategies=TREATMENT_FIELDS, next_status=treatments.NEXT,
                 treatments=plans, signed={t.treatment_id: approvals.view(session, t.approval)
                                           for t in plans if t.approval},
@@ -166,10 +174,50 @@ def assess(request: Request, session: Db, role: Role, risk_id: UUID,
         "likelihood_of_initiation_or_occurrence": initiation,
         "likelihood_of_adverse_impact": adverse, "impact": impact}}
     try:
-        assessments.assess_risk(session, risk_id, AssessmentCreate.model_validate(form), role,
-                                request.state.request_id)
+        assessments.assess_risk(session, risk_id, TypeAdapter(AssessmentCreate).validate_python(
+            form), role, request.state.request_id)
     except ValidationError as error:
         return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+def _assess(request: Request, session: Db, role: str, risk_id: UUID, method: str,
+            status: int = 200, form: dict | None = None, **values):
+    if method not in METHODS:
+        raise ApiError(404, "NOT_FOUND", "Unknown method")
+    risk = risk_register.get_risk(session, risk_id)
+    if form is None:  # start from the last assessment, if it used this method
+        last = assessments.latest(session, risk_id)
+        form = last.inputs if last and last.method == method else {}
+    fields = [{"name": name, "text": field.description or name.replace("_", " ").capitalize(),
+               "choices": get_args(field.annotation),
+               "long": any(getattr(rule, "max_length", 0) == 5000 for rule in field.metadata)}
+              for name, field in METHODS[method].Inputs.model_fields.items()]
+    return show(request, "assess.html", status, role=role, risk=risk, form=form, fields=fields,
+                config=METHODS[method].CONFIG, **values)
+
+
+@router.get("/risks/{risk_id}/assess/{method}")
+def assess_page(request: Request, session: Db, role: Role, risk_id: UUID, method: str):
+    return _assess(request, session, role, risk_id, method)
+
+
+@router.post("/risks/{risk_id}/assess/{method}")
+def assess_with(request: Request, session: Db, role: Role, risk_id: UUID, method: str,
+                typed: Typed):
+    if method not in METHODS:
+        raise ApiError(404, "NOT_FOUND", "Unknown method")
+    # A form sends text. It becomes a number only where the method lists that number.
+    allowed = {name: {str(value): value for value in get_args(field.annotation)}
+               for name, field in METHODS[method].Inputs.model_fields.items()}
+    inputs = {name: allowed.get(name, {}).get(text, text) for name, text in typed.items()
+              if name != "rationale"}
+    try:
+        data = TypeAdapter(AssessmentCreate).validate_python(
+            {"method": method, "inputs": inputs, "rationale": typed.get("rationale", "")})
+        assessments.assess_risk(session, risk_id, data, role, request.state.request_id)
+    except ValidationError as error:
+        return _assess(request, session, role, risk_id, method, 422, typed, error=problem(error))
     return go(f"/ui/risks/{risk_id}")
 
 
@@ -209,6 +257,21 @@ def findings_page(request: Request, session: Db, role: Role):
 def assets_page(request: Request, session: Db, role: Role):
     return show(request, "assets.html", role=role, assets=load_assets().values(),
                 risks=risk_register.list_risks(session, None, PAGE, 0))
+
+
+@router.get("/threats")
+def threats_page(request: Request, session: Db, role: Role):
+    assets = load_assets()
+    registered = defaultdict(list)
+    for risk in risk_register.list_risks(session, None, PAGE, 0):
+        registered[risk.asset_id, risk.stride].append(risk)
+    return show(request, "threats.html", role=role, spofs=threat_model.find_spofs(assets),
+                models=[threat_model.model_asset(asset, assets) for asset in assets.values()],
+                config=threat_model.CONFIG, registered=registered,
+                proven=Counter((f.asset_id, f.stride)
+                               for f in findings.list_findings(session, False, PAGE, 0)),
+                add_risk=lambda asset_id, stride, title: "/ui/risks/new?" + urlencode(
+                    {"asset_id": asset_id, "stride": stride, "title": title}))
 
 
 @router.get("/bia")

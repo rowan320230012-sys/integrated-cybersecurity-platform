@@ -1,7 +1,7 @@
 {
   "status": "team assumption",
   "approved": "Member 5, 2026-12-24",
-  "note": "SRS M10-03 and M10-04 ask for the changes but give no amounts. These rules come neither from the SRS nor from NIST.",
+  "note": "SRS M10-03 and M10-04 ask for the changes but give no amounts. These rules come neither from the SRS nor from the methods.",
   "matching": {
     "finding": "Linked to risks on the same asset with the same STRIDE category.",
     "incident": "Linked to risks on the same asset that have a linked finding with the same MITRE ATT&CK ID.",
@@ -23,5 +23,135 @@
       "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
       "reason": "An executed containment makes the attack harder to start again, but the weakness is still there until it is patched. Several containments still lower it by one level only. Pending, rejected and failed containments change nothing."
     }
-  }
+  },
+  "octave_allegro": {
+    "verified_finding": {
+      "id": "verified-finding-1",
+      "changes": "inherent and residual risk",
+      "fields": [
+        {
+          "field": "probability",
+          "at_least": "high"
+        }
+      ],
+      "reason": "The exploit was proven to work, as in the NIST rule."
+    },
+    "executed_containment": {
+      "id": "executed-containment-1",
+      "changes": "residual risk only",
+      "fields": [
+        {
+          "field": "probability",
+          "lower_by": 1
+        }
+      ],
+      "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
+      "reason": "Same idea as the NIST rule: harder to start again for now, but the weakness is still there. Counted once."
+    }
+  },
+  "cramm": {
+    "verified_finding": {
+      "id": "verified-finding-1",
+      "changes": "inherent and residual risk",
+      "fields": [
+        {
+          "field": "vulnerability",
+          "at_least": "high"
+        }
+      ],
+      "reason": "The exploit was proven to work, as in the NIST rule."
+    },
+    "executed_containment": {
+      "id": "executed-containment-1",
+      "changes": "residual risk only",
+      "fields": [
+        {
+          "field": "threat",
+          "lower_by": 1
+        }
+      ],
+      "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
+      "reason": "Same idea as the NIST rule: harder to start again for now, but the weakness is still there. Counted once."
+    }
+  },
+  "mehari": {
+    "verified_finding": {
+      "id": "verified-finding-1",
+      "changes": "inherent and residual risk",
+      "fields": [
+        {
+          "field": "natural_exposure",
+          "at_least": 4
+        },
+        {
+          "field": "prevention",
+          "at_most": 1
+        }
+      ],
+      "reason": "The exploit was proven to work, as in the NIST rule. Prevention becomes 1, because the existing measures did not stop it."
+    },
+    "executed_containment": {
+      "id": "executed-containment-1",
+      "changes": "residual risk only",
+      "fields": [
+        {
+          "field": "confinement",
+          "raise_by": 1
+        }
+      ],
+      "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
+      "reason": "MEHARI already has a factor for this: confinement goes up one level and its own grid decides the effect. If the impact cannot be limited, the grid shows no effect."
+    }
+  },
+  "ebios_rm": {
+    "verified_finding": {
+      "id": "verified-finding-1",
+      "changes": "inherent and residual risk",
+      "fields": [
+        {
+          "field": "likelihood",
+          "at_least": "V4"
+        }
+      ],
+      "reason": "The exploit was proven to work, as in the NIST rule."
+    },
+    "executed_containment": {
+      "id": "executed-containment-1",
+      "changes": "residual risk only",
+      "fields": [
+        {
+          "field": "likelihood",
+          "lower_by": 1
+        }
+      ],
+      "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
+      "reason": "Same idea as the NIST rule: harder to start again for now, but the weakness is still there. Counted once."
+    }
+  },
+  "iso_27005": {
+    "verified_finding": {
+      "id": "verified-finding-1",
+      "changes": "inherent and residual risk",
+      "fields": [
+        {
+          "field": "likelihood",
+          "at_least": "very_high"
+        }
+      ],
+      "reason": "The exploit was proven to work, as in the NIST rule."
+    },
+    "executed_containment": {
+      "id": "executed-containment-1",
+      "changes": "residual risk only",
+      "fields": [
+        {
+          "field": "likelihood",
+          "lower_by": 1
+        }
+      ],
+      "stops_when": "A linked verified finding with the same MITRE ATT&CK ID was detected after contained_at: the attack worked again, so this containment no longer counts.",
+      "reason": "Same idea as the NIST rule: harder to start again for now, but the weakness is still there. Counted once."
+    }
+  },
+  "other_methods": "On 2026-12-24 Member 5 approved the NIST rules. The rules for the other methods carry the same idea to each method's own input and still need approval (Q14)."
 }

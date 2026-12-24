@@ -16,7 +16,7 @@ erDiagram
 | Table | One row is | Notes |
 |---|---|---|
 | `risks` | A risk register entry | `asset_id` is checked in code against `fixtures/assets.json`, not by the database |
-| `risk_assessments` | One result of a calculation | `inputs` holds what the person chose, `result` holds every step. `residual_level` is empty for rows made before migration 0004 |
+| `risk_assessments` | One result of a calculation | `method` says which of the six methods was used; no new table was needed for them. `inputs` holds what the person chose, `result` holds every step. `residual_level` is empty for rows made before migration 0004 |
 | `findings` | A verified Red finding | `data` is the full message. Same ID with other content is refused |
 | `incidents` | The newest known state of a Blue incident | `data` is the full message. Updated when the incident changes |
 | `risk_findings`, `risk_incidents` | A link between a risk and its evidence | |
@@ -25,6 +25,7 @@ erDiagram
 | `approvals` | A risk acceptance or a policy exception | A CHECK constraint refuses a decision without role `ciso`, name, reason, time and seal |
 | `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment or approval ID |
 
+- The threat model (M10-02) is calculated from the asset file each time and not stored. A suggestion is stored only when a person adds it as a risk.
 - The newest `risk_assessments` row is the current level. There is no separate copy that could disagree.
 - `risk_assessments`, `bia_assessments` and `audit_log` are append-only **in the code**. The database does not enforce it.
 - Times are stored in UTC.

@@ -1,0 +1,69 @@
+# دليل مشروع Member 5 (M10 وM11 وM12)
+
+آخر تحديث: 2026-12-24. نسخة من الدليل اللي على جهاز Member 5. `project_documents` و`references` مش في الـ repository.
+
+## كل حاجة فين
+
+| المكان | فيه إيه | تعدّل فيه؟ |
+|---|---|---|
+| `project_documents` | ملفاتك الأصلية: الـ SRS والتعليمات والـ rubric | لا |
+| `references` | المصادر اللي نقلنا منها جداول الطرق الستة | لا |
+| `M10_GUIDE.md` | شرح M10 بالعربي وخطوات تجربته | لا |
+| `integrated-cybersecurity-platform` | مشروع الفريق كله (نسخة من GitHub) | لا، ما عدا السطر الجاي |
+| `integrated-cybersecurity-platform\grc\risk` | **شغلك إنت** | أيوه |
+
+## جوه `grc\risk`
+
+| الفولدر | فيه إيه |
+|---|---|
+| `app\web` | الشاشات |
+| `app\api` | الـ endpoints |
+| `app\services` | خطوات الشغل والحفظ |
+| `app\domain` | الحسابات: جداول NIST، قاعدة الـ BIA، الختم |
+| `app\db` و `migrations` | جداول الـ database |
+| `config` | أرقام NIST والقواعد بتاعتنا |
+| `tests` | الاختبارات |
+| `docs` | التوثيق |
+
+## كل stage ملفاته الأساسية فين
+
+| Stage | المطلوب | الملف الأساسي |
+|---|---|---|
+| 0 | تجهيز وتحليل | `docs\RTM.md`، `docs\FIXTURES_REVIEW.md` |
+| 1 | الـ risk register وNIST (M10-01) | `app\domain\methodologies\nist.py` |
+| 2 | الـ finding يرفع الـ risk (M10-03) | `app\services\findings.py` |
+| 3 | الـ containment يقلل الـ residual (M10-04) | `app\services\incidents.py` |
+| 4 | `RTO + WRT <= MTD` (M12-01) | `app\domain\bia.py` |
+| 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
+| 5 | الـ treatments وموافقة الـ CISO (M11-01، M11-03) | `app\services\treatments.py`، `app\services\approvals.py` |
+
+## تشغيل المشروع
+افتح PowerShell واكتب السطور دي واحد واحد:
+
+```powershell
+Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+1. سيب الشباك مفتوح، وافتح http://127.0.0.1:8005 في المتصفح.
+2. افتح ملف `.env` بالـ Notepad، وانسخ القيمة اللي بعد `GRC_API_KEY=`، وادخل بيها.
+3. عشان تقفل: Ctrl+C في نفس الشباك.
+
+كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
+
+## تشغيل الاختبارات
+
+```powershell
+.venv\Scripts\python.exe -m pytest grc/risk/tests -q
+```
+
+## تذاكر منين للـ oral
+1. `docs\DEFENSE_NOTES.md`: الأسئلة المتوقعة وأمثلة محلولة.
+2. `docs\RTM.md`: كل مطلوب وحالته.
+3. `docs\OPEN_QUESTIONS.md`: اللي لسه محتاج رد.
+
+## ما تعملش كده
+- ما تمسحش `.env` وما تبعتوش لحد: فيه الـ keys ومفتاح ختم الـ CISO.
+- ما تمسحش فولدر `.git`: ده تاريخ المشروع كله.
+- ما تعدّلش في `shared` أو `fixtures` أو `main.py`: دول بتوع Member 1.

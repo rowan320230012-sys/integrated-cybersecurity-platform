@@ -8,9 +8,9 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q2 | Who receives the `GRC_URL` webhook, Member 4 or 5? Who owns policy exceptions? | Members 4, 5 | Integration, M11-03 |
 | Q3 | What counts as a "signed" rationale? **Chosen by Member 5 on 2026-12-24 as a team assumption:** typed name, reason and an HMAC seal that shows later changes. It does not prove who the person was, because the CISO key belongs to a role | Team / instructor | M11-03 |
 | Q4 | Targets for MTTD/MTTC/MTTR; synthetic budget; safeguard and site costs | Member 5, team | M11-02, M12-02, M12-04 |
-| Q5 | Does "AI-assisted" in M10-02 require an LLM? | Instructor | M10-02 |
+| Q5 | Does "AI-assisted" in M10-02 require an LLM? Built with fixed rules, no AI model | Instructor | M10-02 |
 | Q6 | PDPL deadline: sources disagree between 72 hours and three working days. Check the official text of Law 151/2020 and its Executive Regulations | Member 5 with Member 4 | M12-03 |
-| Q7 | Official scales and tables for the methods other than NIST, above all CRAMM and MEHARI. ISO 27005 shares one SRS item with NIST; we have no copy of its text | Member 5 | M10-01 |
+| Q7 | Mostly answered: official tables found for OCTAVE Allegro, MEHARI and EBIOS RM. Still open: the CRAMM matrix comes from a research paper (El Fray 2012), and we have read only the public preview of ISO 27005. Does the university library have either? | Member 5 | M10-01 |
 | Q8a | How much does a finding raise a score? The SRS gives no formula. **Chosen by Member 5 on 2026-12-24 as a team assumption:** likelihood of adverse impact becomes Very High. Matching by asset and STRIDE category is also our assumption. The team has not confirmed either | Team | M10-03 |
 | Q8b | How much does a containment lower residual risk? **Chosen by Member 5 on 2026-12-24 as a team assumption:** likelihood of initiation goes down one level, once, however many containments there are. Matching by asset and ATT&CK ID is also our assumption. The team has not confirmed either. The effect of a verified patch is still open | Team | M10-04 |
 | Q9 | Extra incident fields (message below) | Members 1, 3 | M10-04, M12-03 |
@@ -18,6 +18,7 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q11 | Course rules on AI assistance and how to declare it | Instructor | Report |
 | Q12 | If a new verified finding with the same ATT&CK ID is detected **after** the containment, should the containment still lower residual risk? **Built as recommended, not confirmed yet:** it stops counting. If the incident has no `contained_at`, it still counts | Member 5, team | M10-04, E08-01 |
 | Q13 | Should a completed treatment lower residual risk, and by how much? The SRS gives no rule. Today treatments do not change the level | Member 5, team | M11-01, M11-02 |
+| Q14 | How do findings and containments change the inputs of the five new methods? **Built, not confirmed yet:** the idea of Q8a and Q8b on each method's own input, see `config/evidence_rules.json`. MEHARI differs: a finding also sets prevention to 1, and a containment raises confinement by one | Member 5, team | M10-01, M10-03, M10-04 |
 
 ## Draft message to Members 1 and 3 (not sent)
 

@@ -53,8 +53,12 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Budget optimizer checked against brute force
 
 ## Stage 7: M10-01 (other methods) and M10-02
-- [ ] OCTAVE Allegro, CRAMM, MEHARI, EBIOS, each with a checked source
-- [ ] SPOF and STRIDE
+- [x] OCTAVE Allegro, CRAMM, MEHARI, EBIOS RM and ISO 27005; 494 entries compared with the PDFs by `scripts/verify_method_tables.py`
+- [x] Findings, containments, history and screens work with every method
+- [x] SPOF and STRIDE from the asset graph, with a link to add a risk
+- [ ] Official CRAMM matrix and full ISO 27005 text (Q7)
+- [ ] Instructor says whether M10-02 needs an AI model (Q5)
+- [ ] Member 5 and the team confirm the evidence rules of the five new methods (Q14)
 
 ## Stage 8: M12-02, M12-03, M12-04
 - [ ] Recovery site and SLA audit

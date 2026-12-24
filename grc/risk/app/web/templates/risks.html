@@ -7,9 +7,9 @@
 <section>
 {% if risks %}
   <table>
-    <thead><tr><th>Inherent risk</th><th>Residual risk</th><th>Risk</th><th>Asset</th><th>STRIDE</th><th>Owner</th></tr></thead>
+    <thead><tr><th>Method</th><th>Inherent risk</th><th>Residual risk</th><th>Risk</th><th>Asset</th><th>STRIDE</th><th>Owner</th></tr></thead>
     <tbody>{% for risk in risks %}
-      <tr><td>{{ level(risk.inherent_level) }}</td>
+      <tr><td>{{ names[risk.method] or '-' }}</td><td>{{ level(risk.inherent_level) }}</td>
         <td>{{ level(risk.residual_level, 'Not calculated') }}</td>
         <td><a href="/ui/risks/{{ risk.risk_id }}">{{ risk.title }}</a></td>
         <td>{{ risk.asset_id|hostname }}</td><td>{{ risk.stride|label if risk.stride else '-' }}</td>
@@ -18,5 +18,5 @@
   </table>
 {% else %}<p>No risks yet. Add the first one.</p>{% endif %}
 </section>
-<p class="note">Highest inherent risk first. This page updates every 5 seconds.</p>
+<p class="note">Grouped by method, highest inherent risk first. Levels of different methods cannot be compared. This page updates every 5 seconds.</p>
 {% endblock %}

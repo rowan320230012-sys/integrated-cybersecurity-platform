@@ -6,7 +6,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from grc.risk.app.domain.bia import RecoveryTimes, Timeline
-from grc.risk.app.schemas.risk import LongText
+from grc.risk.app.schemas.text import LongText
 
 
 class BiaCreate(RecoveryTimes):

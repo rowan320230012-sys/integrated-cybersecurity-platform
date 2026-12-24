@@ -1,0 +1,29 @@
+{
+  "id": "iso_27005",
+  "version": "2022-process-1",
+  "name": "Assessment that follows the ISO/IEC 27005 process",
+  "source_status": "process from the source, criteria are a team assumption",
+  "source": {
+    "document": "ISO/IEC 27005:2022, public preview (contents, clauses 3 to 5)",
+    "url": "https://cdn.standards.iteh.ai/samples/80585/7bca93ac16fd426a9bc717cadc9284d9/ISO-IEC-27005-2022.pdf",
+    "sha256": "802776bfc347f5ff92347a57350be267275e4f59421275295d35dce7c8c517b3",
+    "tables": {"Process": "clause 5.1, page 7", "Risk criteria": "clause 6.4 (title only)", "Level of risk": "NIST SP 800-30 Rev. 1, Table I-2"}
+  },
+  "note": "The public part gives a process, not a formula. The organisation sets its own criteria. As our criteria we chose NIST's published Table I-2 for the level, and an acceptance limit for the evaluation step.",
+  "limits": "The full standard is paid and we have not read it, including its example tables in Annex A. The level table is NIST's, not ISO's.",
+  "workflow": [
+    {"step": "Context establishment (clause 6)", "here": "Asset inventory and the criteria in this file"},
+    {"step": "Risk identification (7.2)", "here": "Risk source, event and risk owner"},
+    {"step": "Risk analysis (7.3)", "here": "Consequence, likelihood and the level of risk"},
+    {"step": "Risk evaluation (7.4)", "here": "Level compared with the acceptance limit"},
+    {"step": "Risk treatment (8)", "here": "Treatment section. No Statement of Applicability"},
+    {"step": "Acceptance of residual risk (8.6.3)", "here": "CISO approval"}
+  ],
+  "risk_levels": ["very_low", "low", "moderate", "high", "very_high"],
+  "acceptance_limit": "low",
+  "meaning": {
+    "very_low": "Within the acceptance limit", "low": "Within the acceptance limit",
+    "moderate": "Above the acceptance limit: treat", "high": "Above the acceptance limit: treat",
+    "very_high": "Above the acceptance limit: treat"
+  }
+}

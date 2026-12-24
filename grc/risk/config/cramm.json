@@ -1,0 +1,43 @@
+{
+  "id": "cramm",
+  "version": "ifip-2012-table-1",
+  "name": "Scoring based on CRAMM",
+  "source_status": "secondary source",
+  "source": {
+    "document": "I. El Fray, A comparative study of risk assessment methods, MEHARI and CRAMM (IFIP CISIM 2012), Table 1",
+    "url": "https://dl.ifip.org/db/conf/cisim/cisim2012/Fray12.pdf",
+    "sha256": "c4e0d539e7112304c156e082bd3039a42aa08a25f9eb5280555288ee3432e31e",
+    "tables": {"CRAMM matrix": "Table 1, PDF page 6"}
+  },
+  "note": "Asset value, threat and vulnerability are looked up in one matrix that gives a measure of risk from 1 to 7. Nothing is multiplied.",
+  "limits": "CRAMM was a commercial tool and its manual is not public. The matrix is copied from a research paper, not from the official manual. Another paper (Josang 2004) prints a different matrix with a highest value of 5 and three threat levels. The scales are described in Z. Yazar, A Qualitative Risk Analysis and Management Tool - CRAMM (SANS/GIAC, 2002).",
+  "workflow": [
+    {"step": "1. Identify and value assets", "here": "Asset value from 1 to 10"},
+    {"step": "2. Assess threats and vulnerabilities, calculate risks", "here": "Threat, vulnerability and the matrix (the paper's rapid assessment, not the full questionnaires)"},
+    {"step": "3. Identify and prioritise countermeasures", "here": "Treatment section. CRAMM's countermeasure library is not included"}
+  ],
+  "risk_levels": ["measure_of_risk_1", "measure_of_risk_2", "measure_of_risk_3", "measure_of_risk_4", "measure_of_risk_5", "measure_of_risk_6", "measure_of_risk_7"],
+  "meaning": {"measure_of_risk_1": "Low, baseline security requirement", "measure_of_risk_7": "Very high security requirement"},
+  "options": {
+    "threat": {"very_low": "Very low (about once in 10 years or less)"},
+    "vulnerability": {
+      "low": "Low (up to 33% chance of the worst case)",
+      "medium": "Medium (33% to 66% chance of the worst case)",
+      "high": "High (more than 66% chance of the worst case)"
+    }
+  },
+  "threats": ["very_low", "low", "medium", "high", "very_high"],
+  "vulnerabilities": ["low", "medium", "high"],
+  "matrix": [
+    [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 2, 2, 2, 3],
+    [1, 1, 2, 1, 2, 2, 2, 2, 3, 2, 3, 3, 3, 3, 4],
+    [1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 3, 4, 4],
+    [2, 2, 3, 2, 3, 3, 3, 3, 4, 3, 4, 4, 3, 4, 4],
+    [2, 3, 3, 3, 3, 4, 3, 4, 4, 4, 4, 4, 4, 4, 5],
+    [3, 3, 4, 3, 4, 4, 4, 4, 5, 4, 5, 5, 5, 5, 6],
+    [3, 4, 4, 4, 4, 5, 4, 5, 5, 5, 5, 6, 5, 6, 6],
+    [4, 4, 5, 4, 5, 5, 5, 5, 6, 5, 6, 6, 6, 6, 7],
+    [4, 5, 5, 5, 5, 6, 5, 6, 6, 6, 6, 7, 6, 7, 7],
+    [5, 5, 6, 5, 6, 6, 6, 6, 6, 6, 7, 7, 7, 7, 7]
+  ]
+}

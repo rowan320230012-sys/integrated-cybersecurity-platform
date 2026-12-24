@@ -125,7 +125,7 @@ def test_ciso_signs(client, risk, pending, decision):
     row = reply.json()
     assert (row["status"], row["seal_status"]) == (decision, "valid")
     assert row["in_force"] is (decision == "APPROVED")
-    assert row["levels"] == {"inherent": "low", "residual": "low"}
+    assert row["levels"] == {"method": "nist_sp_800_30", "inherent": "low", "residual": "low"}
     [treatment] = client.get(f"/api/v1/risks/{risk}/treatments", headers=CISO).json()
     assert treatment["state"] == decision
     assert sign(client, pending, decision="REJECTED").status_code == 409  # decided once
@@ -197,6 +197,14 @@ def test_a_changed_risk_level_is_shown(client, pending):
     client.post("/webhooks/finding", json=FINDING, headers=ADMIN)
     row = approval(client, pending)
     assert row["level_changed"] is True and row["levels"]["inherent"] == "low"
+
+
+def test_decisions_signed_before_the_other_methods_stay_valid():
+    now = {"method": "nist_sp_800_30", "inherent": "low", "residual": "low"}
+    assert not approvals._changed({"inherent": "low", "residual": "low"}, now)
+    assert approvals._changed({"inherent": "low", "residual": "very_low"}, now)
+    assert approvals._changed({**now, "method": "ebios_rm"}, now)  # same word, other scale
+    assert not approvals._changed(None, now)
 
 
 # --- the seal ---

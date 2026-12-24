@@ -65,11 +65,12 @@ def _add_row(session: Session, risk_id: UUID, method_id: str, inputs: dict, rati
              role: str, request_id: str) -> RiskAssessment:
     """`inputs` are what a person chose. Evidence is applied fresh each time (ADR 0001)."""
     method = METHODS[method_id]
-    result = method.assess(method.Inputs.model_validate(inputs), *_evidence(session, risk_id))
+    result = method.assess(method.Inputs.model_validate(inputs),
+                           *_evidence(session, risk_id)).model_dump(mode="json")
     row = RiskAssessment(
         risk_id=risk_id, method=method_id, method_version=method.CONFIG["version"],
-        inputs=inputs, result=result.model_dump(mode="json"),
-        inherent_level=result.risk_level.value, residual_level=result.residual.risk_level.value,
+        inputs=inputs, result=result, inherent_level=result["risk_level"],
+        residual_level=result["residual"]["risk_level"],
         rationale=rationale, role=role)
     session.add_all([row, AuditLog(role=role, action="risk.assess", entity_id=risk_id,
                                    request_id=request_id)])

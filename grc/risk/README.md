@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: Stage 5 done, except patching from Stage 3.** Risk register, audit log, inherent risk based on NIST SP 800-30, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
-Patching outcomes, the other methods and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: stages 1 to 5 and 7 done, except patching (M10-04).** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
+Patching outcomes and the optimizer do **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -12,7 +12,8 @@ All data is synthetic (SRS A-01).
 | `app/api/` | Endpoints |
 | `app/web/` | Screens (Jinja2) and browser sign-in |
 | `app/services/` | Rules, and saving a change with its audit row |
-| `app/domain/methodologies/` | Scoring methods: calculation only, no database |
+| `app/domain/methodologies/` | Six scoring methods: calculation only, no database |
+| `app/domain/threat_model.py` | STRIDE and SPOF from the asset graph |
 | `config/` | Method tables with their source |
 | `app/db/` | SQLAlchemy models and session |
 | `app/schemas/` | Pydantic input and output |
@@ -57,7 +58,8 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `GET /api/v1/assets` | The shared assets, from `fixtures/assets.json` |
 | `POST /api/v1/risks` | Create a risk register entry |
 | `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |
-| `GET /api/v1/methodologies` | Methods with their tables and source |
+| `GET /api/v1/methodologies` | Methods with their tables, weights, steps and source |
+| `GET /api/v1/threat-models`, `GET /api/v1/threat-models/spof` | STRIDE categories and possible single points of failure |
 | `POST /api/v1/risks/{risk_id}/recalculate` | Assess a risk; adds a history row |
 | `GET /api/v1/risks/{risk_id}/history` | All assessments, newest first |
 | `POST /webhooks/finding` | Receive a verified finding. Key: `GRC_WEBHOOK_KEY` if set, or `ADMIN_API_KEY` for a demo |
@@ -74,6 +76,27 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
 | `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
 | `GET /api/v1/audit-log` | Who did what |
+
+## The six methods (M10-01)
+Each method has its own inputs, its own table and its own scale. Levels of different methods cannot be compared, and changing the method adds a new history row.
+
+| Method | How the level is found | Where the table comes from |
+|---|---|---|
+| NIST SP 800-30 | Two lookups, G-5 then I-2 | Official document |
+| ISO/IEC 27005 | The ISO process, then an evaluation against an acceptance limit | Process from ISO's public preview. **The criteria are ours:** NIST Table I-2 and the limit Low |
+| OCTAVE Allegro | Sum of rank x impact value, then score and probability give a pool | Official report; the ranks and the matrix are its printed examples |
+| CRAMM | One lookup: asset value, threat, vulnerability | **A research paper, not the manual**, which is not public. Another paper prints a different matrix |
+| MEHARI 2010 | Seriousness grid; residual risk first goes through the STATUS-P and STATUS-I grids | Official documents |
+| EBIOS Risk Manager | Position on a severity and likelihood grid | Official guide, printed as an example |
+
+These are scoring steps, not certified use of the methods. The Methods page shows every table, the steps we cover and the limits. To compare 494 entries with the source PDFs (not in this repository; the addresses are in `config/`):
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/verify_method_tables.py folder\with\the\pdfs
+```
+
+## STRIDE and SPOF (M10-02)
+Fixed rules, no AI model (Q5). STRIDE follows Microsoft's "STRIDE per element"; which asset counts as which element is a team assumption in `config/stride.json`. Every asset that another asset needs is a **possible** SPOF, because the asset file does not say whether a standby exists. A person decides what becomes a risk.
 
 ## How the NIST-based level is found
 1. A person chooses three levels and writes the reason.
@@ -92,6 +115,8 @@ Our own rule (team assumption, in `config/evidence_rules.json`), not from the SR
 1. The finding is linked to risks on the same asset with the same STRIDE category.
 2. *Likelihood of adverse impact* becomes Very High, because the exploit was proven. The other two inputs stay.
 3. The level is looked up again and saved as a new history row that names the finding.
+
+That is the NIST rule. Every other method has the same idea on its own input, in the same file (Q14).
 
 An identical repeat changes nothing. A risk already at its highest level stays there, and the finding is kept as evidence.
 

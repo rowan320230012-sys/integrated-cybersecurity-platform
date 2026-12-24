@@ -65,8 +65,9 @@ def test_unknown_risk_and_wrong_role(client, risk_url):
 
 
 def test_methods_show_their_tables(client):
-    [method] = client.get("/api/v1/methodologies", headers=CISO).json()
-    assert method["id"] == "nist_sp_800_30" and len(method["level_of_risk"]["cells"]) == 5
+    methods = client.get("/api/v1/methodologies", headers=CISO).json()
+    assert len(methods) == 6 and all(method["evidence_rules"] for method in methods)
+    assert methods[0]["id"] == "nist_sp_800_30" and len(methods[0]["level_of_risk"]["cells"]) == 5
 
 
 @pytest.mark.parametrize("attack", ["change", "delete"])

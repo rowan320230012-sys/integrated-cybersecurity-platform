@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, NIST-based inherent risk, Red findings, residual risk, BIA, treatments, CISO approvals.",
-    "version": "0.6.0"
+    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, residual risk, BIA, treatments, CISO approvals.",
+    "version": "0.7.0"
   },
   "paths": {
     "/health": {
@@ -285,7 +285,38 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AssessmentCreate"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NistAssessment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/IsoAssessment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/OctaveAssessment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CrammAssessment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MehariAssessment"
+                  },
+                  {
+                    "$ref": "#/components/schemas/EbiosAssessment"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "method",
+                  "mapping": {
+                    "nist_sp_800_30": "#/components/schemas/NistAssessment",
+                    "iso_27005": "#/components/schemas/IsoAssessment",
+                    "octave_allegro": "#/components/schemas/OctaveAssessment",
+                    "cramm": "#/components/schemas/CrammAssessment",
+                    "mehari": "#/components/schemas/MehariAssessment",
+                    "ebios_rm": "#/components/schemas/EbiosAssessment"
+                  }
+                },
+                "title": "Data"
               }
             }
           }
@@ -454,6 +485,68 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/threat-models": {
+      "get": {
+        "tags": [
+          "Threat modeling"
+        ],
+        "summary": "List Threat Models",
+        "description": "STRIDE categories to consider for every asset and data flow.",
+        "operationId": "list_threat_models_api_v1_threat_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ThreatModel"
+                  },
+                  "type": "array",
+                  "title": "Response List Threat Models Api V1 Threat Models Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/threat-models/spof": {
+      "get": {
+        "tags": [
+          "Threat modeling"
+        ],
+        "summary": "List Spofs",
+        "description": "Assets whose failure stops others. The registry does not say if a standby exists.",
+        "operationId": "list_spofs_api_v1_threat_models_spof_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Spof"
+                  },
+                  "type": "array",
+                  "title": "Response List Spofs Api V1 Threat Models Spof Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     },
     "/api/v1/findings": {
@@ -1592,32 +1685,6 @@
         ],
         "title": "ApprovalRead"
       },
-      "AssessmentCreate": {
-        "properties": {
-          "method": {
-            "type": "string",
-            "const": "nist_sp_800_30",
-            "title": "Method"
-          },
-          "inputs": {
-            "$ref": "#/components/schemas/NistInputs"
-          },
-          "rationale": {
-            "type": "string",
-            "maxLength": 5000,
-            "minLength": 1,
-            "title": "Rationale"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "method",
-          "inputs",
-          "rationale"
-        ],
-        "title": "AssessmentCreate"
-      },
       "AssessmentRead": {
         "properties": {
           "id": {
@@ -2092,6 +2159,59 @@
         ],
         "title": "ContainmentStatus"
       },
+      "CrammAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "cramm",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/grc__risk__app__domain__methodologies__cramm__Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "CrammAssessment"
+      },
+      "DataFlow": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/Stride"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target",
+          "categories"
+        ],
+        "title": "DataFlow",
+        "description": "One dependency, seen as data that moves between two assets."
+      },
       "DecisionCreate": {
         "properties": {
           "decision": {
@@ -2123,6 +2243,32 @@
           "rationale"
         ],
         "title": "DecisionCreate"
+      },
+      "EbiosAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "ebios_rm",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/grc__risk__app__domain__methodologies__ebios_rm__Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "EbiosAssessment"
       },
       "ExceptionCreate": {
         "properties": {
@@ -2667,6 +2813,32 @@
         ],
         "title": "IncidentRead"
       },
+      "IsoAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "iso_27005",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/grc__risk__app__domain__methodologies__iso_27005__Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "IsoAssessment"
+      },
       "Level": {
         "type": "string",
         "enum": [
@@ -2692,6 +2864,32 @@
           "finding_id"
         ],
         "title": "LinkCreate"
+      },
+      "MehariAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "mehari",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/grc__risk__app__domain__methodologies__mehari__Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "MehariAssessment"
       },
       "Mitigate": {
         "properties": {
@@ -2745,6 +2943,32 @@
         ],
         "title": "NetworkZone"
       },
+      "NistAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "nist_sp_800_30",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/NistInputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "NistAssessment"
+      },
       "NistInputs": {
         "properties": {
           "likelihood_of_initiation_or_occurrence": {
@@ -2765,6 +2989,32 @@
           "impact"
         ],
         "title": "NistInputs"
+      },
+      "OctaveAssessment": {
+        "properties": {
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          },
+          "method": {
+            "type": "string",
+            "const": "octave_allegro",
+            "title": "Method"
+          },
+          "inputs": {
+            "$ref": "#/components/schemas/grc__risk__app__domain__methodologies__octave_allegro__Inputs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rationale",
+          "method",
+          "inputs"
+        ],
+        "title": "OctaveAssessment"
       },
       "RecoveryTimes": {
         "properties": {
@@ -2980,6 +3230,17 @@
             ],
             "title": "Stride"
           },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
           "inherent_level": {
             "anyOf": [
               {
@@ -3016,6 +3277,7 @@
           "description",
           "risk_owner",
           "stride",
+          "method",
           "inherent_level",
           "residual_level",
           "created_at"
@@ -3032,6 +3294,51 @@
           "info"
         ],
         "title": "Severity"
+      },
+      "Spof": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "needed_directly_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Needed Directly By"
+          },
+          "all_affected": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "All Affected"
+          },
+          "highest_tier_affected": {
+            "type": "integer",
+            "title": "Highest Tier Affected"
+          },
+          "shortest_mtd_affected": {
+            "type": "integer",
+            "title": "Shortest Mtd Affected"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "needed_directly_by",
+          "all_affected",
+          "highest_tier_affected",
+          "shortest_mtd_affected"
+        ],
+        "title": "Spof"
       },
       "StatusChange": {
         "properties": {
@@ -3063,6 +3370,63 @@
           "elevation_of_privilege"
         ],
         "title": "Stride"
+      },
+      "Threat": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Stride"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "question"
+        ],
+        "title": "Threat"
+      },
+      "ThreatModel": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "element": {
+            "type": "string",
+            "title": "Element"
+          },
+          "threats": {
+            "items": {
+              "$ref": "#/components/schemas/Threat"
+            },
+            "type": "array",
+            "title": "Threats"
+          },
+          "data_flows": {
+            "items": {
+              "$ref": "#/components/schemas/DataFlow"
+            },
+            "type": "array",
+            "title": "Data Flows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "element",
+          "threats",
+          "data_flows"
+        ],
+        "title": "ThreatModel"
       },
       "Timeline": {
         "properties": {
@@ -3237,6 +3601,397 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "grc__risk__app__domain__methodologies__cramm__Inputs": {
+        "properties": {
+          "asset_value": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "title": "Asset Value",
+            "description": "Asset value, from 1 to 10 (worst reasonable case)"
+          },
+          "threat": {
+            "type": "string",
+            "enum": [
+              "very_low",
+              "low",
+              "medium",
+              "high",
+              "very_high"
+            ],
+            "title": "Threat",
+            "description": "Level of threat"
+          },
+          "vulnerability": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Vulnerability",
+            "description": "Level of vulnerability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_value",
+          "threat",
+          "vulnerability"
+        ],
+        "title": "Inputs"
+      },
+      "grc__risk__app__domain__methodologies__ebios_rm__Inputs": {
+        "properties": {
+          "feared_event": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Feared Event",
+            "description": "Workshop 1: feared event"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "title": "Severity",
+            "description": "Workshop 1: severity of the feared event"
+          },
+          "risk_origin": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Risk Origin",
+            "description": "Workshop 2: risk origin (who attacks?)"
+          },
+          "target_objective": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Target Objective",
+            "description": "Workshop 2: target objective (what do they want?)"
+          },
+          "attack_path": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Attack Path",
+            "description": "Workshop 3: attack path"
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": [
+              "V1",
+              "V2",
+              "V3",
+              "V4"
+            ],
+            "title": "Likelihood",
+            "description": "Workshop 4: likelihood of the operational scenario"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feared_event",
+          "severity",
+          "risk_origin",
+          "target_objective",
+          "attack_path",
+          "likelihood"
+        ],
+        "title": "Inputs"
+      },
+      "grc__risk__app__domain__methodologies__iso_27005__Inputs": {
+        "properties": {
+          "risk_source": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Risk Source",
+            "description": "Identification: risk source"
+          },
+          "event": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Event",
+            "description": "Identification: event"
+          },
+          "consequence": {
+            "type": "string",
+            "enum": [
+              "very_low",
+              "low",
+              "moderate",
+              "high",
+              "very_high"
+            ],
+            "title": "Consequence",
+            "description": "Analysis: consequence"
+          },
+          "likelihood": {
+            "type": "string",
+            "enum": [
+              "very_low",
+              "low",
+              "moderate",
+              "high",
+              "very_high"
+            ],
+            "title": "Likelihood",
+            "description": "Analysis: likelihood"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "risk_source",
+          "event",
+          "consequence",
+          "likelihood"
+        ],
+        "title": "Inputs"
+      },
+      "grc__risk__app__domain__methodologies__mehari__Inputs": {
+        "properties": {
+          "cause": {
+            "type": "string",
+            "enum": [
+              "accident",
+              "error",
+              "voluntary_action"
+            ],
+            "title": "Cause",
+            "description": "Cause of the scenario"
+          },
+          "criterion": {
+            "type": "string",
+            "enum": [
+              "availability",
+              "integrity",
+              "confidentiality",
+              "limitable"
+            ],
+            "title": "Criterion",
+            "description": "What is affected (limitable: integrity loss that only confinement can limit)"
+          },
+          "impact_can_be_limited": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "title": "Impact Can Be Limited",
+            "description": "Can confinement limit the impact? (no: MEHARI's 'non evolutionary' line)"
+          },
+          "natural_exposure": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Natural Exposure",
+            "description": "Natural exposure, as if no measure existed"
+          },
+          "intrinsic_impact": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Intrinsic Impact",
+            "description": "Intrinsic impact, as if no measure existed"
+          },
+          "dissuasion": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Dissuasion",
+            "description": "Dissuasion now in place (1 unless voluntary action)"
+          },
+          "prevention": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Prevention",
+            "description": "Prevention now in place"
+          },
+          "confinement": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Confinement",
+            "description": "Confinement (protection) now in place"
+          },
+          "palliation": {
+            "type": "integer",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "title": "Palliation",
+            "description": "Palliation now in place (1 for confidentiality and limitable)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cause",
+          "criterion",
+          "impact_can_be_limited",
+          "natural_exposure",
+          "intrinsic_impact",
+          "dissuasion",
+          "prevention",
+          "confinement",
+          "palliation"
+        ],
+        "title": "Inputs"
+      },
+      "grc__risk__app__domain__methodologies__octave_allegro__Inputs": {
+        "properties": {
+          "information_asset": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Information Asset",
+            "description": "Information asset (the data, not the server)"
+          },
+          "container": {
+            "type": "string",
+            "enum": [
+              "technical",
+              "physical",
+              "people"
+            ],
+            "title": "Container",
+            "description": "Container where it is stored, moved or processed"
+          },
+          "area_of_concern": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Area Of Concern",
+            "description": "Area of concern: what could happen?"
+          },
+          "consequence": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Consequence",
+            "description": "Consequence for the company"
+          },
+          "reputation": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Reputation",
+            "description": "Impact on reputation and customer confidence"
+          },
+          "financial": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Financial",
+            "description": "Financial impact"
+          },
+          "productivity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Productivity",
+            "description": "Impact on productivity"
+          },
+          "safety_and_health": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Safety And Health",
+            "description": "Impact on safety and health"
+          },
+          "fines_and_legal": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Fines And Legal",
+            "description": "Fines and legal penalties"
+          },
+          "probability": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Probability",
+            "description": "Probability"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "information_asset",
+          "container",
+          "area_of_concern",
+          "consequence",
+          "reputation",
+          "financial",
+          "productivity",
+          "safety_and_health",
+          "fines_and_legal",
+          "probability"
+        ],
+        "title": "Inputs"
       }
     },
     "securitySchemes": {

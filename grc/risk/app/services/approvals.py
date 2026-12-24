@@ -93,7 +93,12 @@ def view(session: Session, row: Approval) -> ApprovalRead:
                 and date.fromisoformat(row.request["valid_until"]) >= utc_now().date())
     fields = {name: getattr(row, name) for name in (*SEALED, "seal")}
     return ApprovalRead(**fields, seal_status=seal, in_force=in_force,
-                        level_changed=bool(row.levels) and row.levels != _levels(session, row))
+                        level_changed=_changed(row.levels, _levels(session, row)))
+
+
+def _changed(signed: dict | None, now: dict) -> bool:
+    """Requests signed before the other methods existed have no `method`."""
+    return any(now.get(name) != value for name, value in (signed or {}).items())
 
 
 def _seal_status(row: Approval) -> str:
@@ -118,4 +123,5 @@ def _levels(session: Session, row: Approval) -> dict:
     if row.treatment is None:
         return {}
     risk = session.get(Risk, row.treatment.risk_id, populate_existing=True)
-    return {"inherent": risk.inherent_level, "residual": risk.residual_level}
+    return {"method": risk.method, "inherent": risk.inherent_level,
+            "residual": risk.residual_level}

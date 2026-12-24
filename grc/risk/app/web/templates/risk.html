@@ -1,26 +1,32 @@
 {% extends "base.html" %}
 {% from "level.html" import level %}
 {% block title %}{{ risk.title }}{% endblock %}
+{% macro steps(items) %}{% for s in items %}{% if s.using is defined %}{{ s.table }}: {% for name, value in s.using.items() %}{{ name|label }} {{ value|label }}{{ '' if loop.last else ', ' }}{% endfor %} give {{ s.result|label }}{% else %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}{% endif %}<br>{% endfor %}{% endmacro %}
 {% block content %}
 <h1>{{ risk.title }}</h1>
 <section>
   <h2>Inherent risk</h2>
-  <p class="change">{% set earlier = history|rejectattr('inherent_level', 'equalto', risk.inherent_level)|first %}{% if earlier %}<span>Before {{ level(earlier.inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
+  <p class="change">{% set earlier = history|selectattr('method', 'equalto', risk.method)|rejectattr('inherent_level', 'equalto', risk.inherent_level)|first %}{% if earlier %}<span>Before {{ level(earlier.inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
+  {% if history %}<p>{{ names[risk.method] }}{% if history[0].result.get('decision') %}: <strong>{{ history[0].result.decision }}</strong>{% endif %}</p>{% endif %}
   <h2>Residual risk</h2>
   {% set residual = history[0].result.get('residual') if history else none %}
   {% if residual and residual.adjustments %}
   <p class="change"><span>Before containment {{ level(history[0].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>After {{ level(residual.risk_level) }}</span></p>
+  {% if risk.residual_level == risk.inherent_level %}<p>The containment changed an input, but the level stays the same in this method's table. See History.</p>{% endif %}
   <p>The weakness is still there until it is patched, so inherent risk does not go down.</p>
   {% else %}<p class="change">{{ level(risk.residual_level, 'Not calculated') }}</p>
-  {% if residual %}<p>Same as inherent risk: no linked containment counts now.</p>{% endif %}{% endif %}
+  {% if residual %}<p>{% if risk.residual_level == risk.inherent_level %}Same as inherent risk: no linked containment counts now.{% else %}Lower than inherent risk because of the security measures you entered.{% endif %}</p>{% endif %}{% endif %}
+  {% if residual and residual.get('decision') %}<p>Residual: <strong>{{ residual.decision }}</strong></p>{% endif %}
   {% if history %}<p>Last change: {{ history[0].rationale }}</p>{% endif %}
   <p>{{ risk.description }}</p>
   <p class="note">{{ risk.asset_id|hostname }} · STRIDE: {{ risk.stride|label if risk.stride else 'none' }} · Owner: {{ risk.risk_owner }}</p>
 </section>
 <section>
   <h2>Assess</h2>
+  <p>Use another method: {% for id, name in names.items() if id != 'nist_sp_800_30' %}<a href="/ui/risks/{{ risk.risk_id }}/assess/{{ id }}">{{ name }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  <p>Or NIST SP 800-30 here:</p>
   <form method="post" action="/ui/risks/{{ risk.risk_id }}/assess">
-    {% set used = history[0].inputs if history else {} %}
+    {% set used = history[0].inputs if history and risk.method == 'nist_sp_800_30' else {} %}
     {% for name, text, key in [('initiation', 'Likelihood that the threat event is initiated or occurs', 'likelihood_of_initiation_or_occurrence'), ('adverse', 'Likelihood that it then causes adverse impact', 'likelihood_of_adverse_impact'), ('impact', 'Level of impact', 'impact')] %}
     <label>{{ text }}
       <select name="{{ name }}" required><option value="">Choose a level</option>
@@ -67,13 +73,13 @@
   <h2>History</h2>
   {% if history %}
   <table>
-    <thead><tr><th>When</th><th>Inherent</th><th>Residual</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
+    <thead><tr><th>When</th><th>Method</th><th>Inherent</th><th>Residual</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
     <tbody>{% for row in history %}
-      <tr><td>{{ row.created_at|when }}</td><td>{{ level(row.inherent_level) }}</td><td>{{ level(row.residual_level, 'Not calculated') }}</td>
-        <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} raised to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
-          {% for s in row.result.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}
-          {% for a in (row.result.get('residual') or {}).get('adjustments', []) %}<strong>Residual:</strong> {{ a.field|label }}: {{ a.before|label }} lowered to {{ a.used|label }} by {{ a.incident_ids|length }} containment(s), rule {{ a.rule }}<br>
-          {% for s in row.result.residual.steps %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}<br>{% endfor %}{% endfor %}</td>
+      <tr><td>{{ row.created_at|when }}</td><td>{{ names[row.method] }}</td><td>{{ level(row.inherent_level) }}</td><td>{{ level(row.residual_level, 'Not calculated') }}</td>
+        <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} {{ 'raised' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
+          {{ steps(row.result.steps) }}
+          {% for a in (row.result.get('residual') or {}).get('adjustments', []) %}<strong>Residual:</strong> {{ a.field|label }}: {{ a.before|label }} {{ 'lowered' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.incident_ids|length }} containment(s), rule {{ a.rule }}<br>{% endfor %}
+          {% set r = row.result.get('residual') %}{% if r and r.steps != row.result.steps %}<strong>Residual steps:</strong><br>{{ steps(r.steps) }}{% endif %}</td>
         <td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}
     </tbody>
   </table>{% else %}<p>Not assessed yet.</p>{% endif %}

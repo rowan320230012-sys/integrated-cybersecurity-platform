@@ -1,0 +1,27 @@
+{
+  "source_status": "documented rule, asset mapping is a team assumption",
+  "source": {
+    "document": "Microsoft, L. Osterman, Threat Modeling Again, STRIDE per Element (2007)",
+    "url": "https://learn.microsoft.com/en-us/archive/blogs/larryosterman/threat-modeling-again-stride-per-element"
+  },
+  "elements": {
+    "external_entity": ["spoofing", "repudiation"],
+    "process": ["spoofing", "tampering", "repudiation", "information_disclosure", "denial_of_service", "elevation_of_privilege"],
+    "data_store": ["tampering", "information_disclosure", "denial_of_service"],
+    "data_flow": ["tampering", "information_disclosure", "denial_of_service"]
+  },
+  "asset_elements": {
+    "web_app": "process", "api": "process", "llm_chatbot": "process", "mobile_backend": "process",
+    "windows_ad_server": "process", "windows_server": "process", "linux_host": "process",
+    "firewall": "process", "database": "data_store"
+  },
+  "questions": {
+    "spoofing": "Could someone pretend to be a user or a system here?",
+    "tampering": "Could someone change data without permission?",
+    "repudiation": "Could someone deny an action because there is no proof?",
+    "information_disclosure": "Could someone read data they should not see?",
+    "denial_of_service": "Could someone make it stop working?",
+    "elevation_of_privilege": "Could someone get more rights than they were given?"
+  },
+  "note": "Suggestions from fixed rules, not from an AI model. A person decides which ones are real risks. A data store that keeps logs also needs a repudiation check."
+}

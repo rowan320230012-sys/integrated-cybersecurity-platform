@@ -1,23 +1,11 @@
 """What the risk register accepts and returns."""
 from datetime import datetime
-from typing import Annotated
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict
 
+from grc.risk.app.schemas.text import LongText, Name
 from shared.models.finding import Stride
-
-
-def _no_nul(value: str) -> str:
-    if "\x00" in value:  # PostgreSQL cannot store it
-        raise ValueError("NUL characters are not allowed")
-    return value
-
-
-Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200),
-                 AfterValidator(_no_nul)]
-LongText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=5000),
-                     AfterValidator(_no_nul)]
 
 
 class RiskCreate(BaseModel):
@@ -37,6 +25,7 @@ class RiskRead(BaseModel):
     description: str
     risk_owner: str
     stride: str | None
+    method: str | None  # levels of different methods cannot be compared
     inherent_level: str | None  # newest assessment; None if not assessed yet
     residual_level: str | None  # after executed containments
     created_at: datetime

@@ -227,6 +227,7 @@ def _newest(column):
         .scalar_subquery())
 
 
+Risk.method = _newest(RiskAssessment.method)
 Risk.inherent_level = _newest(RiskAssessment.inherent_level)
 Risk.residual_level = _newest(RiskAssessment.residual_level)
 

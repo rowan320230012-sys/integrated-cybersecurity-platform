@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% set form = form or {} %}
+{% block title %}Assess{% endblock %}
+{% block content %}
+<h1>Assess: {{ risk.title }}</h1>
+<p>{{ config.name }}. {{ config.note }}</p>
+<section>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/assess/{{ config.id }}">
+    {% for f in fields %}
+    <label>{{ f.text }}
+      {% if f.choices %}<select name="{{ f.name }}" required><option value="">Choose</option>{% for v in f.choices %}<option value="{{ v }}"{% if form[f.name]|string == v|string %} selected{% endif %}>{{ config.options[f.name][v|string] if config.options and config.options[f.name] and config.options[f.name][v|string] else v|label }}</option>{% endfor %}</select>
+      {% elif f.long %}<textarea name="{{ f.name }}" required maxlength="5000" rows="2">{{ form[f.name] or '' }}</textarea>
+      {% else %}<input name="{{ f.name }}" required maxlength="200" value="{{ form[f.name] or '' }}">{% endif %}</label>{% endfor %}
+    <label>Reason for these values <textarea name="rationale" required maxlength="5000" rows="3">{{ form.rationale or '' }}</textarea></label>
+    <button>Save assessment</button>
+  </form>
+</section>
+<p class="note">{{ config.limits }}</p>
+{% endblock %}

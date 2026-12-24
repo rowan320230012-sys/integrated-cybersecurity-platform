@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from grc.risk.app.schemas.risk import LongText, Name
+from grc.risk.app.schemas.text import LongText, Name
 
 Cost = Annotated[int, Field(strict=True, ge=0, le=2_000_000_000)]  # synthetic, no currency (Q4)
 PENDING = "PENDING_CISO_APPROVAL"
