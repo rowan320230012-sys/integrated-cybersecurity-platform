@@ -24,8 +24,8 @@ from grc.risk.app.schemas.finding import PatchCreate
 from grc.risk.app.schemas.optimizer import OptimizeRequest, SafeguardCreate
 from grc.risk.app.schemas.risk import RiskCreate
 from grc.risk.app.schemas.treatment import DecisionCreate, ExceptionCreate, TreatmentCreate
-from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, optimizer,
-                                    patches, risk_register, treatments)
+from grc.risk.app.services import (approvals, assessments, bia, compliance, findings, incidents,
+                                    optimizer, patches, risk_register, treatments)
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -153,7 +153,10 @@ def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int =
     known = findings.list_findings(session, False, PAGE, 0, risk.asset_id)
     alerts = incidents.list_incidents(session, False, PAGE, 0, risk.asset_id)
     plans = treatments.list_for_risk(session, risk_id)
+    now = compliance.current(session)
     return show(request, "risk.html", status, role=role, risk=risk, levels=LEVELS, names=NAMES,
+                compliance=now, controls=compliance.for_risk(session, risk_id, now),
+                suggested=compliance.suggestions(session, risk_id, now),
                 strategies=TREATMENT_FIELDS, next_status=treatments.NEXT,
                 treatments=plans, signed={t.treatment_id: approvals.view(session, t.approval)
                                           for t in plans if t.approval},
@@ -253,6 +256,26 @@ def link_incident(request: Request, session: Db, role: Role, risk_id: UUID,
                   incident_id: Annotated[UUID, Form()]):
     try:
         incidents.link_by_hand(session, risk_id, incident_id, role, request.state.request_id)
+    except ApiError as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.post("/risks/{risk_id}/link-control")
+def link_control(request: Request, session: Db, role: Role, risk_id: UUID,
+                 control_id: Annotated[str, Form()] = ""):
+    try:
+        compliance.link(session, risk_id, control_id, role, request.state.request_id)
+    except ApiError as error:
+        return _risk(request, session, role, risk_id, 422, error=problem(error))
+    return go(f"/ui/risks/{risk_id}")
+
+
+@router.post("/risks/{risk_id}/unlink-control")
+def unlink_control(request: Request, session: Db, role: Role, risk_id: UUID,
+                   control_id: Annotated[str, Form()] = ""):
+    try:
+        compliance.unlink(session, risk_id, control_id, role, request.state.request_id)
     except ApiError as error:
         return _risk(request, session, role, risk_id, 422, error=problem(error))
     return go(f"/ui/risks/{risk_id}")

@@ -87,4 +87,8 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Risk dashboard
 
 ## Stage 10: Integrated Mode (needs the team's agreement)
+- [x] Read controls and gaps from the compliance part, and link them to risks (tried with both parts running)
+- [ ] Member 4 confirms the format of `/export.json` (Q22)
+- [ ] Member 5 and the team decide whether a failing control changes a risk (Q21)
+- [ ] The same link inside Docker (the compliance part must accept its container name)
 - [ ] Live data from M01

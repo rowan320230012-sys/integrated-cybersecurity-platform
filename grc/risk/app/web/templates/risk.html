@@ -71,6 +71,19 @@
   </form>{% endif %}
 </section>
 <section>
+  <h2>Compliance controls</h2>
+  {% if controls %}<ul>{% for c in controls %}<li>{{ c.control_id }}{% if c.control %}: {{ c.control.title }} {{ level(c.control.state) }}<br>Serves {{ c.control.clauses|join(', ') or 'no clause' }}{% else %}: not in the newest compliance file{% endif %}
+    <form class="row" method="post" action="/ui/risks/{{ risk.risk_id }}/unlink-control"><button name="control_id" value="{{ c.control_id }}">Remove link</button></form></li>{% endfor %}</ul>{% else %}<p>No control is linked.</p>{% endif %}
+  {% if suggested %}<p>Failing because of a finding on this risk:</p>
+  <form class="row" method="post" action="/ui/risks/{{ risk.risk_id }}/link-control">{% for c in suggested %}<button name="control_id" value="{{ c.control_id }}">Link {{ c.control_id }}: {{ c.title }}</button> {% endfor %}</form>{% endif %}
+  {% if compliance %}<form method="post" action="/ui/risks/{{ risk.risk_id }}/link-control">
+    <label>Link a control that should reduce this risk
+      <select name="control_id" required><option value="">Choose a control</option>{% for c in compliance.controls if risk.risk_id not in c.risk_ids %}<option value="{{ c.control_id }}">{{ c.control_id }}: {{ c.title }} ({{ c.state }})</option>{% endfor %}</select></label>
+    <button>Link control</button>
+  </form>
+  <p class="note">Controls do not change the risk level by themselves.</p>{% else %}<p class="note">No compliance data yet: <a href="/ui/compliance">Compliance</a></p>{% endif %}
+</section>
+<section>
   <h2>Treatment</h2>
   <p>Add: {% for s in strategies %}<a href="/ui/risks/{{ risk.risk_id }}/treat/{{ s }}">{{ s|label }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
   <p>Compare safeguards within a budget: <a href="/ui/optimizer">Optimizer</a></p>

@@ -25,6 +25,8 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q18 | Which words make an SLA clause vague or unenforceable? The SRS gives no list. **Built with our own English word lists**, `config/sla_rules.json`. An allowed downtime above the MTD is flagged because it could be one outage | Member 5, team | M12-02 |
 | Q19 | CSIRT roles, matrix and escalation. The SRS asks for a matrix but gives none. **Built with five sample roles**, `config/csirt.json` | Member 5, team | M12-03 |
 | Q20 | Service criticality. **Built:** a system is at least as critical as the most critical system or service that needs it. A review can be signed only after the incident is resolved. Both rules are ours | Member 5, team | M12-01, M12-04 |
+| Q21 | Should a failing control raise a risk, and by how much? The SRS gives no rule. **Built:** it is shown next to the risk and changes no level | Member 5, team | M10-03, M09-04 |
+| Q22 | Format of the compliance file. **Built** for `compliance-export/0.1`, which that part calls proposed. We use `control_id` and ignore its placeholder `RISK-CTL-..`, because our risks have their own IDs and one control can belong to several risks | Members 4, 5 | Integration |
 
 ## Draft message to Members 1 and 3 (not sent)
 

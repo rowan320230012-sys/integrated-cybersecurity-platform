@@ -3,7 +3,7 @@
 **Status: stages 1 to 8 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer, CISO approvals, recovery plans and sites, vendor SLAs, breach clocks and After-Action Reviews in PDF and JSON, with screens for all of these.
 Patch results are recorded by hand, because the shared incident format has none. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
-Runs standalone from the files in `fixtures/` and never calls the M01 server.
+Runs standalone from the files in `fixtures/` and never calls the M01 server. It can read controls and gaps from the compliance part (M08, M09), but does not need it.
 All data is synthetic (SRS A-01).
 
 | Path | Content |
@@ -19,7 +19,8 @@ All data is synthetic (SRS A-01).
 | `config/` | Method tables with their source, and our own rules |
 | `app/db/` | SQLAlchemy models and session |
 | `app/schemas/` | Pydantic input and output |
-| `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
+| `app/ingestion/` | The only place that reads inputs from other members: `fixtures.py`, `compliance.py` |
+| `sample_data/compliance_export.json` | A file made by the compliance part from its mock data, for a demo without it |
 | `migrations/` | Alembic database migrations |
 | `scripts/local_postgres.py` | Local PostgreSQL without Docker |
 | `scripts/chaos.py` | Disturbs a running service and checks that nothing breaks (Gate 3) |
@@ -65,9 +66,27 @@ After the four lines of "Set up once" (they write the keys to `.env`), from the 
 docker compose up -d --build --wait grc-risk
 ```
 
-This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. The two are not connected.
+This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. The two are not connected in Docker: the compliance part answers only to the names `127.0.0.1` and `localhost`. Save its file from http://127.0.0.1:8004/export.json and upload it on the Compliance screen.
 
 GitHub's check builds the images and starts all services on every pull request. They have not been run on our own laptop, where Docker is not installed. See `docs/TEST_REPORT.md`.
+
+## Link to the compliance part (M08, M09)
+Start the compliance part in one terminal, and this service in another with its address:
+
+```
+.venv\Scripts\python.exe -m uvicorn grc.compliance.web:app --port 8004
+```
+
+```
+$env:COMPLIANCE_URL = "http://127.0.0.1:8004"
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+1. Open **Compliance** and press **Get the newest data**. Without the other part, upload `grc/risk/sample_data/compliance_export.json` there.
+2. Open a risk and link the control that should reduce it. If a finding on the risk is also the evidence against a control (same `finding_id`), that control is suggested.
+3. The risk now shows the control, its state and the clauses it serves.
+
+Nothing is read until a person asks. If the other part is off or sends something wrong, the last good copy stays. A control changes no risk level, because the SRS gives no rule for it (Q21). Why it works this way: `docs/adr/0005-compliance-link.md`.
 
 ## Chaos checks (Gate 3)
 `scripts/chaos.py` adds synthetic rows, so run it on a throwaway copy, never on your demo data. Stop the normal service first, because both use port 8005:
@@ -120,6 +139,9 @@ The last line deletes only the data of the copy named `grc-chaos`. Without Docke
 | `POST /api/v1/incidents/{incident_id}/aar`, `GET /api/v1/aars`, `GET .../{aar_id}`, `POST .../{aar_id}/sign` | After-Action Reviews; only role `ciso` signs |
 | `GET /api/v1/aars/{aar_id}/report.pdf`, `.json`, `GET /api/v1/reports/continuity.pdf`, `.json` | Reports |
 | `GET /api/v1/response-times` | Mean MTTD, MTTC, MTTR |
+| `GET /api/v1/compliance` | Controls and gaps of the compliance part, with the risks linked to each control |
+| `POST /api/v1/compliance/refresh`, `.../file` | Read them from `COMPLIANCE_URL`, or upload the saved file |
+| `GET`, `POST /api/v1/risks/{risk_id}/controls`, `DELETE .../{control_id}` | Controls linked to a risk |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## The six methods (M10-01)

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Compliance{% endblock %}
+{% block content %}
+<div class="top"><h1>Compliance controls</h1>{% if address %}<form method="post" action="/ui/compliance/refresh"><button>Get the newest data</button></form>{% endif %}</div>
+{% if now %}
+<p>Made by the compliance part at {{ now.generated_at|when }}. Received at {{ now.received_at|when }}, {{ 'directly' if now.source == 'service' else 'from an uploaded file' }}.</p>
+<section>
+  <h2>Controls and their risks</h2>
+  <table>
+    <thead><tr><th>Control</th><th>State</th><th>Clauses it serves</th><th>Risks</th></tr></thead>
+    <tbody>{% for c in now.controls %}
+      <tr><td>{{ c.control_id }}: {{ c.title }}{% if c.note %}<br><span class="note">{{ c.note }}</span>{% endif %}</td><td>{{ level(c.state) }}</td><td>{{ c.clauses|join(', ') or '-' }}</td>
+        <td>{% for id in c.risk_ids %}<a href="/ui/risks/{{ id }}">{{ titles.get(id, 'Open risk') }}</a>{{ '' if loop.last else ', ' }}{% else %}{% if c.state == 'implemented' %}-{% else %}<strong>Not linked: needs review</strong>{% endif %}{% endfor %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Drifted: said to be implemented, but verified evidence shows it failing. To link a control, open a risk. The state of a control does not change a risk level.</p>
+</section>
+<section>
+  <h2>Open gaps</h2>
+  {% if now.gaps %}<table>
+    <thead><tr><th>Clause</th><th>Requirement</th><th>State</th></tr></thead>
+    <tbody>{% for g in now.gaps %}<tr><td>{{ g.citation }}</td><td>{{ g.requirement }}</td><td>{{ level(g.state) }}</td></tr>{% endfor %}</tbody>
+  </table>{% else %}<p>No gaps.</p>{% endif %}
+</section>
+{% else %}<p>Nothing received yet. Risks work without it.</p>{% endif %}
+<section>
+  <h2>Upload a file</h2>
+  <form method="post" action="/ui/compliance/file" enctype="multipart/form-data">
+    <label>compliance_export.json, saved from the compliance part <input type="file" name="file" accept=".json" required></label>
+    <button>Upload</button>
+  </form>
+  {% if not address %}<p class="note">To read it directly, start this service with COMPLIANCE_URL set. See the README.</p>{% endif %}
+</section>
+{% endblock %}
