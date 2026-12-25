@@ -48,13 +48,15 @@ python -m venv .venv
 .venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
 ```
 
+Run the `alembic` line again after every update of the code. If you forget it, the service answers 503 and says so.
+
 Open http://127.0.0.1:8005 and sign in with your `GRC_API_KEY`. The screens work with the network off.
 The API page, http://127.0.0.1:8005/docs, needs the internet because FastAPI loads its design from there. Press **Authorize** and paste the same key.
 Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /health` | Database reachable and migrated? No key needed |
+| `GET /health` | Database reachable and at the newest migration? No key needed |
 | `GET /api/v1/assets` | The shared assets, from `fixtures/assets.json` |
 | `POST /api/v1/risks` | Create a risk register entry |
 | `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |

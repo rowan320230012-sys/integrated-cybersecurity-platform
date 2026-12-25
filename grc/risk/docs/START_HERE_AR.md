@@ -19,9 +19,9 @@
 | `app\web` | الشاشات |
 | `app\api` | الـ endpoints |
 | `app\services` | خطوات الشغل والحفظ |
-| `app\domain` | الحسابات: جداول NIST، قاعدة الـ BIA، الختم |
+| `app\domain` | الحسابات: الطرق الستة، STRIDE وSPOF، قاعدة الـ BIA، الختم |
 | `app\db` و `migrations` | جداول الـ database |
-| `config` | أرقام NIST والقواعد بتاعتنا |
+| `config` | جداول الطرق الستة والقواعد بتاعتنا |
 | `tests` | الاختبارات |
 | `docs` | التوثيق |
 
@@ -32,10 +32,10 @@
 | 0 | تجهيز وتحليل | `docs\RTM.md`، `docs\FIXTURES_REVIEW.md` |
 | 1 | الـ risk register وNIST (M10-01) | `app\domain\methodologies\nist.py` |
 | 2 | الـ finding يرفع الـ risk (M10-03) | `app\services\findings.py` |
-| 3 | الـ containment يقلل الـ residual (M10-04) | `app\services\incidents.py` |
+| 3 | الـ containment والـ patch يقللوا الـ residual (M10-04) | `app\services\incidents.py`، `app\services\patches.py` |
 | 4 | `RTO + WRT <= MTD` (M12-01) | `app\domain\bia.py` |
-| 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
 | 5 | الـ treatments وموافقة الـ CISO (M11-01، M11-03) | `app\services\treatments.py`، `app\services\approvals.py` |
+| 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
 
 ## تشغيل المشروع
 افتح PowerShell واكتب السطور دي واحد واحد:
@@ -49,6 +49,8 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 1. سيب الشباك مفتوح، وافتح http://127.0.0.1:8005 في المتصفح.
 2. افتح ملف `.env` بالـ Notepad، وانسخ القيمة اللي بعد `GRC_API_KEY=`، وادخل بيها.
 3. عشان تقفل: Ctrl+C في نفس الشباك.
+
+لو طلعت رسالة `DATABASE_NOT_READY`، شغّل سطر `alembic` تاني.
 
 كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
 

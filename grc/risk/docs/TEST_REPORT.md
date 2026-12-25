@@ -4,8 +4,8 @@ Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 5 an
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 315 | 0 |
-| Ours, real PostgreSQL 16 | 223 | 0 |
+| Ours, no database or SQLite | 317 | 0 |
+| Ours, real PostgreSQL 16 | 225 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
@@ -26,7 +26,9 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | Migrations | `test_migrations.py` |
 | Shared sample files | `test_fixtures.py` |
 
-## Bug found by review and fixed
+## Bugs found by review and fixed
+With a database from before the newest migration, `/health` said `ok` and a finding failed with a 500. Now both answer 503 with the command to run, and the start-up log says it too. Covered by `test_an_old_database_is_reported_and_not_a_500`.
+
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
 
 ## Not tested

@@ -1,10 +1,10 @@
 # Requirement Traceability Matrix: M10, M11, M12
 
 Source: course SRS v2.0. The wording below is a summary; the SRS decides.
-Baseline of the shared code: `main` at `f7d7e9d`.
+Baseline of the shared code: `main` at `f7d7e9d`. On 2026-12-24 `main` was at `8fa9ba1`, with `shared/` and `fixtures/` unchanged.
 
 Status values: `Not started`, `In progress`, `Implemented`, `Verified` (tests ran and passed).
-Endpoints and modules of rows marked `Not started` are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Built for M10-04: `POST /webhooks/incident`, `GET /incidents`, `POST /risks/{id}/incidents`; tests in `tests/test_incidents_api.py`. Built for M12-01: `POST /bia/assess`, `GET /bia`, `GET /bia/{asset_id}/history`. Screens for all are in `app/web/`; tests in `tests/test_pages.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
+Endpoints and modules of rows marked `Not started` are **planned**. The foundation exists (risk register, audit log), but it completes no requirement by itself. Built so far for M10-01: `GET /methodologies`, `POST /risks/{id}/recalculate`, `GET /risks/{id}/history`. Built for M10-03: `POST /webhooks/finding`, `GET /findings`, `POST /risks/{id}/findings`; tests in `tests/test_findings_api.py`. Built for M10-04: `POST /webhooks/incident`, `GET /incidents`, `POST /risks/{id}/incidents`, `POST /findings/{id}/patch`; tests in `tests/test_incidents_api.py` and `tests/test_patches_api.py`. Built for M12-01: `POST /bia/assess`, `GET /bia`, `GET /bia/{asset_id}/history`. Screens for all are in `app/web/`; tests in `tests/test_pages.py`. Open items (Q) are in `OPEN_QUESTIONS.md`.
 
 ## Mandatory features (4 x P0, 7 x P1)
 
@@ -28,7 +28,7 @@ Endpoints and modules of rows marked `Not started` are **planned**. The foundati
 |---|---|---|---|---|
 | A-01 | Synthetic data only | Review of `sample_data/`; secret scan | all | In progress |
 | A-03 | An LLM never decides maths or approvals | Calculations are plain tested code; works with no LLM | all | In progress: true for everything built so far |
-| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 5; Integrated not started |
+| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 5 and 7; Integrated not started |
 | Gate 2 | Builds with docker-compose on mock fixtures | Own service in `docker-compose.yml` | 9 | Not started |
 | Gate 3 | Chaos tests: timeouts, duplicate events | Tests for duplicate, late and malformed events | 2, 3, 9 | In progress: duplicate, late and malformed events tested for findings and incidents |
 

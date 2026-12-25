@@ -3,5 +3,5 @@ pytest==9.1.1
 httpx==0.29.0
 # Real PostgreSQL inside the virtual environment: no Docker or admin rights needed.
 pixeltable-pgserver==0.7.2
-# Only for scripts/verify_nist_tables.py
+# Only for scripts/verify_nist_tables.py and scripts/verify_method_tables.py
 pypdfium2==5.16.0

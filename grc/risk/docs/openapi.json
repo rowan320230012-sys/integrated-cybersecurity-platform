@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, residual risk, BIA, treatments, CISO approvals.",
+    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, CISO approvals.",
     "version": "0.8.0"
   },
   "paths": {
