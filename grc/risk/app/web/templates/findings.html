@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Findings{% endblock %}
+{% block content %}
+<h1>Verified findings</h1>
+<section>
+{% if findings %}
+  <table>
+    <thead><tr><th>Finding</th><th>Asset</th><th>STRIDE</th><th>Severity</th><th>Received</th><th>Patch</th><th>Risks</th></tr></thead>
+    <tbody>{% for f in findings %}
+      <tr><td>{{ f.data.title }}</td><td>{{ f.asset_id|hostname }}</td><td>{{ f.stride|label }}</td>
+        <td>{{ f.data.severity|label }} (CVSS {{ f.data.cvss_score }})</td><td>{{ f.received_at|when }}</td><td>{{ f.patch_status|label if f.patch_status else 'Not checked' }}</td>
+        <td>{% for id in f.risk_ids %}<a href="/ui/risks/{{ id }}">Open risk {{ loop.index }}</a> {% else %}<strong>Not linked: needs review</strong>{% endfor %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+{% else %}<p>No findings received yet.</p>{% endif %}
+</section>
+<p class="note">To link a finding by hand, open a risk on the same asset. This page updates every 5 seconds.</p>
+{% endblock %}

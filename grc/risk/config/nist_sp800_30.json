@@ -1,0 +1,45 @@
+{
+  "id": "nist_sp_800_30",
+  "version": "rev1-tables-1",
+  "name": "Scoring based on NIST SP 800-30 Rev. 1",
+  "source_status": "official source",
+  "source": {
+    "document": "NIST SP 800-30 Revision 1, Guide for Conducting Risk Assessments, September 2012",
+    "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+    "sha256": "f214087f0bdb35932a28c16eb93932a33c67a6edfb5e6f1638866bd201c98e04",
+    "tables": {"G-5": "page G-2", "I-2": "page I-1", "I-3": "page I-2"}
+  },
+  "note": "The method combines levels with lookup tables. It has no numeric weights.",
+  "levels": ["very_low", "low", "moderate", "high", "very_high"],
+  "scale": {
+    "very_low": {"range": [0, 4], "value": 0},
+    "low": {"range": [5, 20], "value": 2},
+    "moderate": {"range": [21, 79], "value": 5},
+    "high": {"range": [80, 95], "value": 8},
+    "very_high": {"range": [96, 100], "value": 10}
+  },
+  "overall_likelihood": {
+    "table": "G-5",
+    "row": "likelihood_of_initiation_or_occurrence",
+    "column": "likelihood_of_adverse_impact",
+    "cells": {
+      "very_high": ["low", "moderate", "high", "very_high", "very_high"],
+      "high": ["low", "moderate", "moderate", "high", "very_high"],
+      "moderate": ["low", "low", "moderate", "moderate", "high"],
+      "low": ["very_low", "low", "low", "moderate", "moderate"],
+      "very_low": ["very_low", "very_low", "low", "low", "low"]
+    }
+  },
+  "level_of_risk": {
+    "table": "I-2",
+    "row": "overall_likelihood",
+    "column": "impact",
+    "cells": {
+      "very_high": ["very_low", "low", "moderate", "high", "very_high"],
+      "high": ["very_low", "low", "moderate", "high", "very_high"],
+      "moderate": ["very_low", "low", "moderate", "moderate", "high"],
+      "low": ["very_low", "low", "low", "low", "moderate"],
+      "very_low": ["very_low", "very_low", "very_low", "low", "low"]
+    }
+  }
+}

@@ -1,0 +1,78 @@
+# Implementation checklist
+
+A box is ticked only after the code ran and its tests passed. Requirement details are in `RTM.md`.
+
+## Stage 0: setup
+- [x] Documents analysed, RTM, open questions, fixture review
+- [x] Shared fixtures load and validate
+
+## Stage 1a: foundation (no scoring)
+- [x] FastAPI app, settings, health check
+- [x] SQLAlchemy models: `risks`, `audit_log`
+- [x] Alembic migration `0001`, up and down
+- [x] Pydantic schemas: unknown fields and invalid input refused
+- [x] CISO and admin roles only; creation is audited
+- [x] Tests on SQLite and PostgreSQL
+- [x] Member 5 approves moving to M10
+
+## Stage 1b: first method (M10-01, NIST part)
+- [x] NIST SP 800-30 tables G-5, I-2 and I-3 copied from the official PDF; 55 entries checked by `scripts/verify_nist_tables.py`
+- [x] Assessment history (append-only in code), migration `0002`
+
+## Stage 2: M10-03 (P0)
+- [x] Verified finding raises inherent risk; repeats and unverified findings handled
+- [x] Matching by asset and STRIDE category; a CISO can link other findings by hand
+- [x] Screens for stages 1 and 2: sign-in, register, assessment, before/now, findings, methods, audit log
+- [ ] Team confirms the rule in `config/evidence_rules.json` (Q8a)
+
+## Stage 3: M10-04 (P0)
+- [x] Executed containment lowers residual risk; inherent risk stays; before/after shown
+- [x] Updates to a known incident applied; repeats and older versions ignored
+- [x] Matching by asset and ATT&CK ID through a linked finding; a CISO can link others by hand
+- [x] A containment stops counting when the same attack is proven again later (Q12)
+- [x] Verified patch lowers residual risk; the retest is recorded by hand
+- [ ] Patch result arrives from Blue automatically (blocked: M01's incident has no patch result, Q9)
+- [x] Member 5 approved the patch rule (Q15)
+- [ ] Team confirms the patch rule (Q15)
+- [ ] Team confirms the containment rule (Q8b) and Q12
+
+## Review of stages 0 to 3
+- [x] Compared with the original documents; one PostgreSQL bug found and fixed
+- [x] Asset inventory screen
+- [x] `DATABASE.md`, `TEST_REPORT.md`, `DEFENSE_NOTES.md`, `openapi.json`
+
+## Stage 4: M12-01 (P0)
+- [x] `RTO + WRT <= MTD` in the code and as a database constraint; RPO separate
+- [x] Invalid input refused; a plan that breaks the rule is never saved, and the attempt is audited
+- [x] BIA screen and history per asset
+
+## Stage 5: M11-03 (P0) and M11-01
+- [x] Mitigate, Transfer, Avoid, Accept: own required fields and states, for every risk
+- [x] Acceptances and policy exceptions stay `PENDING_CISO_APPROVAL` until the CISO signs; also a database constraint
+- [x] Name, reason and HMAC seal; a later change is shown and the decision is no longer in force
+- [ ] Team or instructor confirms what counts as a signature (Q3) and who owns policy exceptions (Q2)
+
+## Stage 6: M11-02
+- [ ] Budget optimizer checked against brute force
+
+## Stage 7: M10-01 (other methods) and M10-02
+- [x] OCTAVE Allegro, CRAMM, MEHARI, EBIOS RM and ISO 27005; 494 entries compared with the PDFs by `scripts/verify_method_tables.py`
+- [x] Findings, containments, history and screens work with every method
+- [x] SPOF and STRIDE from the asset graph, with a link to add a risk
+- [ ] Official CRAMM matrix and full ISO 27005 text (Q7)
+- [ ] Instructor says whether M10-02 needs an AI model (Q5)
+- [x] Member 5 approved the evidence rules of the five new methods (Q14)
+- [ ] Team confirms them (Q14)
+
+## Stage 8: M12-02, M12-03, M12-04
+- [ ] Recovery site and SLA audit
+- [ ] CSIRT roles and breach clocks
+- [ ] After-action review
+
+## Stage 9: release
+- [ ] Screens finished for all stages
+- [ ] Dockerfile and `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
+- [ ] Chaos tests
+
+## Stage 10: Integrated Mode (needs the team's agreement)
+- [ ] Live data from M01

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Threat model{% endblock %}
+{% block content %}
+<h1>Threat model</h1>
+<section>
+  <h2>Possible single points of failure</h2>
+  <p>If one of these assets stops, the assets next to it stop too.</p>
+  <table>
+    <thead><tr><th>Asset</th><th>Needed directly by</th><th>All affected</th><th>Highest tier affected</th><th>Shortest MTD affected</th><th>Risk</th></tr></thead>
+    <tbody>{% for s in spofs %}
+      <tr><td><strong>{{ s.hostname }}</strong></td><td>{{ s.needed_directly_by|join(', ') }}</td>
+        <td>{{ s.all_affected|length }}: {{ s.all_affected|join(', ') }}</td><td>{{ s.highest_tier_affected }}</td><td>{{ s.shortest_mtd_affected }} min</td>
+        <td><a href="{{ add_risk(s.asset_id, 'denial_of_service', 'Single point of failure: ' ~ s.hostname) }}">Add risk</a></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">The asset file does not say whether a standby system exists, so check each one before you call it a real SPOF.</p>
+</section>
+<section>
+  <h2>STRIDE by asset</h2>
+  <p>Open a category to see the question to ask. {{ config.note }}</p>
+  <table>
+    <thead><tr><th>Asset</th><th>Categories to consider</th><th>Data flows</th></tr></thead>
+    <tbody>{% for m in models %}
+      <tr><td><strong>{{ m.hostname }}</strong><br>{{ m.element|label }}</td>
+        <td>{% for t in m.threats %}{% set key = (m.asset_id, t.category.value) %}
+          <details><summary>{{ t.category.value|label }}{% if proven[key] %} · <strong>{{ proven[key] }} verified finding{{ '' if proven[key] == 1 else 's' }}</strong>{% endif %}{% if registered[key] %} · {{ registered[key]|length }} risk{{ '' if registered[key]|length == 1 else 's' }}{% endif %}</summary>
+            <p>{{ t.question }}</p>
+            <p>{% for r in registered[key] %}<a href="/ui/risks/{{ r.risk_id }}">{{ r.title }}</a> · {% endfor %}<a href="{{ add_risk(m.asset_id, t.category.value, t.category.value|label ~ ' on ' ~ m.hostname) }}">Add risk</a></p>
+          </details>{% endfor %}</td>
+        <td>{% for f in m.data_flows %}To {{ f.target }}<br>{% else %}-{% endfor %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p>Every data flow: {% for name in config.elements.data_flow %}{{ name|label }}{{ '' if loop.last else ', ' }}{% endfor %}.</p>
+  <p class="note">Rule: {{ config.source.document }}. Which asset counts as which element is a team assumption.</p>
+</section>
+{% endblock %}

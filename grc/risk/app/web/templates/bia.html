@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}BIA{% endblock %}
+{% block content %}
+<h1>Business impact analysis</h1>
+<p>Rule: <strong>RTO + WRT must not be more than MTD.</strong> All times are in minutes.</p>
+<section>
+  <table>
+    <thead><tr><th>Asset</th><th>RTO + WRT</th><th>MTD</th><th>Margin</th><th>RPO (separate)</th><th>Values from</th><th></th></tr></thead>
+    <tbody>{% for row in rows %}{% set t = row.times %}
+      <tr><td>{{ row.hostname }}</td><td>{{ t.rto_minutes }} + {{ t.wrt_minutes }} = <strong>{{ row.timeline.recovery_minutes }}</strong></td>
+        <td>{{ t.mtd_minutes }}</td><td>{{ row.timeline.margin_minutes }}</td><td>{{ t.rpo_minutes }}</td>
+        <td>{{ 'Shared registry' if row.source == 'registry' else 'BIA' }}</td>
+        <td><a href="/ui/bia/{{ row.asset_id }}">Assess<span class="hidden"> {{ row.hostname }}</span></a></td></tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="note">MTD: longest acceptable outage. RTO: time to restore the system. WRT: time to check it and resume work. RPO: how far back data may be lost, so it is never added to the other times.</p>
+{% endblock %}

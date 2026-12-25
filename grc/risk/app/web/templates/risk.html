@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}{{ risk.title }}{% endblock %}
+{% macro steps(items) %}{% for s in items %}{% if s.using is defined %}{{ s.table }}: {% for name, value in s.using.items() %}{{ name|label }} {{ value|label }}{{ '' if loop.last else ', ' }}{% endfor %} give {{ s.result|label }}{% else %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}{% endif %}<br>{% endfor %}{% endmacro %}
+{% block content %}
+<h1>{{ risk.title }}</h1>
+<section>
+  <h2>Inherent risk</h2>
+  <p class="change">{% set earlier = history|selectattr('method', 'equalto', risk.method)|rejectattr('inherent_level', 'equalto', risk.inherent_level)|first %}{% if earlier %}<span>Before {{ level(earlier.inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
+  {% if history %}<p>{{ names[risk.method] }}{% if history[0].result.get('decision') %}: <strong>{{ history[0].result.decision }}</strong>{% endif %}</p>{% endif %}
+  <h2>Residual risk</h2>
+  {% set residual = history[0].result.get('residual') if history else none %}
+  {% set patch = residual.get('patch') if residual else none %}
+  {% if residual and (residual.adjustments or patch) %}
+  <p class="change"><span>Before {{ 'containment' if not patch else 'patch and containment' if residual.adjustments else 'patch' }} {{ level(history[0].inherent_level) }}</span> <span aria-hidden="true">→</span> <span>After {{ level(residual.risk_level) }}</span></p>
+  {% if risk.residual_level == risk.inherent_level %}<p>{% if residual.adjustments %}The containment changed an input, but the level stays the same in this method's table.{% else %}The level stays the same after the patch.{% endif %} See History.</p>{% endif %}
+  {% if patch %}<p>{{ patch.finding_ids|length }} finding(s) patched and retested{% if patch.open_finding_ids %}, {{ patch.open_finding_ids|length }} still open: residual risk stays raised until all are patched{% endif %}. Inherent risk is the risk without the fix, so it does not go down.</p>
+  {% else %}<p>The weakness is still there until it is patched, so inherent risk does not go down.</p>{% endif %}
+  {% else %}<p class="change">{{ level(risk.residual_level, 'Not calculated') }}</p>
+  {% if residual %}<p>{% if risk.residual_level == risk.inherent_level %}Same as inherent risk: no linked containment or patch counts now.{% else %}Lower than inherent risk because of the security measures you entered.{% endif %}</p>{% endif %}{% endif %}
+  {% if residual and residual.get('decision') %}<p>Residual: <strong>{{ residual.decision }}</strong></p>{% endif %}
+  {% if history %}<p>Last change: {{ history[0].rationale }}</p>{% endif %}
+  <p>{{ risk.description }}</p>
+  <p class="note">{{ risk.asset_id|hostname }} · STRIDE: {{ risk.stride|label if risk.stride else 'none' }} · Owner: {{ risk.risk_owner }}</p>
+</section>
+<section>
+  <h2>Assess</h2>
+  <p>Use another method: {% for id, name in names.items() if id != 'nist_sp_800_30' %}<a href="/ui/risks/{{ risk.risk_id }}/assess/{{ id }}">{{ name }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  <p>Or NIST SP 800-30 here:</p>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/assess">
+    {% set used = history[0].inputs if history and risk.method == 'nist_sp_800_30' else {} %}
+    {% for name, text, key in [('initiation', 'Likelihood that the threat event is initiated or occurs', 'likelihood_of_initiation_or_occurrence'), ('adverse', 'Likelihood that it then causes adverse impact', 'likelihood_of_adverse_impact'), ('impact', 'Level of impact', 'impact')] %}
+    <label>{{ text }}
+      <select name="{{ name }}" required><option value="">Choose a level</option>
+      {% for value in levels %}<option value="{{ value }}"{% if used[key] == value %} selected{% endif %}>{{ value|label }}</option>{% endfor %}
+      </select></label>{% endfor %}
+    <label>Reason for these levels <textarea name="rationale" required maxlength="5000" rows="3"></textarea></label>
+    <button>Save assessment</button>
+  </form>
+</section>
+<section>
+  <h2>Verified findings</h2>
+  {% if linked %}<ul>{% for f in linked %}<li>{{ f.data.title }} ({{ f.data.cwe }}, {{ f.data.mitre_attack_id }}), found {{ f.detected_at|when }}. Patch: <strong>{{ {'verified': 'Verified', 'failed': 'Failed, still open'}.get(f.patch_status, 'Not checked') }}</strong>{% if f.patch_checks %} ({{ f.patch_checks[-1].checked_at|when }}: {{ f.patch_checks[-1].evidence }}){% endif %}</li>{% endfor %}</ul>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/patch">
+    <h3>Record a patch check</h3>
+    <label>Finding
+      <select name="finding_id">{% for f in linked %}<option value="{{ f.finding_id }}">{{ f.data.title }}</option>{% endfor %}</select></label>
+    <label>Result of the retest
+      <select name="result" required><option value="">Choose</option><option value="verified">Verified: the attack no longer works</option><option value="failed">Failed: the attack still works</option></select></label>
+    <label>Time of the retest (UTC) <input type="datetime-local" name="checked_at" required></label>
+    <label>Evidence: what was patched and how it was retested <textarea name="evidence" required maxlength="5000" rows="3"></textarea></label>
+    <button>Save patch check</button>
+  </form>{% else %}<p>No finding is linked.</p>{% endif %}
+  {% if others %}
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/link">
+    <label>Link another finding on this asset
+      <select name="finding_id">{% for f in others %}<option value="{{ f.finding_id }}">{{ f.data.title }} ({{ f.stride|label }})</option>{% endfor %}</select></label>
+    <button>Link finding</button>
+  </form>{% endif %}
+</section>
+<section>
+  <h2>Incidents</h2>
+  {% set residual = history[0].result.get('residual') if history else none %}
+  {% set counted = residual.adjustments|map(attribute='incident_ids')|sum(start=[]) if residual else [] %}
+  {% if linked_incidents %}<ul>{% for i in linked_incidents %}<li>{{ i.data.alert_type|label }} ({{ i.mitre_attack_id }}), {{ i.data.containment.action|label }}: <strong>{{ i.containment_status|label }}</strong>{% if residual and i.containment_status == 'executed' and i.incident_id|string not in counted %}. Not counted: the same attack was proven again later{% endif %}</li>{% endfor %}</ul>{% else %}<p>No incident is linked.</p>{% endif %}
+  {% if other_incidents %}
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/link-incident">
+    <label>Link another incident on this asset
+      <select name="incident_id">{% for i in other_incidents %}<option value="{{ i.incident_id }}">{{ i.data.alert_type|label }} ({{ i.containment_status|label }})</option>{% endfor %}</select></label>
+    <button>Link incident</button>
+  </form>{% endif %}
+</section>
+<section>
+  <h2>Treatment</h2>
+  <p>Add: {% for s in strategies %}<a href="/ui/risks/{{ risk.risk_id }}/treat/{{ s }}">{{ s|label }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  {% for t in treatments %}
+  <article>
+    <p><strong>{{ t.strategy|label }}: {{ t.state }}</strong>{% if t.state == 'APPROVED' %} ({{ 'in force' if signed[t.treatment_id].in_force else 'not in force' }}){% endif %}{% if t.approval_id %} · <a href="/ui/approvals/{{ t.approval_id }}">Open approval</a>{% endif %}</p>
+    <ul>{% for name, value in t.plan.items() if name not in ('risk_id', 'risk_title') %}<li>{{ name|label }}: {{ value|label if name == 'transfer_type' else value }}</li>{% endfor %}</ul>
+    {% if next_status[t.state] %}<form class="row" method="post" action="/ui/treatments/{{ t.treatment_id }}/status"><input type="hidden" name="risk_id" value="{{ risk.risk_id }}">{% for n in next_status[t.state] %}<button name="status" value="{{ n }}">{{ {'IN_PROGRESS': 'Start', 'COMPLETED': 'Complete', 'CANCELLED': 'Cancel treatment'}[n] }}</button> {% endfor %}</form>{% endif %}
+  </article>{% else %}<p>No treatment yet.</p>{% endfor %}
+  {% if treatments %}<p class="note">Treatments do not change the risk level by themselves.</p>{% endif %}
+</section>
+<section>
+  <h2>History</h2>
+  {% if history %}
+  <table>
+    <thead><tr><th>When</th><th>Method</th><th>Inherent</th><th>Residual</th><th>How it was found</th><th>Reason</th><th>By</th></tr></thead>
+    <tbody>{% for row in history %}
+      <tr><td>{{ row.created_at|when }}</td><td>{{ names[row.method] }}</td><td>{{ level(row.inherent_level) }}</td><td>{{ level(row.residual_level, 'Not calculated') }}</td>
+        <td>{% for a in row.result.get('adjustments', []) %}{{ a.field|label }}: {{ a.chosen|label }} {{ 'raised' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.finding_ids|length }} finding(s), rule {{ a.rule }}<br>{% endfor %}
+          {{ steps(row.result.steps) }}
+          {% set p = (row.result.get('residual') or {}).get('patch') %}{% if p %}<strong>Residual:</strong> {{ p.finding_ids|length }} finding(s) patched, {{ p.open_finding_ids|length }} open{{ '' if p.open_finding_ids else ', so back to the chosen levels' }}, rule {{ p.rule }}<br>{% endif %}
+          {% for a in (row.result.get('residual') or {}).get('adjustments', []) %}<strong>Residual:</strong> {{ a.field|label }}: {{ a.before|label }} {{ 'lowered' if row.method == 'nist_sp_800_30' else 'set' }} to {{ a.used|label }} by {{ a.incident_ids|length }} containment(s), rule {{ a.rule }}<br>{% endfor %}
+          {% set r = row.result.get('residual') %}{% if r and r.steps != row.result.steps %}<strong>Residual steps:</strong><br>{{ steps(r.steps) }}{% endif %}</td>
+        <td>{{ row.rationale }}</td><td>{{ row.role }}</td></tr>{% endfor %}
+    </tbody>
+  </table>{% else %}<p>Not assessed yet.</p>{% endif %}
+</section>
+{% endblock %}

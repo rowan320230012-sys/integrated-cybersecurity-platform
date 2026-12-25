@@ -1,0 +1,79 @@
+# Defense notes: stages 0 to 5 and 7
+
+## The path of one finding
+1. `app/api/findings.py`: checks the key, and Pydantic checks the format with M01's `Finding` model.
+2. `app/services/findings.py`: refuses unverified findings, stores the finding, links it to matching risks.
+3. `app/services/assessments.py`: collects all evidence for the risk and adds a new history row.
+4. `app/domain/methodologies/nist.py`: applies our rules and looks up the NIST tables. No database here.
+
+An incident takes the same path through `app/api/incidents.py` and `app/services/incidents.py`.
+
+## Example to calculate by hand
+A person chooses: initiation Moderate, adverse impact Low, impact High.
+
+| Step | Table G-5 | Table I-2 | Level |
+|---|---|---|---|
+| Start | Moderate, Low = Low | Low, High = Low | Low |
+| After a verified finding | Moderate, **Very High** = High | High, High = High | Inherent **High** |
+| After an executed containment | **Low**, Very High = Moderate | Moderate, High = Moderate | Residual **Moderate** |
+| After a verified patch too | Low, **Low** = Low | Low, High = Low | Residual **Low**, inherent still **High** |
+
+## One example per method (M10-01)
+
+| Method | Chosen | Result |
+|---|---|---|
+| OCTAVE Allegro | Reputation medium, financial low, productivity low, safety low, fines high; probability medium | 4x2 + 5x1 + 3x1 + 1x1 + 2x3 = **23**, then Pool 2 (the report's own example) |
+| CRAMM | Asset 9, threat High, vulnerability Medium | **6**. After a finding, vulnerability High: **7**. After a containment, threat Medium: **6** |
+| MEHARI | Voluntary, confidentiality; exposure 3, impact 3; dissuasion 1, prevention 4, confinement 4, palliation 1 | Inherent: grid (3, 3) = **3**. Residual: likelihood 1, impact 2, grid = **1** |
+| EBIOS RM | Severity G2, likelihood V1 | **Low**. After a finding, V4: **High**. After a containment, V3: **Moderate** |
+| ISO 27005 | Likelihood Low, consequence Moderate | **Low**, within the acceptance limit |
+
+## BIA example (M12-01)
+MTD is 60 minutes.
+
+| RTO | WRT | Sum | Result |
+|---|---|---|---|
+| 45 | 15 | 60 | Accepted, margin 0: the rule allows equal |
+| 45 | 16 | 61 | Refused, nothing saved |
+
+## CISO sign-off (M11-03)
+1. Accept, or ask for a policy exception: the request starts as `PENDING_CISO_APPROVAL`.
+2. Only role `ciso` can decide, once, with a name and a reason. An admin gets 403.
+3. The service calculates an HMAC-SHA256 over the whole decision with a secret key and stores it.
+4. Each time the decision is shown, the HMAC is calculated again. A different result means a change.
+
+To demonstrate: sign an acceptance, change `rationale` directly in the database, open the approval again.
+
+## Likely questions
+
+| Question | Short answer |
+|---|---|
+| Why not likelihood x impact for all? | The methods do not work that way: OCTAVE ranks impact areas, CRAMM has three inputs, MEHARI has reduction factors |
+| Can I compare Pool 1 with seriousness 4? | No. Each scale has its own meaning, so the register groups risks by method |
+| Where is the CRAMM table from? | A 2012 research paper, because the manual is not public. Another paper prints a different one |
+| Is it ISO 27005 compliant? | No claim. It follows the process, with our criteria and NIST's table. The full standard was not read |
+| Is dc-01 really a SPOF? | A possible one: 8 assets need it. The asset file does not say if a standby exists |
+| Where is the AI in the threat model? | There is none. Fixed rules, so the answer is always the same. Whether an AI is required is an open question (Q5) |
+| Is this rule from NIST? | The tables are. How far a finding raises or a containment lowers a level is our team assumption, in `config/evidence_rules.json` |
+| Why does containment not lower inherent risk? | The weakness is still there. Blocking an IP does not patch the page |
+| Containment or patch, what is the difference? | Containment makes the attack harder to start, so one input drops one level. A verified patch removes the weakness, so the finding stops raising residual risk |
+| Who says a patch worked? | A CISO or admin records a retest with time and evidence. The team's incident format has no patch result yet (Q9) |
+| Why recompute instead of adding points? | A repeated message would add twice. Recomputing from stored evidence gives the same answer every time |
+| What if the same message comes twice? | Identical: ignored. Finding with other content: refused with 409. Incident with other content: an update |
+| What if an older incident version arrives late? | Ignored if it lacks a time we already have. Otherwise we cannot tell without `updated_at` (Q9) |
+| What if the attack works again after containment? | A linked finding with the same ATT&CK ID detected later stops the containment from counting |
+| Why is RPO not in the sum? | RTO and WRT are time after the outage. RPO looks back from the outage: how much data may be lost |
+| What if someone skips your code and writes to the database? | The database has the same rule as a CHECK constraint and refuses |
+| Is the seal a real signature? | No. It shows changes. It does not prove the person, because the CISO key belongs to a role |
+| Who could forge a seal? | Someone who has both the database and `GRC_SIGNING_KEY`. Deleting a whole row is not detected either |
+| Can an approval be skipped? | Three barriers: the service has one way out, the database refuses incomplete decisions, and the seal shows direct changes |
+| Does an AI decide the level? | No. A person chooses the inputs and plain tested code does the lookup (SRS A-03) |
+| Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
+| Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |
+| Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
+
+## Limits to say openly
+- Six methods exist as scoring steps, not as full certified processes. CRAMM has a secondary source, and the ISO 27005 criteria are ours.
+- Patch results are typed in by a person. They do not come from Blue automatically, because the shared incident format has none.
+- The audit log records the role, not a person, because the shared keys belong to roles.
+- All data is synthetic, and nothing was connected to the other members' parts.

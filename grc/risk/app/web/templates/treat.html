@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}
+{% block title %}{{ strategy|label }} risk{% endblock %}
+{% block content %}
+<h1>{{ strategy|label }}: {{ risk.title }}</h1>
+<section>
+  <form method="post" action="/ui/risks/{{ risk.risk_id }}/treat/{{ strategy }}">
+    {{ inputs(fields, form or {}) }}
+    <button>{{ 'Ask the CISO to accept' if strategy == 'accept' else 'Save treatment' }}</button>
+  </form>
+</section>
+{% if strategy == 'accept' %}<p class="note">The request stays pending until the CISO signs it.</p>{% endif %}
+{% endblock %}

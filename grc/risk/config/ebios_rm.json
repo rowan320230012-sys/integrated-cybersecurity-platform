@@ -1,0 +1,34 @@
+{
+  "id": "ebios_rm",
+  "version": "v1.0-example-grid-1",
+  "name": "Scoring based on EBIOS Risk Manager",
+  "source_status": "official source, example grid",
+  "source": {
+    "document": "ANSSI, EBIOS Risk Manager, English version 1.0, 2019",
+    "url": "https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-ebios_risk_manager-en-v1.0.pdf",
+    "sha256": "fc8b1928876ca5f196b2a315073530488bbfb5244776324793502db4ccec206b",
+    "tables": {"Severity scale": "page 26", "Likelihood scale": "page 64", "Acceptance classes": "page 72", "Risk grid": "page 73, marked EXAMPLE"}
+  },
+  "note": "Severity comes from the strategic scenario, likelihood from the operational scenario. Their position on the grid gives the risk level.",
+  "limits": "ANSSI prints the scales and the grid as the example of a biotechnology company and lets each organisation choose its own thresholds. We use the example unchanged. The method covers intentional attacks only. A French version 1.5 (2024) exists and was not used.",
+  "workflow": [
+    {"step": "Workshop 1: scope and security baseline", "here": "Asset inventory, feared event and severity"},
+    {"step": "Workshop 2: risk origins", "here": "Risk origin and target objective fields"},
+    {"step": "Workshop 3: strategic scenarios", "here": "Attack path field. The ecosystem map is not included"},
+    {"step": "Workshop 4: operational scenarios", "here": "Overall likelihood, assessed directly"},
+    {"step": "Workshop 5: risk treatment", "here": "Risk level, treatment section and residual risk"}
+  ],
+  "risk_levels": ["low", "moderate", "high"],
+  "meaning": {"low": "Acceptable as is", "moderate": "Tolerable under control", "high": "Unacceptable"},
+  "options": {
+    "severity": {"G1": "G1 Minor", "G2": "G2 Significant", "G3": "G3 Serious", "G4": "G4 Critical"},
+    "likelihood": {"V1": "V1 Rather unlikely", "V2": "V2 Likely", "V3": "V3 Very likely", "V4": "V4 Nearly certain"}
+  },
+  "likelihoods": ["V1", "V2", "V3", "V4"],
+  "grid": {
+    "G4": ["moderate", "moderate", "high", "high"],
+    "G3": ["low", "moderate", "high", "high"],
+    "G2": ["low", "low", "moderate", "high"],
+    "G1": ["low", "low", "moderate", "moderate"]
+  }
+}

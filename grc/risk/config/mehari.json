@@ -1,0 +1,74 @@
+{
+  "id": "mehari",
+  "version": "2010-tables-1",
+  "name": "Scoring based on MEHARI 2010",
+  "source_status": "official source",
+  "source": {
+    "document": "CLUSIF, MEHARI 2010: Risk analysis and treatment guide, August 2010",
+    "url": "https://clusif.fr/wp-content/uploads/2015/10/mehari-2010-risk-analysis-and-treatment-guide.pdf",
+    "sha256": "321517251aeac65ab0c060a75f297c6f0282768210a3ecae1b7beac177eab230",
+    "tables": {"STATUS-P": "Appendix 5, page 25", "STATUS-I": "Appendix 5, page 26", "Seriousness": "MEHARI 2010 Principes fondamentaux, page 28"}
+  },
+  "second_source": {
+    "document": "CLUSIF, MEHARI 2010: Principes fondamentaux et specifications fonctionnelles, January 2010",
+    "url": "https://clusif.fr/wp-content/uploads/2015/10/mehari-2010-principes-specifications.pdf",
+    "sha256": "0ecfa76ff5c1e536229ac281041572e825ba1c3bdafad0b760bd73b594526d1a"
+  },
+  "note": "Inherent: natural exposure and intrinsic impact, as if no security measure existed. Residual: four risk reduction factors lower them through CLUSIF's standard grids. The seriousness grid is used for both.",
+  "limits": "The reduction factors are chosen by a person. MEHARI's knowledge base (about 800 scenarios) and its audit questionnaires are not included. CLUSIF says every organisation should review the standard grids.",
+  "workflow": [
+    {"step": "Identify the risk scenario", "here": "Risk register, cause and criterion"},
+    {"step": "Assess intrinsic likelihood and impact", "here": "Natural exposure and intrinsic impact"},
+    {"step": "Assess the risk reduction factors", "here": "Dissuasion, prevention, confinement and palliation"},
+    {"step": "Assess residual likelihood and impact", "here": "STATUS-P and STATUS-I grids"},
+    {"step": "Evaluate the seriousness", "here": "Seriousness grid"},
+    {"step": "Treat the risk", "here": "Treatment section"}
+  ],
+  "risk_levels": ["seriousness_1", "seriousness_2", "seriousness_3", "seriousness_4"],
+  "meaning": {"seriousness_1": "Tolerated", "seriousness_2": "Tolerated", "seriousness_3": "Inadmissible: reduce by a planned date", "seriousness_4": "Unbearable: urgent measures"},
+  "options": {
+    "natural_exposure": {"1": "1 Very low", "2": "2 Low", "3": "3 Medium", "4": "4 High"},
+    "intrinsic_impact": {"1": "1 Not significant", "2": "2 Important", "3": "3 Very serious", "4": "4 Vital"},
+    "dissuasion": {"1": "1 Low or nil", "2": "2 Medium", "3": "3 High", "4": "4 Very high"},
+    "prevention": {"1": "1 Low or nil", "2": "2 Medium", "3": "3 High", "4": "4 Very high"},
+    "confinement": {"1": "1 Very low or nil", "2": "2 Medium", "3": "3 High", "4": "4 Very high"},
+    "palliation": {"1": "1 Very low or nil", "2": "2 Medium", "3": "3 High", "4": "4 Very high"}
+  },
+  "status_p": {
+    "accident": [[[1, 1, 1, 1]], [[2, 2, 2, 1]], [[3, 3, 2, 1]], [[4, 4, 2, 1]]],
+    "error": [[[1, 1, 1, 1]], [[2, 2, 2, 1]], [[3, 3, 2, 1]], [[4, 4, 2, 1]]],
+    "voluntary_action": [
+      [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],
+      [[2, 2, 2, 1], [2, 2, 2, 1], [2, 2, 1, 1], [1, 1, 1, 1]],
+      [[3, 3, 2, 1], [3, 3, 2, 1], [2, 2, 1, 1], [2, 2, 1, 1]],
+      [[4, 4, 3, 2], [4, 4, 3, 2], [3, 3, 2, 2], [2, 2, 2, 1]]
+    ]
+  },
+  "status_i": {
+    "availability": [
+      [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],
+      [[2, 2, 2, 1], [2, 2, 2, 1], [2, 2, 1, 1], [2, 2, 1, 1], [2, 2, 2, 1]],
+      [[3, 3, 2, 1], [3, 3, 2, 1], [3, 2, 2, 1], [2, 2, 1, 1], [3, 3, 2, 1]],
+      [[4, 3, 2, 1], [4, 3, 2, 1], [3, 3, 2, 1], [2, 2, 2, 1], [4, 3, 2, 1]]
+    ],
+    "integrity": [
+      [[1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1], [1, 1, 1, 1]],
+      [[2, 2, 2, 1], [2, 2, 2, 1], [2, 2, 1, 1], [1, 1, 1, 1], [2, 2, 2, 2]],
+      [[3, 3, 2, 1], [3, 3, 2, 1], [2, 2, 1, 1], [1, 1, 1, 1], [3, 3, 2, 2]],
+      [[4, 3, 2, 1], [3, 3, 2, 1], [2, 2, 2, 1], [1, 1, 1, 1], [4, 4, 4, 4]]
+    ],
+    "confidentiality": [
+      [[1], [1], [1], [1], [1]],
+      [[2], [2], [2], [2], [2]],
+      [[3], [3], [2], [2], [3]],
+      [[4], [3], [2], [2], [4]]
+    ],
+    "limitable": [
+      [[1], [1], [1], [1]],
+      [[2], [2], [2], [1]],
+      [[3], [3], [2], [1]],
+      [[4], [3], [2], [1]]
+    ]
+  },
+  "seriousness": [[1, 1, 1, 2], [1, 2, 2, 3], [2, 3, 3, 4], [2, 3, 4, 4]]
+}

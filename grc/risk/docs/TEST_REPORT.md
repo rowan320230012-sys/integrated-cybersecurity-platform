@@ -1,0 +1,40 @@
+# Test report
+
+Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 5 and 7.
+
+| Tests | Passed | Failed |
+|---|---|---|
+| Ours, no database or SQLite | 317 | 0 |
+| Ours, real PostgreSQL 16 | 225 | 0 |
+| Member 1's tests, unchanged | 20 | 0 |
+
+NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
+The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 different (CRAMM 150, OCTAVE Allegro 20, MEHARI 308, EBIOS RM 16). CRAMM was compared with the paper, not with an official manual. The MEHARI, EBIOS and OCTAVE scale descriptions were read by hand.
+
+| Requirement | Test file |
+|---|---|
+| M10-01, NIST part | `test_nist.py`, `test_assessments_api.py` |
+| M10-01, other methods | `test_methods.py`, `test_methods_api.py` |
+| M10-02 | `test_threat_model.py`, `test_methods_api.py` |
+| M10-04, patching | `test_patches_api.py` |
+| M10-03 | `test_findings_api.py` |
+| M10-04, containment part | `test_incidents_api.py` |
+| M11-01, M11-03 | `test_treatments.py` |
+| M12-01 | `test_bia.py` |
+| Risk register, roles, audit log | `test_risks_api.py` |
+| Screens and sign-in | `test_pages.py` |
+| Migrations | `test_migrations.py` |
+| Shared sample files | `test_fixtures.py` |
+
+## Bugs found by review and fixed
+With a database from before the newest migration, `/health` said `ok` and a finding failed with a 500. Now both answer 503 with the command to run, and the start-up log says it too. Covered by `test_an_old_database_is_reported_and_not_a_500`.
+
+A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
+
+## Not tested
+- Docker: not installed on this laptop.
+- Messages from the live M01 server: integration has not started. Only the sample files and changed copies of them were used.
+- GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
+- Load and performance.
+
+To repeat: `.venv\Scripts\python.exe -m pytest grc/risk/tests -q` from the repository root. Update the numbers above after each stage.

@@ -1,0 +1,25 @@
+:root { --ink:#1b2733; --soft:#5a6875; --line:#d5dce3; --paper:#fff; --back:#f3f5f7; --main:#164b73; }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.5 "Segoe UI",system-ui,sans-serif; color:var(--ink); background:var(--back); }
+header { background:var(--main); color:#fff; padding:.6rem 1.5rem; display:flex; gap:1.25rem; align-items:center; flex-wrap:wrap; }
+header a { color:#fff; text-decoration:none; } header a:hover { text-decoration:underline; }
+header form { margin-left:auto; display:flex; gap:.75rem; align-items:center; }
+main { max-width:72rem; margin:1.5rem auto; padding:0 1.5rem; }
+h1 { font-size:1.6rem; margin:0 0 1rem; } h2 { font-size:1.15rem; margin:0 0 .75rem; }
+section { background:var(--paper); border:1px solid var(--line); border-radius:6px; padding:1.25rem; margin-bottom:1.25rem; overflow-x:auto; }
+table { border-collapse:collapse; width:100%; } th,td { text-align:left; padding:.5rem .75rem; border-bottom:1px solid var(--line); vertical-align:top; }
+th { color:var(--soft); font-weight:600; font-size:.875rem; }
+label { display:block; font-weight:600; margin-bottom:.9rem; }
+input,select,textarea { display:block; width:100%; max-width:36rem; margin-top:.25rem; padding:.5rem; font:inherit; border:1px solid #93a1ae; border-radius:4px; background:#fff; }
+button,.button { display:inline-block; font:inherit; font-weight:600; padding:.45rem 1rem; border:0; border-radius:4px; background:var(--main); color:#fff; cursor:pointer; text-decoration:none; }
+header button { background:transparent; border:1px solid #fff; padding:.2rem .7rem; }
+:focus-visible { outline:3px solid #e08a00; outline-offset:2px; }
+.level { display:inline-block; padding:.1rem .6rem; border-radius:4px; font-weight:600; white-space:nowrap; background:#e6eaee; }
+.very_low,.pool_4,.seriousness_1,.measure_of_risk_1,.measure_of_risk_2 { background:#d9ecdf; } .low,.seriousness_2,.measure_of_risk_3 { background:#e4efc9; } .moderate,.pool_3,.measure_of_risk_4 { background:#fbe6a2; }
+.high,.pool_2,.seriousness_3,.measure_of_risk_5,.measure_of_risk_6 { background:#f6b98a; } .very_high,.pool_1,.seriousness_4,.measure_of_risk_7 { background:#a4262c; color:#fff; }
+.change { font-size:1.35rem; display:flex; gap:.75rem; align-items:center; flex-wrap:wrap; }
+.note { color:var(--soft); } .error { background:#fbe3e4; border:1px solid #a4262c; border-radius:4px; padding:.75rem; }
+.top { display:flex; justify-content:space-between; align-items:start; gap:1rem; flex-wrap:wrap; }
+.hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+article { border-top:1px solid var(--line); padding:.25rem 0 .75rem; }
+h3 { font-size:1rem; margin:1rem 0 .25rem; } details { margin:.35rem 0; } summary { cursor:pointer; }

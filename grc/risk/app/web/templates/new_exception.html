@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}
+{% set form = form or {} %}
+{% block title %}Policy exception{% endblock %}
+{% block content %}
+<h1>Ask for a policy exception</h1>
+<section>
+  <form method="post" action="/ui/exceptions/new">
+    <label>Asset
+      <select name="asset_id" required><option value="">Choose an asset</option>
+      {% for a in assets %}<option value="{{ a.asset_id }}"{% if form.asset_id == a.asset_id|string %} selected{% endif %}>{{ a.hostname }}</option>{% endfor %}</select></label>
+    {{ inputs(fields, form) }}
+    <button>Ask the CISO</button>
+  </form>
+</section>
+{% endblock %}

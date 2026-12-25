@@ -1,0 +1,178 @@
+# GRC Risk (Member 5): M10, M11, M12
+
+**Status: stages 1 to 5 and 7 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
+Patch results are recorded by hand, because the shared incident format has none. The optimizer does **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+
+Runs standalone from the files in `fixtures/` and never calls the M01 server.
+All data is synthetic (SRS A-01).
+
+| Path | Content |
+|---|---|
+| `app/main.py`, `app/config.py` | FastAPI app and settings |
+| `app/api/` | Endpoints |
+| `app/web/` | Screens (Jinja2) and browser sign-in |
+| `app/services/` | Rules, and saving a change with its audit row |
+| `app/domain/methodologies/` | Six scoring methods: calculation only, no database |
+| `app/domain/threat_model.py` | STRIDE and SPOF from the asset graph |
+| `config/` | Method tables with their source |
+| `app/db/` | SQLAlchemy models and session |
+| `app/schemas/` | Pydantic input and output |
+| `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
+| `migrations/` | Alembic database migrations |
+| `scripts/local_postgres.py` | Local PostgreSQL without Docker |
+| `docs/` | RTM, checklist, open questions, fixture review, ADRs, database, test report, defense notes, `openapi.json` |
+
+## Set up once
+From the repository root, in PowerShell:
+
+```
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r grc/risk/requirements-dev.txt
+.venv\Scripts\python.exe scripts/make_env.py
+.venv\Scripts\python.exe -m grc.risk.scripts.make_signing_key
+```
+
+`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`. The last command adds `GRC_SIGNING_KEY` for sealing CISO decisions. Keep it: without it, earlier seals cannot be checked.
+
+## Run
+**Terminal 1**, leave it open:
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/local_postgres.py
+```
+
+**Terminal 2:** paste the `$env:GRC_DATABASE_URL = ...` line that terminal 1 printed (the port changes at every start), then:
+
+```
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+Run the `alembic` line again after every update of the code. If you forget it, the service answers 503 and says so.
+
+Open http://127.0.0.1:8005 and sign in with your `GRC_API_KEY`. The screens work with the network off.
+The API page, http://127.0.0.1:8005/docs, needs the internet because FastAPI loads its design from there. Press **Authorize** and paste the same key.
+Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Database reachable and at the newest migration? No key needed |
+| `GET /api/v1/assets` | The shared assets, from `fixtures/assets.json` |
+| `POST /api/v1/risks` | Create a risk register entry |
+| `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |
+| `GET /api/v1/methodologies` | Methods with their tables, weights, steps and source |
+| `GET /api/v1/threat-models`, `GET /api/v1/threat-models/spof` | STRIDE categories and possible single points of failure |
+| `POST /api/v1/risks/{risk_id}/recalculate` | Assess a risk; adds a history row |
+| `GET /api/v1/risks/{risk_id}/history` | All assessments, newest first |
+| `POST /webhooks/finding` | Receive a verified finding. Key: `GRC_WEBHOOK_KEY` if set, or `ADMIN_API_KEY` for a demo |
+| `GET /api/v1/findings?unlinked=true` | Findings that match no risk and need a person |
+| `POST /api/v1/risks/{risk_id}/findings` | Link a finding by hand |
+| `POST /api/v1/findings/{finding_id}/patch` | Record the retest of a patched finding: `verified` or `failed` |
+| `POST /webhooks/incident` | Receive an incident or its update. Same keys as for findings |
+| `GET /api/v1/incidents?unlinked=true` | Incidents that match no risk and need a person |
+| `POST /api/v1/risks/{risk_id}/incidents` | Link an incident by hand |
+| `POST /api/v1/bia/assess` | Save recovery times; refused if RTO + WRT > MTD |
+| `GET /api/v1/bia`, `GET /api/v1/bia/{asset_id}/history` | Times in use for every asset, and earlier ones |
+| `POST /api/v1/risks/{risk_id}/treatments`, `GET` the same | Mitigate, transfer, avoid or accept |
+| `POST /api/v1/treatments/{treatment_id}/status` | Start, complete or cancel; not for accept |
+| `POST /api/v1/policy-exceptions` | Ask for a policy exception |
+| `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
+| `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
+| `GET /api/v1/audit-log` | Who did what |
+
+## The six methods (M10-01)
+Each method has its own inputs, its own table and its own scale. Levels of different methods cannot be compared, and changing the method adds a new history row.
+
+| Method | How the level is found | Where the table comes from |
+|---|---|---|
+| NIST SP 800-30 | Two lookups, G-5 then I-2 | Official document |
+| ISO/IEC 27005 | The ISO process, then an evaluation against an acceptance limit | Process from ISO's public preview. **The criteria are ours:** NIST Table I-2 and the limit Low |
+| OCTAVE Allegro | Sum of rank x impact value, then score and probability give a pool | Official report; the ranks and the matrix are its printed examples |
+| CRAMM | One lookup: asset value, threat, vulnerability | **A research paper, not the manual**, which is not public. Another paper prints a different matrix |
+| MEHARI 2010 | Seriousness grid; residual risk first goes through the STATUS-P and STATUS-I grids | Official documents |
+| EBIOS Risk Manager | Position on a severity and likelihood grid | Official guide, printed as an example |
+
+These are scoring steps, not certified use of the methods. The Methods page shows every table, the steps we cover and the limits. To compare 494 entries with the source PDFs (not in this repository; the addresses are in `config/`):
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/verify_method_tables.py folder\with\the\pdfs
+```
+
+## STRIDE and SPOF (M10-02)
+Fixed rules, no AI model (Q5). STRIDE follows Microsoft's "STRIDE per element"; which asset counts as which element is a team assumption in `config/stride.json`. Every asset that another asset needs is a **possible** SPOF, because the asset file does not say whether a standby exists. A person decides what becomes a risk.
+
+## How the NIST-based level is found
+1. A person chooses three levels and writes the reason.
+2. Table G-5: likelihood of initiation or occurrence x likelihood of adverse impact = overall likelihood.
+3. Table I-2: overall likelihood x impact = level of risk.
+
+This is the scoring step only, not the full NIST process. NIST defines no numeric weights here, so none are shown. To compare our tables with the official PDF:
+
+```
+.venv\Scripts\python.exe grc/risk/scripts/verify_nist_tables.py path\to\nistspecialpublication800-30r1.pdf
+```
+
+## How a finding raises the risk (M10-03)
+Our own rule (team assumption, in `config/evidence_rules.json`), not from the SRS or NIST:
+
+1. The finding is linked to risks on the same asset with the same STRIDE category.
+2. *Likelihood of adverse impact* becomes Very High, because the exploit was proven. The other two inputs stay.
+3. The level is looked up again and saved as a new history row that names the finding.
+
+That is the NIST rule. Every other method has the same idea on its own input, in the same file (Q14).
+
+An identical repeat changes nothing. A risk already at its highest level stays there, and the finding is kept as evidence.
+
+To try it: on the screens, add a risk on `web-portal-01` with stride `information_disclosure`, assess it, then run:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.send_sample_finding
+```
+
+Open the risk again to see the level before and now.
+
+## How a containment lowers residual risk (M10-04)
+Also our own rule (team assumption, same file):
+
+1. The incident is linked to risks on the same asset that have a linked finding with the same MITRE ATT&CK ID.
+2. If the containment status is `executed`, *likelihood of initiation or occurrence* goes down one level, for residual risk only. Several containments still count once.
+3. Inherent risk never goes down, because the weakness is still there until it is patched.
+
+If the status later changes to `failed`, or a linked finding with the same ATT&CK ID is detected after the containment, residual risk goes back up. A late older version of an incident is ignored when it lacks a time that we already have. Other late versions cannot be recognised without an `updated_at` from M01 (Q9). Depending on the tables, one step may not change the final level.
+
+After the finding above, run:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.send_sample_incident
+```
+
+## How a patch lowers residual risk (M10-04)
+Also our own rule (team assumption, approved by Member 5, Q15):
+
+1. A CISO or admin records the retest of a finding: result, time and evidence, on the risk page or through the API.
+2. A `verified` finding no longer raises **residual** risk. If every linked finding is patched, residual risk starts again from the levels a person chose. One open finding keeps it raised.
+3. Inherent risk stays. If a later retest fails, or a new finding arrives, residual risk goes up again.
+
+No amount is invented: the patch only removes what the finding added. The two sample findings describe the same weakness under two IDs, so each one needs its own retest.
+
+## Recovery times (M12-01)
+The rule comes from the SRS: **RTO + WRT <= MTD**. Equal is accepted, one minute more is refused. RPO is stored and shown, but never added. Assets start with the times in `fixtures/assets.json`; a saved BIA replaces them here and does not change that file.
+
+## Treatments and CISO approval (M11-01, M11-03)
+Every risk can be mitigated, transferred, avoided or accepted. An acceptance or a policy exception stays `PENDING_CISO_APPROVAL` until the CISO records a name and a reason. The decision is sealed (HMAC-SHA256), so a later change in the database is shown and the decision is no longer in force. It is **not a personal signature**: the CISO key belongs to a role and the name is typed.
+
+The required fields, the end date and the states of the other three strategies are our own choice. Treatments do not change the risk level (Q13).
+
+## Test
+```
+.venv\Scripts\python.exe -m pytest grc/risk/tests -q
+```
+
+Each database test runs on SQLite **and** on a real temporary PostgreSQL.
+The repository's automatic check runs only `tests/`, so it does **not** run these tests. Last results: `docs/TEST_REPORT.md`.
+
+After changing an endpoint, update the saved API description:
+
+```
+.venv\Scripts\python.exe -m grc.risk.scripts.export_openapi
+```
