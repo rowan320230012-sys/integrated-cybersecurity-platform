@@ -13,7 +13,8 @@ _connect = socket.socket.connect
 def isolated(tmp_path, monkeypatch):
     """Every test gets an empty database, no AI, and no network."""
     monkeypatch.setenv("COMPLIANCE_DB", str(tmp_path / "test.db"))
-    monkeypatch.delenv("OLLAMA_MODEL", raising=False)
+    for name in ("OLLAMA_MODEL", "RISK_URL", "GRC_COMPLIANCE_KEY"):  # not even from a local .env
+        monkeypatch.delenv(name, raising=False)
 
     def local_only(sock, address):
         if isinstance(address, tuple) and address[0] not in ("127.0.0.1", "::1", "localhost"):

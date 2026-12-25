@@ -38,11 +38,14 @@ FACETS = {  # id: (topic, plain requirement, procedure step)
 }
 
 _AUTH = r"(authority|regulator|cent(er|re)\b|commission|central bank|CERT|مركز)"
+_TELL_AR = r"إبلاغ|ابلاغ|[إا]خطار|[يت]خطر|[يت]بلغ"
+_BREACH_AR = r"خرق|انتهاك|تسريب|تسرب"
 PATTERNS = [
-    ("access.least_privilege", r"least privilege|need[- ]to[- ]know|(restrict|limit)\w* access|access (must|shall) be (restricted|limited)"),
-    ("access.mfa", r"multi[- ]?factor|two[- ]factor|\bMFA\b"),
-    ("crypto.rest", r"encrypt", r"at rest|stored|storage|database|backup"),
-    ("crypto.transit", r"encrypt|cryptograph|\bTLS\b", r"transit|transmi|network"),
+    ("access.least_privilege", r"least privilege|need[- ]to[- ]know|(restrict|limit)\w* access|access (must|shall) be (restricted|limited)"
+                               r"|(تقييد|تقصر|قصر|تحديد) (الوصول|صلاحيات)|أقل (قدر من )?الصلاحيات"),
+    ("access.mfa", r"multi[- ]?factor|two[- ]factor|\bMFA\b|المصادقة (متعددة|الثنائية)"),
+    ("crypto.rest", r"encrypt|تشفير|مشفر", r"at rest|stored|storage|database|backup|مخزن|تخزين|قواعد البيانات|النسخ الاحتياطي"),
+    ("crypto.transit", r"encrypt|cryptograph|\bTLS\b|تشفير|مشفر", r"transit|transmi|network|(أثناء|عند) (النقل|نقل|الإرسال|إرسال)|شبك"),
     ("log.retain", r"\b(logs?|audit (records?|trails?))\b", r"retain|retention|kept|keep|preserve"),
     ("log.record", r"\b(logs?|logging|audit trails?)\b", r"record|enable|generate|maintain|produce"),
     ("log.review", r"\b(logs?|audit records?)\b", r"review|analy[sz]|monitor"),
@@ -56,15 +59,16 @@ PATTERNS = [
      r"^(?!.*(\blogs?\b|audit (record|trail)|(no|not) longer than|not exceed|at most))"
      r".*(\b(records?|transactions?|invoices?|accounts?|books|documents?)\b|سجلات|مستندات|دفاتر)",
      r"\b(years?|months?|days?)\b|retention period|سنوات|سنة|سنين"),
-    ("incident.plan", r"incident (response|management) (plan|procedure)"),
-    ("incident.notify_authority", r"notif|report|إبلاغ|اخطار|إخطار", r"breach|incident|خرق|انتهاك", _AUTH),
-    ("incident.72h", r"breach|incident|خرق", r"72[- ]?(hours?|ساعة)|seventy[- ]two"),
-    ("incident.notify_subject", r"notif|inform|communicat", r"breach|incident", r"customers?|data subjects?|affected (persons?|individuals?)"),
-    ("test.pentest", r"penetration test"),
+    ("incident.plan", r"incident (response|management) (plan|procedure)|خطة (ل)?(الاستجابة|استجابة|التعامل مع) "),
+    ("incident.notify_authority", _TELL_AR + r"|notif|report", r"breach|incident|" + _BREACH_AR, _AUTH),
+    ("incident.72h", r"breach|incident|" + _BREACH_AR, r"(72|٧٢)[- ]?(hours?|ساعة)|seventy[- ]two|اثنتين وسبعين ساعة"),
+    ("incident.notify_subject", _TELL_AR + r"|notif|inform|communicat", r"breach|incident|" + _BREACH_AR,
+     r"customers?|data subjects?|affected (persons?|individuals?)|(الشخص|الأشخاص) المعني|(صاحب|أصحاب) البيانات|المتضرر|العملاء"),
+    ("test.pentest", r"penetration test|اختبار(ات)? (ال)?اختراق"),
     ("test.security", r"(security|vulnerability) (test|assessment)|test\w* .{0,30}security"),
     ("vuln.manage", r"vulnerabilit", r"patch|remediat|treat|manage|identif"),
     ("dev.secure", r"secure (coding|development)|injection|input validation"),
-    ("risk.assess", r"risk assessment|assess\w* .{0,20}risks?"),
+    ("risk.assess", r"risk assessment|assess\w* .{0,20}risks?|تقييم (ال)?مخاطر"),
     ("ai.oversight", r"human (oversight|approval|review|in the loop)"),
     ("ai.impact", r"\bAI\b|artificial intelligence", r"impact assess"),
     ("ai.monitor", r"\bAI\b|artificial intelligence|model", r"monitor"),
@@ -74,12 +78,12 @@ PATTERNS = [
 _ANY = re.IGNORECASE
 # "is not required to": there is no duty at all
 _EXEMPT = re.compile(r"\b(?:(?:shall|must|may|is|are|will)\s+not\s+(?:be\s+)?(?:required|obliged|obligated)|need\s+not"
-                     r"|no\s+(?:obligation|duty|need)|exempt(?:ed)?)\b|لا يلتزم|لا يشترط|لا يجب", _ANY)
+                     r"|no\s+(?:obligation|duty|need)|exempt(?:ed)?)\b|لا [يت]لتزم|لا [يت]شترط|لا يجب", _ANY)
 # "must not": the opposite is the duty. "not only", "not later than" and "not fail to"
 # are ordinary duties.
 _FORBID = re.compile(r"\b(?:shall|must|may|should|will)\s+not\b(?!\s+(?:only|later\s+than|(?:be\s+)?(?:fail|neglect|omit)))"
                      r"|\bcannot\b|^\s*no\s+(?:\w+\s+){1,4}?(?:shall|must|may)\b|\b(?:is|are)\s+not\s+(?:permitted|allowed)\b"
-                     r"|لا يجوز|يحظر", _ANY)
+                     r"|لا [يت]جوز|[يت]حظر|يجب (?:ألا|الا|عدم)|[يت]لتزم\w*(?: [\u0621-\u064A]+){0,3} بعدم", _ANY)
 _PROHIBITED = re.compile(r"\b(?:prohibited|forbidden)\b", _ANY)  # also negates the words before it
 _EXCEPT = re.compile(r"\b(?:without|unless|except|until)\b|إلا|بدون|دون|بغير", _ANY)
 _NEXT_DUTY = re.compile(r";|\bbut\b|,\s*(?:shall|must)\b(?!\s+not)|\band\b(?=[^;]{0,60}\b(?:shall|must)\b(?!\s+not))", _ANY)

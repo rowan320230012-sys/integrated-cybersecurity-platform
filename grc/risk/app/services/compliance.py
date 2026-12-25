@@ -3,16 +3,21 @@
 A person links a control to a risk. Neither the link nor the state of a control changes a risk
 level: the SRS gives no rule for that (Q21).
 """
+import re
 from collections import defaultdict
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from grc.risk.app.db.models import AuditLog, ComplianceExportRecord, FindingRecord, RiskControl, RiskFinding
+from grc.risk.app.db.models import (Approval, AuditLog, ComplianceExportRecord, FindingRecord,
+                                    IncidentRecord, Risk, RiskControl, RiskFinding, Treatment, utc_now)
+from grc.risk.app.domain.breach import REGIMES
+from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.compliance import (ComplianceExport, ComplianceRead, ControlRead,
-                                             RiskControlRead)
-from grc.risk.app.services import assessments
+                                             HandedException, HandedFinding, HandedRisk,
+                                             RiskControlRead, RiskExport)
+from grc.risk.app.services import approvals, assessments
 from grc.risk.app.services.history import save
 from grc.risk.app.services.risk_register import get_risk
 from shared.services.errors import ApiError
@@ -67,6 +72,46 @@ def suggestions(session: Session, risk_id: UUID, now: ComplianceRead | None) -> 
         select(FindingRecord.finding_id).join(RiskFinding).where(RiskFinding.risk_id == risk_id))}
     return [c for c in now.controls if risk_id not in c.risk_ids
             and any(e.type == "Red finding" and e.id.lower() in proven for e in c.evidence)]
+
+
+def for_duty(now: ComplianceRead | None, regime: str, source: str) -> list[ControlRead]:
+    """The controls behind a breach notice: those that serve the article our rule names."""
+    article = re.search(r"Article (\d+)", source)
+    if now is None or article is None:
+        return []
+    wanted = f"{REGIMES[regime].standard} Art. {article[1]}"
+    return [c for c in now.controls if wanted in c.clauses]
+
+
+def policy_ids(now: ComplianceRead | None) -> list[str]:
+    return sorted({d.policy for c in now.controls for d in c.documents}) if now else []
+
+
+def handover(session: Session) -> RiskExport:
+    """Facts only. The compliance part decides what they mean for its controls."""
+    controls, plans = defaultdict(list), defaultdict(list)
+    for row in session.scalars(select(RiskControl).order_by(RiskControl.control_id)):
+        controls[row.risk_id].append(row.control_id)
+    for row in session.scalars(select(Treatment).order_by(Treatment.created_at, Treatment.treatment_id)):
+        plans[row.risk_id].append({"strategy": row.strategy, "state": row.state})
+    signed = (approvals.view(session, row) for row in session.scalars(select(Approval).where(
+        Approval.kind == "policy_exception", Approval.status == "APPROVED")
+        .order_by(Approval.requested_at, Approval.approval_id)))
+    hosts = load_assets()
+    return RiskExport(
+        generated_at=utc_now(),
+        findings=[HandedFinding(finding=row.data, patch_status=row.patch_status)
+                  for row in session.scalars(select(FindingRecord).order_by(FindingRecord.finding_id))],
+        incidents=[row.data for row in session.scalars(
+            select(IncidentRecord).order_by(IncidentRecord.incident_id))],
+        risks=[HandedRisk(risk_id=r.risk_id, title=r.title, hostname=hosts[r.asset_id].hostname,
+                          method=r.method, inherent_level=r.inherent_level,
+                          residual_level=r.residual_level, control_ids=controls[r.risk_id],
+                          treatments=plans[r.risk_id])
+               for r in session.scalars(select(Risk).order_by(Risk.created_at, Risk.risk_id))],
+        policy_exceptions=[HandedException(policy=a.request["policy"], valid_until=a.request["valid_until"],
+                                           hostname=hosts[a.asset_id].hostname)
+                           for a in signed if a.in_force])
 
 
 def link(session: Session, risk_id: UUID, control_id: str, role: str, request_id: str) -> None:

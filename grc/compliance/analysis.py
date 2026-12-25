@@ -4,7 +4,7 @@ from itertools import product
 
 from grc.compliance import inputs, store
 from grc.compliance.facets import FACETS, plain
-from grc.compliance.mapping import cite, periods, strictest, unmet_limit
+from grc.compliance.mapping import cite, compare, periods, strictest, unmet_limit
 
 # Which requirement a successful attack shows to be failing. Unknown CWE -> manual review.
 CWE_FACETS = {
@@ -21,8 +21,39 @@ ASSET_STANDARDS = {"ISO27001", "ISO42001", "GDPR", "PCI-DSS", "EGYPT-PDPL"}
 
 
 def controls() -> list[dict]:
-    """The company's controls (mock data we invented for the fictional company)."""
-    return json.loads((store.HERE / "data" / "controls.json").read_text(encoding="utf-8"))
+    """The company's controls (mock data we invented for the fictional company), with the
+    newest state a person recorded on the Gaps page."""
+    log, out = store.control_log(), []
+    for c in json.loads((store.HERE / "data" / "controls.json").read_text(encoding="utf-8")):
+        changes = log.get(c["control_id"], [])
+        if changes:
+            c = {**c, "status": changes[-1]["status"], "note": changes[-1]["note"]}
+        out.append({**c, "changes": changes})
+    return out
+
+
+def set_control(control_id: str, status: str, reviewer: str, note: str) -> None:
+    if control_id not in {c["control_id"] for c in controls()}:
+        raise ValueError("unknown control")
+    store.set_control(control_id, status, reviewer, note)
+
+
+def decide(item: str, status: str, reviewer: str, note: str) -> None:
+    """Save a decision, but only about a mapping or a conflict that exists."""
+    if item.startswith("conflict:"):
+        known, allowed = any(c["id"] == item for c in conflicts()), ("resolved",)
+    else:
+        allowed = ("approved", "rejected")
+        pair = [store.clause(i) for i in item.removeprefix("ai:").split("|")]
+        known = len(pair) == 2 and all(pair) and pair[0]["framework"] != pair[1]["framework"]
+        if known:
+            known = store.ai_mapping(item) if item.startswith("ai:") else (
+                (found := compare(*pair)) is not None and found["id"] == item)
+    if not known:
+        raise ValueError("there is no such mapping or conflict")
+    if status not in allowed:
+        raise ValueError("this decision does not fit this item")
+    store.review(item, status, reviewer, note)
 
 
 def drift() -> list[dict]:
@@ -35,13 +66,15 @@ def drift() -> list[dict]:
                     "controls": [c for c in controls() if facets & set(c["covers"])],
                     "clauses": [c for c in store.clauses() if c["framework"] in applicable
                                 and facets & set(c["facets"])],
-                    "manual_review": not facets})
+                    "manual_review": not facets,
+                    "fixed": f["patch_status"] == "verified"})
     return out
 
 
 def control_states() -> dict[str, str]:
     """implemented / partial / missing as declared, or 'drifted' when an attack proved otherwise."""
-    drifted = {c["control_id"] for d in drift() for c in d["controls"]}
+    # a finding whose patch passed its retest no longer proves the control wrong
+    drifted = {c["control_id"] for d in drift() if not d["fixed"] for c in d["controls"]}
     return {c["control_id"]: "drifted" if c["control_id"] in drifted and c["status"] != "missing"
             else c["status"] for c in controls()}
 
@@ -139,15 +172,17 @@ def trace(control_id: str) -> dict | None:
         for req, step in zip(p["standard"]["requirements"], p["procedure"]["steps"]):
             if req["facet"] in covers:
                 documents.append({"policy": p["policy"]["id"], "standard": req["id"], "sop": step["id"]})
+    risks, source = inputs.risks()
     found = [d["finding"] for d in drift() if control_id in {c["control_id"] for c in d["controls"]}]
     hits = {(f["asset_id"], f["mitre_attack_id"]) for f in found}  # same asset AND same technique
-    evidence = [{"type": "Red finding", "id": f["finding_id"], "title": f["title"], "source": f["source"]} for f in found]
+    evidence = [{"type": "Red finding", "id": f["finding_id"], "title": f["title"], "source": f["source"],
+                 "patched": f["patch_status"] == "verified"} for f in found]
     evidence += [{"type": "Blue incident", "id": i["incident_id"], "title": i["alert_type"], "source": i["source"]}
                  for i in inputs.incidents() if (i["asset_id"], i["mitre_attack_id"]) in hits]
     return {"control": control, "state": control_states()[control_id],
             "clauses": [{"id": c["id"], "citation": cite(c)} for c in store.clauses() if covers & set(c["facets"])],
             "documents": documents, "evidence": evidence,
-            "risk_item": {"risk_id": f"RISK-{control_id}", "status": "proposed ID, to agree with Member 5"}}
+            "risk_items": [r for r in risks if control_id in r["control_ids"]], "risk_source": source}
 
 
 def export() -> dict:
@@ -155,7 +190,8 @@ def export() -> dict:
     states = control_states()
     return {"schema": "compliance-export/0.1 (proposed, not agreed)", "generated_at": store.now(),
             "controls": [{**c, "state": states[c["control_id"]]} for c in controls()],
-            "gaps": [{"framework": f, "citation": cite(g["clause"]), "requirement": g["requirement"], "state": g["state"]}
+            "gaps": [{"framework": f, "citation": cite(g["clause"]), "requirement": g["requirement"], "state": g["state"],
+                      "control_ids": [c["control_id"] for c in controls() if g["facet"] in c["covers"]]}
                      for f in store.frameworks() for g in gaps(f)],
             "traces": [trace(c["control_id"]) for c in controls()]}
 

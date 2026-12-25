@@ -1,5 +1,6 @@
 """M08-04: inventory of AI models with ISO 42001 / PDPL / GDPR checks."""
 import json
+import re
 
 from grc.compliance import store
 
@@ -10,11 +11,13 @@ REQUIRED = {
     "privacy_basis": "no PDPL/GDPR basis or statement",
     "owner": "no accountable owner",
 }
+_EMPTY = re.compile(r"[\W_]*(?:n\W?a|none|no|nothing|not applicable|unknown|tbd|todo|pending|لا يوجد|لا)?[\W_]*", re.IGNORECASE)
 FIELDS = ["model_id", "name", "team", "purpose", "status", *REQUIRED]
 
 
 def check(model: dict) -> list[str]:
-    return [problem for field, problem in REQUIRED.items() if not str(model.get(field, "")).strip()]
+    """"none" or "N/A" is not a description of a control, so it counts as missing."""
+    return [problem for field, problem in REQUIRED.items() if _EMPTY.fullmatch(str(model.get(field) or ""))]
 
 
 def models() -> list[dict]:

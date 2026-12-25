@@ -5,7 +5,7 @@
 <select name="relation"><option value="">any relationship</option>{% for r in relations[:3] %}<option {{ "selected" if r==relation }}>{{ r }}</option>{% endfor %}</select><button>Show</button></form>
 {% for m in items %}<div class="card"><b>{{ cite(m.a) }} ↔ {{ cite(m.b) }}</b> <span class="tag">{{ m.relation }}</span> <span class="tag {{ m.review.status }}">{{ m.review.status }}</span> <small>{{ m.source }}</small>
 <p>{{ m.rationale }}</p><div class="two"><div><small>{{ cite(m.a) }}</small>{% for e in m.evidence_a %}<blockquote dir="auto">{{ e }}</blockquote>{% endfor %}</div><div><small>{{ cite(m.b) }}</small>{% for e in m.evidence_b %}<blockquote dir="auto">{{ e }}</blockquote>{% endfor %}</div></div>
-{% if m.review.reviewer %}<small>{{ m.review.reviewer }}, {{ m.review.at }}: {{ m.review.note }}</small>{% endif %}
+{% if m.review.reviewer %}<small>{{ m.review.reviewer }}, {{ m.review.at }}: {{ m.review.note }}</small>{% for h in m.review.earlier|reverse %}<br><small>Earlier: {{ h.status }}, {{ h.reviewer }}, {{ h.at }}: {{ h.note }}</small>{% endfor %}{% endif %}
 <form method="post" action="/review"><input type="hidden" name="item" value="{{ m.id }}"><input type="hidden" name="return_to" value="/mappings?a={{ a|urlencode }}&b={{ b|urlencode }}">
 <input name="reviewer" placeholder="your name" required><input name="note" placeholder="reason" required size="40"><button name="status" value="approved">Approve</button><button name="status" value="rejected">Reject</button></form></div>
 {% else %}<p>No shared requirements between these two in the knowledge base.</p>{% endfor %}

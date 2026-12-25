@@ -12,6 +12,9 @@ CREATE TABLE IF NOT EXISTS documents(doc_id TEXT PRIMARY KEY, name TEXT, framewo
 CREATE TABLE IF NOT EXISTS clauses(id TEXT PRIMARY KEY, doc_id TEXT, data TEXT);
 CREATE VIRTUAL TABLE IF NOT EXISTS clause_fts USING fts5(id UNINDEXED, body);
 CREATE TABLE IF NOT EXISTS reviews(item TEXT PRIMARY KEY, status TEXT, reviewer TEXT, note TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS review_log(item TEXT, status TEXT, reviewer TEXT, note TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS control_log(control_id TEXT, status TEXT, reviewer TEXT, note TEXT, at TEXT);
+CREATE TABLE IF NOT EXISTS risk_export(id INTEGER PRIMARY KEY CHECK(id=1), source TEXT, at TEXT, data TEXT);
 CREATE TABLE IF NOT EXISTS ai_mappings(id TEXT PRIMARY KEY, data TEXT);
 CREATE TABLE IF NOT EXISTS ai_models(model_id TEXT PRIMARY KEY, data TEXT);
 """
@@ -116,12 +119,63 @@ def review(item: str, status: str, reviewer: str, note: str) -> None:
         raise ValueError("unknown status")
     if not reviewer.strip() or not note.strip():
         raise ValueError("reviewer name and reason are required")
+    row = (item, status, reviewer.strip()[:100], note.strip()[:1000], now())
     with connect() as con:
-        con.execute("INSERT OR REPLACE INTO reviews VALUES(?,?,?,?,?)",
-                    (item, status, reviewer.strip(), note.strip(), now()))
+        # a decision saved before the log existed is copied first, so it is not lost
+        con.execute("INSERT INTO review_log SELECT * FROM reviews WHERE item=? "
+                    "AND NOT EXISTS (SELECT 1 FROM review_log WHERE item=?)", (item, item))
+        con.execute("INSERT INTO review_log VALUES(?,?,?,?,?)", row)
+        con.execute("INSERT OR REPLACE INTO reviews VALUES(?,?,?,?,?)", row)
+
+
+def _entries(con, query: str) -> dict[str, list[dict]]:
+    out = {}
+    for item, *rest in con.execute(query):
+        out.setdefault(item, []).append(dict(zip(("status", "reviewer", "note", "at"), rest)))
+    return out
 
 
 def reviews() -> dict[str, dict]:
+    """The newest decision of every item, with the ones before it under `earlier`."""
     with connect() as con:
-        return {r[0]: dict(zip(("status", "reviewer", "note", "at"), r[1:]))
-                for r in con.execute("SELECT * FROM reviews")}
+        newest = _entries(con, "SELECT * FROM reviews")
+        log = _entries(con, "SELECT * FROM review_log ORDER BY rowid")
+    return {item: {**rows[0], "earlier": log.get(item, [])[:-1]} for item, rows in newest.items()}
+
+
+def ai_mapping(item: str) -> bool:
+    with connect() as con:
+        return con.execute("SELECT 1 FROM ai_mappings WHERE id=?", (item,)).fetchone() is not None
+
+
+def set_control(control_id: str, status: str, reviewer: str, note: str) -> None:
+    """A new state of a company control. Earlier states stay in the log."""
+    if status not in ("implemented", "partial", "missing"):
+        raise ValueError("unknown status")
+    if not reviewer.strip() or not note.strip():
+        raise ValueError("your name and a reason are required")
+    with connect() as con:
+        con.execute("INSERT INTO control_log VALUES(?,?,?,?,?)",
+                    (control_id, status, reviewer.strip()[:100], note.strip()[:1000], now()))
+
+
+def control_log() -> dict[str, list[dict]]:
+    with connect() as con:
+        return _entries(con, "SELECT * FROM control_log ORDER BY rowid")
+
+
+def save_risk_export(source: str, data: dict) -> None:
+    with connect() as con:
+        con.execute("INSERT OR REPLACE INTO risk_export VALUES(1,?,?,?)",
+                    (source, now(), json.dumps(data, ensure_ascii=False)))
+
+
+def risk_export() -> dict | None:
+    with connect() as con:
+        row = con.execute("SELECT source, at, data FROM risk_export").fetchone()
+    return {"source": row[0], "at": row[1], "data": json.loads(row[2])} if row else None
+
+
+def forget_risk_export() -> None:
+    with connect() as con:
+        con.execute("DELETE FROM risk_export")

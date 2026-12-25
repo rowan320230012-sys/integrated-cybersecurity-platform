@@ -14,7 +14,8 @@ from grc.risk.app.domain import breach, recovery, sla
 from grc.risk.app.domain.report import Report
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas import resilience as schema
-from grc.risk.app.services import (aar, bia, breaches, continuity, incidents, reports, vendors)
+from grc.risk.app.services import (aar, bia, breaches, compliance, continuity, incidents, reports,
+                                    vendors)
 from grc.risk.app.web.pages import PAGE, Role, Typed, go, problem, show, templates
 from shared.services.errors import ApiError
 
@@ -255,8 +256,9 @@ def _case(session: Db, case_id: UUID) -> schema.BreachRead:
 @router.get("/breaches/{case_id}")
 def breach_page(request: Request, session: Db, role: Role, case_id: UUID):
     """The clocks. Forms are on their own pages, because this one reloads by itself."""
-    case = _case(session, case_id)
+    case, now = _case(session, case_id), compliance.current(session)
     return show(request, "breach.html", role=role, case=case, open=breach.OPEN,
+                behind=lambda regime, source: compliance.for_duty(now, regime, source),
                 regimes=breach.REGIMES, refresh=5 if case.status == "OPEN" else None)
 
 

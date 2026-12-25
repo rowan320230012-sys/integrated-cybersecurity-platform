@@ -3,7 +3,7 @@
 {% for c in conflicts %}<div class="card"><span class="tag {{ c.review.status }}">{{ c.review.status }}</span><p>{{ c.why }}</p>
 <div class="two"><div><b>{{ cite(c.keep) }}</b> (keep){% for t in c.keep_text %}<blockquote dir="auto">{{ t }}</blockquote>{% endfor %}<small>{{ c.keep.verification }}</small></div>
 <div><b>{{ cite(c.erase) }}</b> (delete){% for t in c.erase_text %}<blockquote dir="auto">{{ t }}</blockquote>{% endfor %}<small>{{ c.erase.verification }}</small></div></div>
-{% if c.review.reviewer %}<p><small>Decided by {{ c.review.reviewer }}, {{ c.review.at }}: {{ c.review.note }}</small></p>{% endif %}
+{% if c.review.reviewer %}<p><small>Decided by {{ c.review.reviewer }}, {{ c.review.at }}: {{ c.review.note }}</small>{% for h in c.review.earlier|reverse %}<br><small>Earlier: {{ h.status }}, {{ h.reviewer }}, {{ h.at }}: {{ h.note }}</small>{% endfor %}</p>{% endif %}
 <form method="post" action="/review"><input type="hidden" name="item" value="{{ c.id }}"><input type="hidden" name="return_to" value="/conflicts"><input name="reviewer" placeholder="legal reviewer" required><input name="note" placeholder="decision and reason" required size="50"><button name="status" value="resolved">Record decision</button></form></div>
 {% else %}<p>No conflicts found.</p>{% endfor %}
 {% endblock %}

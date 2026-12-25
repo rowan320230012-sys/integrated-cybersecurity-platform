@@ -1,0 +1,39 @@
+[
+ {
+  "risk_id": "mock-risk-1",
+  "title": "Customer data stolen through the web portal (mock)",
+  "hostname": "web-portal-01",
+  "method": null,
+  "inherent_level": null,
+  "residual_level": null,
+  "control_ids": [
+   "CTL-11",
+   "CTL-12"
+  ],
+  "treatments": []
+ },
+ {
+  "risk_id": "mock-risk-2",
+  "title": "Customers read each other's payments (mock)",
+  "hostname": "mobile-api-01",
+  "method": null,
+  "inherent_level": null,
+  "residual_level": null,
+  "control_ids": [
+   "CTL-01"
+  ],
+  "treatments": []
+ },
+ {
+  "risk_id": "mock-risk-3",
+  "title": "Chatbot follows injected instructions (mock)",
+  "hostname": "support-bot-01",
+  "method": null,
+  "inherent_level": null,
+  "residual_level": null,
+  "control_ids": [
+   "CTL-14"
+  ],
+  "treatments": []
+ }
+]

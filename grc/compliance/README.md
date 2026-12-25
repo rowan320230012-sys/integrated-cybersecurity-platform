@@ -2,7 +2,7 @@
 
 Stores regulation clauses, maps them across frameworks with written reasons, shows gaps and drift,
 drafts policies, registers AI models, traces evidence and flags retention/erasure conflicts.
-Runs alone: no M01 server, no other member's code, no internet.
+Runs alone: no M01 server, no other member's code, no internet. It can also exchange data with the risk part.
 
 ## Run on Windows (PowerShell, from the repository root)
 ```
@@ -31,10 +31,10 @@ Without it everything works except AI-written answers and AI mapping proposals.
 2. Knowledge base: upload `samples/fictional_circular.pdf` as `DEMO` (a made-up circular, say so).
 3. Mappings: choose DEMO to PCI-DSS; read one reason and its two quotes; approve it.
 4. Gaps: DEMO; point at Article 4, which the program says a person must read.
-5. Traceability: CTL-11, from clause to the SQL injection to the risk item.
+5. Traceability: CTL-11, from clause to the SQL injection to the risk.
 6. Conflicts: record a decision. Policies and AI models.
 
-Uploaded documents can be removed on the Knowledge base page.
+Uploaded documents can be removed on the Knowledge base page. On **Gaps and drift** a person can change the state of a control. Every earlier state and decision stays visible.
 
 ## Documents
 `docs/srs_section.md`, `docs/report_section.md`, `docs/viva.md`, `docs/demo_script.md`.
@@ -65,9 +65,14 @@ Uploaded documents can be removed on the Knowledge base page.
 - Time limits are compared between two frameworks, not with our own controls, which do not state any.
 - Documents uploaded before the rules in `facets.py` change keep their old result: remove and upload them again.
 - No login. The app listens on this computer only. Reviewer names are typed, not verified.
-- Company controls, the second set of findings and incidents, and the AI model entries are mock data.
+- Company controls, the second set of findings and incidents, the sample risks, and the AI model entries are mock data.
+- "none" or "N/A" in the AI register counts as missing, but a wrong description is not noticed.
 
-## Working with other members (nothing is connected yet)
+## Working with the risk part (Member 5)
 - `inputs.py` is the only code that reads other parts' data.
-- `/export.json` is a proposed hand-over to Member 5: controls, gaps, traces. Format and `RISK-<control>` ids need agreement.
-- Changed outside this folder: only a new service in `docker-compose.yml`.
+- `/export.json` gives them our controls, gaps, traces and policies.
+- Page **Risks** reads theirs: verified findings and their retest, incidents, risks with linked controls, signed policy exceptions. Set `RISK_URL`, for example `http://127.0.0.1:8005`, and `GRC_COMPLIANCE_KEY` (read from `.env`), or upload `risk_export.json`.
+- After that their data is used **instead of** our samples. One button goes back to the samples.
+- Drift ends when their retest of the patch passes, not when someone edits the control.
+- Both formats are proposed (`0.1`) and need agreement.
+- Changed outside this folder: only our service in `docker-compose.yml`.

@@ -10,11 +10,13 @@ from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
+from dotenv import load_dotenv
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from grc.compliance import analysis, ingest, llm, mapping, registry, store
+from grc.compliance import analysis, ingest, inputs, llm, mapping, registry, store
 
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")  # same file as the other parts; it never enters Git
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
 
 
@@ -25,8 +27,10 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="GRC Compliance (M08 + M09)", lifespan=lifespan)
-# Only this computer may talk to the app by name (stops DNS rebinding).
-app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+# Only this computer may talk to the app by name (stops DNS rebinding). In Docker, compose adds
+# the service name, so that the risk part can read /export.json.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=[
+    "127.0.0.1", "localhost", "testserver", *os.getenv("COMPLIANCE_EXTRA_HOSTS", "").split()])
 
 
 @app.middleware("http")
@@ -108,7 +112,7 @@ def review(item: str = Form(...), status: str = Form(...), reviewer: str = Form(
            note: str = Form(""), return_to: str = Form("/")):
     target = return_to if return_to.startswith(("/mappings", "/conflicts")) else "/"
     try:
-        store.review(item, status, reviewer, note)
+        analysis.decide(item, status, reviewer, note)
     except ValueError as error:
         return back(target, f"Not saved: {error}")
     return back(target, "Decision saved.")
@@ -131,13 +135,50 @@ def propose(a_id: str = Form(...), b_id: str = Form(...)):
 def gaps_page(request: Request, framework: str = "PCI-DSS", a: str = "GDPR", b: str = "EGYPT-PDPL"):
     states = analysis.control_states()
     return page(request, "gaps.html", framework=framework, a=a, b=b, gaps=analysis.gaps(framework),
-                beyond=analysis.beyond(a, b), drift=analysis.drift(),
+                beyond=analysis.beyond(a, b), statuses=["implemented", "partial", "missing"], drift=analysis.drift(),
                 controls=[{**c, "state": states[c["control_id"]]} for c in analysis.controls()])
+
+
+@app.post("/controls")
+def change_control(control_id: str = Form(...), status: str = Form(...), reviewer: str = Form(""),
+                   note: str = Form("")):
+    try:
+        analysis.set_control(control_id, status, reviewer, note)
+    except ValueError as error:
+        return back("/gaps", f"Not saved: {error}")
+    return back("/gaps", f"{control_id} is now recorded as {status}.")
+
+
+@app.get("/risk", response_class=HTMLResponse)
+def risk_page(request: Request):
+    risks, source = inputs.risks()
+    states = analysis.control_states()
+    linked = {c for r in risks for c in r["control_ids"]}
+    return page(request, "risk.html", state=inputs.risk_state(), address=inputs.risk_address(), risks=risks,
+                source=source, states=states, exceptions=inputs.policy_exceptions(),
+                alone=[c for c in analysis.controls()
+                       if states[c["control_id"]] != "implemented" and c["control_id"] not in linked])
+
+
+@app.post("/risk")
+def receive_risk(action: str = Form(...), file: UploadFile | None = File(None)):
+    try:
+        if action == "forget":
+            store.forget_risk_export()
+            return back("/risk", "Received data removed. The samples are used again.")
+        if action == "upload":
+            export = inputs.receive(file.file.read(inputs.MAX_BYTES + 1) if file else b"", "file")
+        else:
+            export = inputs.fetch_risk()
+    except ValueError as error:
+        return back("/risk", f"Not received: {error}")
+    return back("/risk", f"Received {len(export.risks)} risks, {len(export.findings)} findings "
+                         f"and {len(export.incidents)} incidents.")
 
 
 @app.get("/policies", response_class=HTMLResponse)
 def policies_page(request: Request):
-    return page(request, "policies.html", policies=analysis.policies())
+    return page(request, "policies.html", policies=analysis.policies(), exceptions=inputs.policy_exceptions())
 
 
 @app.get("/policies.md")

@@ -8,7 +8,7 @@
   <p>{{ case.assessment.reason }}</p>
   <h2>Notices</h2>
   {% if case.clocks %}<table><thead><tr><th>Notice</th><th>Status</th><th>Time</th><th>Deadline</th><th>Rule</th><th></th></tr></thead>
-    <tbody>{% for c in case.clocks %}<tr><td>{{ c.regime_name }}: <strong>{{ c.to }}</strong></td><td>{{ level(c.status) }}</td><td>{{ left(c) }}</td><td>{{ c.deadline|when if c.deadline else 'No date' }}</td><td>{{ c.text }}<br><span class="note">{{ c.source }}</span></td>
+    <tbody>{% for c in case.clocks %}<tr><td>{{ c.regime_name }}: <strong>{{ c.to }}</strong></td><td>{{ level(c.status) }}</td><td>{{ left(c) }}</td><td>{{ c.deadline|when if c.deadline else 'No date' }}</td><td>{{ c.text }}<br><span class="note">{{ c.source }}</span>{% for control in behind(c.regime, c.source) %}<br>{{ control.control_id }}: {{ control.title }} {{ level(control.state) }}{% endfor %}</td>
       <td>{% if case.status == 'OPEN' and c.starts_at and not c.sent_at %}<a href="/ui/breaches/{{ case.case_id }}/notice?regime={{ c.regime }}&amp;duty={{ c.duty }}">Record notice</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
   {% else %}<p>No law was selected, so there are no clocks.</p>{% endif %}
   {% for id in case.suggested_regimes if id not in case.assessment.regimes %}<p class="note">The registry lists {{ regimes[id].name }} for this system, but it was not selected.</p>{% endfor %}

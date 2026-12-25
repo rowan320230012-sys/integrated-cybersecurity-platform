@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="top"><h1>Dashboard</h1><a class="button" href="/ui/risks">Open the risk register</a></div>
+<section>
+  <h2>Needs a person now</h2>
+  {% set open = d.to_do|selectattr('count')|list %}
+  {% if open %}<table>
+    <thead><tr><th>Count</th><th>What</th><th></th></tr></thead>
+    <tbody>{% for t in open %}<tr><td><strong>{{ t.count }}</strong></td><td>{{ t.text }}{% if t.urgent %} <span class="level OVERDUE">Urgent</span>{% endif %}</td><td><a href="{{ t.page }}">Open</a></td></tr>{% endfor %}</tbody>
+  </table>{% else %}<p>Nothing is waiting.</p>{% endif %}
+  {% set clear = d.to_do|rejectattr('count')|map(attribute='text')|list %}
+  {% if open and clear %}<details><summary>{{ clear|length }} other checks found nothing</summary><ul>{% for text in clear %}<li>{{ text }}</li>{% endfor %}</ul></details>{% endif %}
+</section>
+<section>
+  <h2>Risks by level</h2>
+  <p>{{ d.risks }} risk{{ '' if d.risks == 1 else 's' }}{% if d.not_assessed %}, {{ d.not_assessed }} not assessed yet{% endif %}.</p>
+  {% for m in d.methods %}
+  <h3>{{ m.name }}: {{ m.risks }}</h3>
+  <table><thead><tr><th>Level</th><th>Inherent</th><th>Residual</th></tr></thead>
+    <tbody>{% for l in m.levels %}<tr><td>{{ level(l.level) }}</td><td>{{ l.inherent }}</td><td>{{ l.residual }}</td></tr>{% endfor %}
+    {% if m.residual_not_calculated %}<tr><td>Not calculated</td><td>0</td><td>{{ m.residual_not_calculated }}</td></tr>{% endif %}</tbody></table>
+  {% endfor %}
+  <p class="note">Every method has its own table, because levels of different methods cannot be compared or added.</p>
+</section>
+<section>
+  <h2>Response times</h2>
+  <table><thead><tr><th>Time</th><th>Mean</th><th>Incidents counted</th><th>Over the target</th></tr></thead>
+    <tbody>{% for name, mean in d.response.mean_seconds.items() %}<tr><td>{{ name|upper }}</td><td>{{ mean|round|int|span if mean is not none else 'No data' }}</td><td>{{ d.response.counted[name] }} of {{ d.response.incidents }}</td><td>{{ d.response.missed_target[name] }}</td></tr>{% endfor %}</tbody></table>
+  <p class="note">Targets are team assumptions. Details: <a href="/ui/reviews">Reviews</a>.</p>
+</section>
+<section>
+  <h2>Last changes</h2>
+  <table><thead><tr><th>Time</th><th>Role</th><th>Action</th></tr></thead>
+    <tbody>{% for row in recent %}<tr><td>{{ row.at|when }}</td><td>{{ row.role }}</td><td>{{ row.action }}</td></tr>{% else %}<tr><td colspan="3">None yet.</td></tr>{% endfor %}</tbody></table>
+</section>
+<p class="note">This page updates every 10 seconds.</p>
+{% endblock %}

@@ -32,4 +32,9 @@
   </form>
   {% if not address %}<p class="note">To read it directly, start this service with COMPLIANCE_URL set. See the README.</p>{% endif %}
 </section>
+<section>
+  <h2>Give our data to the compliance part</h2>
+  <p>Findings, incidents, risks with their controls, and signed policy exceptions. That part uses them for drift and traceability. It reads them itself with GRC_COMPLIANCE_KEY, or from this file.</p>
+  <p><a class="button" href="/ui/compliance/risk_export.json">Download risk_export.json</a></p>
+</section>
 {% endblock %}

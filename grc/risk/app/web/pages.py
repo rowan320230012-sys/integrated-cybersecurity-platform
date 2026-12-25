@@ -85,7 +85,7 @@ def problem(error: ValidationError | ApiError) -> str:
 
 @public.get("/")
 def home():
-    return go("/ui/risks")
+    return go("/ui/dashboard")
 
 
 @public.get("/ui/login")
@@ -98,7 +98,7 @@ def login(request: Request, key: Annotated[str, Form()] = ""):
     token = auth.sign_in(key)
     if token is None:
         return show(request, "login.html", 401, error="This key cannot open the GRC screens.")
-    reply = go("/ui/risks")
+    reply = go("/ui/dashboard")
     reply.set_cookie(auth.COOKIE, token, max_age=auth.LIFETIME, httponly=True, samesite="strict")
     return reply
 
@@ -516,14 +516,15 @@ def sign(request: Request, session: Db, role: Role, approval_id: UUID, typed: Ty
     return go(f"/ui/approvals/{approval_id}")
 
 
-def _exception(request: Request, role: str, status: int = 200, **values):
+def _exception(request: Request, session: Db, role: str, status: int = 200, **values):
     return show(request, "new_exception.html", status, role=role, fields=EXCEPTION_FIELDS,
+                policies=compliance.policy_ids(compliance.current(session)),
                 assets=load_assets().values(), **values)
 
 
 @router.get("/exceptions/new")
-def exception_page(request: Request, role: Role):
-    return _exception(request, role)
+def exception_page(request: Request, session: Db, role: Role):
+    return _exception(request, session, role)
 
 
 @router.post("/exceptions/new")
@@ -532,7 +533,7 @@ def ask_exception(request: Request, session: Db, role: Role, typed: Typed):
         row = approvals.request_exception(session, ExceptionCreate.model_validate(typed), role,
                                           request.state.request_id)
     except (ValidationError, ApiError) as error:
-        return _exception(request, role, 422, form=typed, error=problem(error))
+        return _exception(request, session, role, 422, form=typed, error=problem(error))
     return go(f"/ui/approvals/{row.approval_id}")
 
 

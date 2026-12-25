@@ -28,7 +28,9 @@ data only, so meeting PCI does not protect other personal data.
 | Why are unverified findings ignored? | They are not evidence (SRS M04-03). |
 | Gap against drift? | Gap: the control is missing or partial. Drift: it was claimed to work and an attack disproved it. |
 | Conflict example (OQ-04)? | PCI keeps logs 12 months; GDPR Art. 17 allows erasure. The same check finds laws that keep business records for years, once such a law is uploaded. Both quotes are shown side by side. The program does not decide. GDPR has a legal-duty exception, but PCI is a contract standard. |
-| Does it need the other modules? | No. It reads M01's sample files through `inputs.py` (SRS A-04). |
+| Does it need the other modules? | No. It reads M01's sample files through `inputs.py` (SRS A-04). It can also read the risk part's findings and risks; then the samples are not used. |
+| When does drift end? | When the risk part reports that the retest of the patch passed. Editing the control does not hide it (`analysis.control_states`). |
+| What if a reviewer changes a decision? | The new one counts and the earlier one stays in `review_log`. |
 | What is not finished? | Read the Limits section of the README. |
 
 ## Practise

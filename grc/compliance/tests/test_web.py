@@ -7,7 +7,7 @@ SAMPLE = Path(__file__).parents[1] / "samples" / "fictional_circular.pdf"
 
 @pytest.mark.parametrize("path", ["/", "/knowledge", "/knowledge?q=breach", "/mappings", "/mappings?a=EGYPT-PDPL",
                                   "/gaps", "/policies", "/policies.md", "/ai", "/trace", "/trace?control=CTL-01",
-                                  "/conflicts", "/ask?q=breach", "/export.json", "/health"])
+                                  "/conflicts", "/risk", "/ask?q=breach", "/export.json", "/health"])
 def test_every_page_opens(client, path):
     assert client.get(path).status_code == 200
 

@@ -79,16 +79,18 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Member 5 and the team confirm Q4 targets, Q18, Q19 and Q20
 
 ## Stage 9: release
-- [ ] Screens finished for all stages
+- [x] Screens for all stages
 - [x] Dockerfile, and services for risk and compliance in `docker-compose.yml`
 - [x] `docker compose up` with PostgreSQL, on GitHub (PR 15)
 - [ ] The same on the demo laptop, with the screens opened (Docker is not installed there)
 - [x] Chaos tests against a real server process
-- [ ] Risk dashboard
+- [x] Risk dashboard, and a demo story in `scripts/demo_data.py`
+- [x] Draft of the report section: `REPORT_SECTION.md` (Member 5 must put it in own words)
 
 ## Stage 10: Integrated Mode (needs the team's agreement)
 - [x] Read controls and gaps from the compliance part, and link them to risks (tried with both parts running)
-- [ ] Member 4 confirms the format of `/export.json` (Q22)
+- [x] Give findings, incidents, risks and signed exceptions to the compliance part (tried with both parts running)
+- [ ] Member 4 confirms both file formats (Q22)
 - [ ] Member 5 and the team decide whether a failing control changes a risk (Q21)
-- [ ] The same link inside Docker (the compliance part must accept its container name)
+- [ ] The link inside Docker: configured in `docker-compose.yml`, not run yet
 - [ ] Live data from M01
