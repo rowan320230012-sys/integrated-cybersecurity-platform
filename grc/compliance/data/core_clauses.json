@@ -286,7 +286,8 @@
    {
     "text": "Sensitive data, including financial data, may be processed only under a licence from the Center and with express written consent unless the law allows otherwise.",
     "facets": [
-     "data.sensitive"
+     "data.sensitive",
+     "data.licence"
     ]
    }
   ]
@@ -303,7 +304,8 @@
    {
     "text": "Personal data may not be transferred abroad without equivalent protection there and a licence or permit from the Center.",
     "facets": [
-     "data.transfer"
+     "data.transfer",
+     "data.licence"
     ]
    }
   ]

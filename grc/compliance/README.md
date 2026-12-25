@@ -60,6 +60,10 @@ Uploaded documents can be removed on the Knowledge base page.
 - Requirement detection in uploads is keyword patterns. It can miss or mislabel, and Arabic coverage is very
   limited. Some PDFs store Arabic backwards; these are refused when detected, and detection is not certain.
   Test with the official file. Scanned PDFs are refused (no OCR).
+- A negated duty ("shall not retain logs") is not counted as a duty; a person must read it. The rules for this are
+  word patterns too, so unusual wording can still be misread.
+- Time limits are compared between two frameworks, not with our own controls, which do not state any.
+- Documents uploaded before the rules in `facets.py` change keep their old result: remove and upload them again.
 - No login. The app listens on this computer only. Reviewer names are typed, not verified.
 - Company controls, the second set of findings and incidents, and the AI model entries are mock data.
 

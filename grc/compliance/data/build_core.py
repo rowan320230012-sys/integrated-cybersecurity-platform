@@ -66,9 +66,9 @@ add("EGYPT-PDPL", "Art. 7", "Breach notification", P, PDPL, PDPL_URL,
     ("Affected data subjects must be notified within three working days of the report to the Center.", ["incident.notify_subject"]))
 add("EGYPT-PDPL", "Art. 12", "Sensitive data", P, PDPL, PDPL_URL,
     ("Sensitive data, including financial data, may be processed only under a licence from the Center and with express written consent unless the law allows otherwise.",
-     ["data.sensitive"]))
+     ["data.sensitive", "data.licence"]))
 add("EGYPT-PDPL", "Art. 14", "Cross-border transfer", P, PDPL, PDPL_URL,
-    ("Personal data may not be transferred abroad without equivalent protection there and a licence or permit from the Center.", ["data.transfer"]))
+    ("Personal data may not be transferred abroad without equivalent protection there and a licence or permit from the Center.", ["data.transfer", "data.licence"]))
 
 add("PCI-DSS", "Req. 3.2.1", "Keep account data to a minimum", C, LIC, "",
     ("Stored account data must be kept to a minimum through retention and disposal rules.", ["data.minimise"]),

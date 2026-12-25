@@ -17,6 +17,9 @@ data only, so meeting PCI does not protect other personal data.
 | How is the relationship decided? | Same facets and scope: Equivalent. Same facets, other scope, or one contains the other: Overlapping. Some shared, both have extras: Partial. None shared: Framework-Specific. (`mapping.compare`) |
 | Weakness of that method? | The facets are chosen by a person or by keyword patterns. A wrong tag gives a wrong mapping, so every mapping starts as "proposed" until approved. |
 | Where is the AI, and the RAG? | Retrieval is SQLite full-text search (BM25). Generation is an optional local model. It sees only retrieved clauses. No embeddings are used. |
+| Is Egypt's law the same as GDPR? | Close, not the same. Art. 12 and 14 also ask for a licence from the Center, and Art. 7 gives three working days to tell people. So these pairs are Overlapping, and "what is still missing" lists them. |
+| "The bank shall not keep logs": what happens? | `facets.detect` sees the negation, gives no requirement and shows "a person must read this". |
+| One law says 24 hours, the other 72? | For breach reports the shorter limit is stricter, for keeping records the longer one (`mapping.unmet_limit`). Working days are never converted to hours. |
 | How do you stop hallucinations? | A quote must be found word for word in the cited clause, else the result is discarded (`llm.quoted`). This checks the quote, not the reasoning. |
 | Prompt injection from an uploaded PDF? | Clause text is marked as data, output is restricted to JSON, quotes are checked, and the model can take no action. Marking does not guarantee safety, which is why a person approves. |
 | Why a local model? | Licensed texts and documents do not leave the laptop (OQ-01). |
@@ -24,7 +27,7 @@ data only, so meeting PCI does not protect other personal data.
 | What is drift? | A control declared working, but a verified attack shows it failing. SQL injection (CWE-89) marks secure development as drifted. |
 | Why are unverified findings ignored? | They are not evidence (SRS M04-03). |
 | Gap against drift? | Gap: the control is missing or partial. Drift: it was claimed to work and an attack disproved it. |
-| Conflict example (OQ-04)? | PCI keeps logs 12 months; GDPR Art. 17 allows erasure. Both quotes are shown side by side. The program does not decide. GDPR has a legal-duty exception, but PCI is a contract standard. |
+| Conflict example (OQ-04)? | PCI keeps logs 12 months; GDPR Art. 17 allows erasure. The same check finds laws that keep business records for years, once such a law is uploaded. Both quotes are shown side by side. The program does not decide. GDPR has a legal-duty exception, but PCI is a contract standard. |
 | Does it need the other modules? | No. It reads M01's sample files through `inputs.py` (SRS A-04). |
 | What is not finished? | Read the Limits section of the README. |
 

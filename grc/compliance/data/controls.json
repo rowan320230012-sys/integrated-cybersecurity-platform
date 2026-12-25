@@ -59,7 +59,8 @@
   "title": "Retention and deletion process",
   "covers": [
    "data.delete",
-   "data.minimise"
+   "data.minimise",
+   "data.retain"
   ],
   "status": "partial",
   "note": "Deletion is manual"
@@ -71,7 +72,8 @@
    "data.lawful_basis",
    "data.record",
    "data.sensitive",
-   "data.transfer"
+   "data.transfer",
+   "data.licence"
   ],
   "status": "partial",
   "note": "Record incomplete"
