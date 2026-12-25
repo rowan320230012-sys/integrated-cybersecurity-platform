@@ -81,9 +81,11 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 
 ## Stage 9: release
 - [x] Screens for all stages
+- [x] React interface: 14 pages over the API (ADR 0006)
+- [x] Both GRC parts at one address, with one sign-in and one menu (ADR 0007)
 - [x] Dockerfile, and services for risk and compliance in `docker-compose.yml`
 - [x] `docker compose up` with PostgreSQL, on GitHub (PR 15)
-- [ ] The same on the demo laptop, with the screens opened (Docker is not installed there)
+- [x] The same on the laptop, with the React screens served (2026-12-25)
 - [x] Chaos tests against a real server process
 - [x] Risk dashboard, and a demo story in `scripts/demo_data.py`
 - [x] Timeline of one risk (the risk side of E07-01, not all of it)

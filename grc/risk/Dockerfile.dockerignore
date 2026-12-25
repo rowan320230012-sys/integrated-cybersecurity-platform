@@ -7,6 +7,10 @@
 !grc/risk/app
 !grc/risk/config
 !grc/risk/migrations
+!grc/risk/frontend
+!grc/risk/docs/openapi.json
+grc/risk/frontend/node_modules
+grc/risk/frontend/dist
 **/__pycache__
 **/*.db
 **/.env*

@@ -3,7 +3,7 @@ the SRS gives no rule for that (Q13)."""
 from uuid import UUID
 
 from sqlalchemy import select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from grc.risk.app.db.models import Approval, AuditLog, Optimization, Treatment
 from grc.risk.app.schemas.treatment import PENDING, Mitigate, PlanStart, TreatmentCreate
@@ -123,3 +123,8 @@ def list_for_risk(session: Session, risk_id: UUID):
     get_risk(session, risk_id)
     return session.scalars(select(Treatment).where(Treatment.risk_id == risk_id)
                            .order_by(Treatment.created_at.desc(), Treatment.treatment_id)).all()
+
+
+def list_all(session: Session, limit: int, offset: int):
+    return session.scalars(select(Treatment).options(selectinload(Treatment.approval)).order_by(
+        Treatment.created_at.desc(), Treatment.treatment_id).limit(limit).offset(offset)).all()

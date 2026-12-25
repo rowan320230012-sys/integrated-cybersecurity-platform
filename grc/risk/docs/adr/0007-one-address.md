@@ -1,0 +1,5 @@
+# ADR 0007: Both GRC parts at one address
+**Status:** accepted by Member 5 on 2026-12-25; not yet reviewed by Member 4
+**Context:** Members 4 and 5 want one GRC project: one place to start, one sign-in and one menu. Each part must still run alone (SRS A-04), and the code of a part belongs to its member.
+**Decision:** The risk service passes `/compliance/...` on to `COMPLIANCE_URL`, only for a person signed in as `ciso` or `admin`, and corrects the links in the answer. The React menu shows those pages in a frame. No code of the compliance part is changed, copied or imported. `POST /api/v1/compliance/sync` updates both parts with one button: first that part reads our file, then we read its file.
+**Consequences:** Two containers and two databases stay (ADR 0005), so if compliance is off, only its pages stop. Its pages keep their own layout inside our colours. If its links are written in a new way (not `href="/..."` or `action="/..."`), a test here fails. Port 8004 still opens that part alone, without a sign-in, on this computer only.

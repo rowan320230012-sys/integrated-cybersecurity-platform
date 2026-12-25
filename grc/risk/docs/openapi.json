@@ -3,7 +3,7 @@
   "info": {
     "title": "GRC Risk Management",
     "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews, link to M08 and M09.",
-    "version": "0.14.0"
+    "version": "0.16.0"
   },
   "paths": {
     "/health": {
@@ -23,6 +23,88 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/session": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Who Am I",
+        "operationId": "who_am_i_api_v1_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign In",
+        "operationId": "sign_in_api_v1_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Sign Out",
+        "operationId": "sign_out_api_v1_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     },
     "/api/v1/risks": {
@@ -1368,6 +1450,73 @@
         }
       }
     },
+    "/api/v1/treatments": {
+      "get": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "List All Treatments",
+        "description": "Of every risk, newest first.",
+        "operationId": "list_all_treatments_api_v1_treatments_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TreatmentRead"
+                  },
+                  "title": "Response List All Treatments Api V1 Treatments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/treatments/{treatment_id}/status": {
       "post": {
         "tags": [
@@ -2312,6 +2461,31 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recovery/rules": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Recovery Rules",
+        "description": "Document names, site types and their sources, for the forms.",
+        "operationId": "recovery_rules_api_v1_recovery_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
@@ -3735,6 +3909,33 @@
         "summary": "Refresh",
         "description": "Read `/export.json` from the address in COMPLIANCE_URL and save a copy.",
         "operationId": "refresh_api_v1_compliance_refresh_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/sync": {
+      "post": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Sync",
+        "description": "Both ways with one button: the compliance part reads our file, then we read its file.\nIn this order, so that its drift already counts our newest findings.",
+        "operationId": "sync_api_v1_compliance_sync_post",
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -8596,6 +8797,19 @@
         ],
         "title": "ServiceRead"
       },
+      "SessionRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role"
+        ],
+        "title": "SessionRead"
+      },
       "Severity": {
         "type": "string",
         "enum": [
@@ -8606,6 +8820,22 @@
           "info"
         ],
         "title": "Severity"
+      },
+      "SignIn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Key"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key"
+        ],
+        "title": "SignIn"
       },
       "SiteAdvice": {
         "properties": {

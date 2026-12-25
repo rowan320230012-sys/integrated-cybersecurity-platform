@@ -11,6 +11,7 @@ from grc.risk.app.ingestion import compliance as source
 from grc.risk.app.schemas.compliance import (ComplianceRead, ControlLink, ImportRead, RiskControlRead,
                                              RiskExport)
 from grc.risk.app.services import compliance, dashboard
+from grc.risk.app.web.compliance_screens import give_our_data
 from grc.risk.app.schemas.dashboard import DashboardRead
 from shared.services.auth import current_role, header
 from shared.services.errors import ApiError
@@ -54,6 +55,14 @@ def get_compliance(session: Db):
 @router.post("/compliance/refresh", status_code=201, response_model=ImportRead)
 def refresh(request: Request, session: Db, role: Role):
     """Read `/export.json` from the address in COMPLIANCE_URL and save a copy."""
+    return compliance.store(session, source.fetch(), "service", role, request.state.request_id)
+
+
+@router.post("/compliance/sync", status_code=201, response_model=ImportRead)
+def sync(request: Request, session: Db, role: Role):
+    """Both ways with one button: the compliance part reads our file, then we read its file.
+    In this order, so that its drift already counts our newest findings."""
+    give_our_data()
     return compliance.store(session, source.fetch(), "service", role, request.state.request_id)
 
 

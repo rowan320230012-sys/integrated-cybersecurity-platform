@@ -41,6 +41,12 @@
 | 8 | خطط الرجوع والعقود وساعات البلاغ وتقرير ما بعد الحادث (M12-02، M12-03، M12-04) | `app\domain\recovery.py`، `sla.py`، `breach.py`، `aar.py` |
 | 9 | الـ dashboard وقصة كل risk بالترتيب (Timeline) وداتا الـ demo والربط بجزء شهد | `app\services\dashboard.py`، `app\services\timeline.py`، `scripts\demo_data.py`، `app\services\compliance.py` |
 
+## المشروع كله من مكان واحد
+دوسة مزدوجة على `START_PROJECT.cmd`، وافتح http://127.0.0.1:8005 بس. جزءك وجزء شهد في نفس القايمة، ودخول مرة واحدة. الكود اللي بيجمعهم في `grc\risk\app\web\compliance_screens.py`.
+
+## الواجهة الجديدة (React)
+الكود في `grc\risk\frontend`، وشرح التشغيل والصفحات في `grc\risk\docs\FRONTEND_GUIDE_AR.md`.
+
 ## تشغيل المشروع
 افتح PowerShell واكتب السطور دي واحد واحد:
 

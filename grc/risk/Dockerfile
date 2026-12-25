@@ -1,4 +1,13 @@
 # Build context is the repository root (see docker-compose.yml).
+# The React interface is built here. Node is not part of the final image.
+FROM node:24-alpine AS frontend
+WORKDIR /build/frontend
+COPY grc/risk/frontend/package.json grc/risk/frontend/package-lock.json ./
+RUN npm ci --no-fund --no-audit
+COPY grc/risk/docs/openapi.json ../docs/openapi.json
+COPY grc/risk/frontend ./
+RUN npm run build
+
 FROM python:3.14-slim
 WORKDIR /app
 COPY grc/risk/requirements.txt ./requirements.txt
@@ -10,6 +19,7 @@ COPY grc/risk/alembic.ini ./grc/risk/
 COPY grc/risk/app ./grc/risk/app
 COPY grc/risk/config ./grc/risk/config
 COPY grc/risk/migrations ./grc/risk/migrations
+COPY --from=frontend /build/frontend/dist ./grc/risk/frontend/dist
 RUN useradd --create-home appuser
 USER appuser
 EXPOSE 8005

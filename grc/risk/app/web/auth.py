@@ -2,7 +2,7 @@
 import secrets
 import time
 
-from fastapi import Request
+from fastapi import Request, Response
 from fastapi.exceptions import HTTPException
 
 from shared.services.auth import current_role
@@ -30,6 +30,14 @@ def sign_in(key: str) -> str | None:
     token = secrets.token_urlsafe(32)
     _sessions[token] = (role, now + LIFETIME)
     return token
+
+
+def set_cookie(response: Response, token: str) -> None:
+    response.set_cookie(COOKIE, token, max_age=LIFETIME, httponly=True, samesite="strict")
+
+
+def role_of(token: str) -> str:
+    return _sessions[token][0]
 
 
 def sign_out(request: Request) -> None:

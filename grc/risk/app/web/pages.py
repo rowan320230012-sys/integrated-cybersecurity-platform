@@ -27,7 +27,7 @@ from grc.risk.app.schemas.treatment import (DecisionCreate, ExceptionCreate, Pla
                                             TreatmentCreate)
 from grc.risk.app.services import (approvals, assessments, bia, compliance, findings, incidents,
                                     optimizer, patches, risk_register, timeline, treatments)
-from grc.risk.app.web import auth
+from grc.risk.app.web import auth, frontend
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
 
@@ -86,7 +86,7 @@ def problem(error: ValidationError | ApiError) -> str:
 
 @public.get("/")
 def home():
-    return go("/ui/dashboard")
+    return go("/app/" if frontend.built() else "/ui/dashboard")
 
 
 @public.get("/ui/login")
@@ -100,7 +100,7 @@ def login(request: Request, key: Annotated[str, Form()] = ""):
     if token is None:
         return show(request, "login.html", 401, error="This key cannot open the GRC screens.")
     reply = go("/ui/dashboard")
-    reply.set_cookie(auth.COOKIE, token, max_age=auth.LIFETIME, httponly=True, samesite="strict")
+    auth.set_cookie(reply, token)
     return reply
 
 

@@ -7,6 +7,7 @@ for _role in ("RED", "BLUE", "GRC", "ADMIN"):
 os.environ["GRC_WEBHOOK_KEY"] = "test-webhook"
 os.environ["GRC_COMPLIANCE_KEY"] = "test-compliance"
 os.environ["GRC_SIGNING_KEY"] = "test-signing-key-" + "0" * 32
+os.environ["GRC_FRONTEND_DIR"] = "not-built"  # the same result with and without a build
 os.environ["GRC_DATABASE_URL"] = "sqlite://"  # the module-level app must not touch real data
 
 import pytest  # noqa: E402

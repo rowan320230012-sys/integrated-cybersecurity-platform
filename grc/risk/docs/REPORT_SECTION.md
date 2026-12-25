@@ -20,7 +20,8 @@ a verified attack raises a risk, an executed containment or a tested patch lower
 |---|---|---|
 | Levels are calculated again from all evidence, never edited (ADR 0001) | The same evidence always gives the same level, in any order of arrival | More calculation at each event |
 | Own database (ADR 0002) | The part must run alone (SRS A-04) | Data from other parts must be copied |
-| Pages made on the server (ADR 0003) | Works offline, no separate front end to build | Pages reload to show changes |
+| Both GRC parts behind one address (ADR 0007) | One sign-in and one menu, and each part still runs alone | The compliance pages keep their own layout in a frame |
+| React screens served by the same service (ADR 0006) | One design, answers at once, still works offline | A build step and more packages |
 | Every table entry names its source (ADR 0004) | The SRS names methods; tables must not be invented | Slower to add a method |
 | Files between the GRC parts, no shared database (ADR 0005) | Each part can be off | Data is as old as the last read |
 
