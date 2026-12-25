@@ -4,12 +4,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Request
 
+from grc.risk.app.api.access import people
 from grc.risk.app.api.risks import Db, Limit, Offset, allowed
 from grc.risk.app.schemas.treatment import (ApprovalRead, DecisionCreate, ExceptionCreate,
                                             PlanStart, StatusChange, TreatmentCreate,
                                             TreatmentRead)
 from grc.risk.app.services import approvals, treatments
-from shared.services.auth import require
 
 router = APIRouter(prefix="/api/v1", tags=["Treatments and approvals"],
                    dependencies=[Depends(allowed)])
@@ -33,6 +33,12 @@ def start_plan(optimization_id: UUID, data: PlanStart, request: Request, session
 @router.get("/risks/{risk_id}/treatments", response_model=list[TreatmentRead])
 def list_treatments(risk_id: UUID, session: Db):
     return treatments.list_for_risk(session, risk_id)
+
+
+@router.get("/treatments", response_model=list[TreatmentRead])
+def list_all_treatments(session: Db, limit: Limit = 50, offset: Offset = 0):
+    """Of every risk, newest first."""
+    return treatments.list_all(session, limit, offset)
 
 
 @router.post("/treatments/{treatment_id}/status", response_model=TreatmentRead)
@@ -62,7 +68,7 @@ def get_approval(approval_id: UUID, session: Db):
 
 @router.post("/approvals/{approval_id}/decision", response_model=ApprovalRead)
 def decide(approval_id: UUID, data: DecisionCreate, request: Request, session: Db,
-           role: Annotated[str, Depends(require("ciso"))]):
+           role: Annotated[str, Depends(people("ciso"))]):
     """Role `ciso` only: an admin cannot approve."""
     row = approvals.decide(session, approval_id, data, role, request.state.request_id)
     return approvals.view(session, row)

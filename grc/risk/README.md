@@ -10,7 +10,8 @@ All data is synthetic (SRS A-01).
 |---|---|
 | `app/main.py`, `app/config.py` | FastAPI app and settings |
 | `app/api/` | Endpoints |
-| `app/web/` | Screens (Jinja2) and browser sign-in |
+| `frontend/` | The React screens, served under `/app/` |
+| `app/web/` | Serves the React build, the older Jinja2 pages under `/ui`, and browser sign-in |
 | `app/services/` | Rules, and saving a change with its audit row |
 | `app/domain/methodologies/` | Six scoring methods: calculation only, no database |
 | `app/domain/threat_model.py` | STRIDE and SPOF from the asset graph |
@@ -60,6 +61,15 @@ Open http://127.0.0.1:8005 and sign in with your `GRC_API_KEY`. The screens work
 The API page, http://127.0.0.1:8005/docs, needs the internet because FastAPI loads its design from there. Press **Authorize** and paste the same key.
 Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
 
+## React screens
+Docker builds them, so nothing extra is needed with `docker compose`. Without Docker images for the service, build once (needs Docker and the internet, not Node):
+
+```
+docker run --rm -v "${PWD}/grc/risk:/w" -v grc-risk-node-modules:/w/frontend/node_modules -w /w/frontend node:24-alpine sh -c "npm ci && npm run build"
+```
+
+Then http://127.0.0.1:8005 opens the React screens. Without a build it opens the older pages at `/ui/dashboard`. For the interface tests, use `npm ci && npm test` in the same command. After a change of the API, run `scripts/export_openapi.py` first, because the types come from that file. Guide in Arabic: `docs/FRONTEND_GUIDE_AR.md`. Decision: `docs/adr/0006-react-interface.md`.
+
 ## Run with Docker
 After the four lines of "Set up once" (they write the keys to `.env`), from the repository root:
 
@@ -81,6 +91,9 @@ $env:GRC_DATABASE_URL = "sqlite:///grc_demo.db"
 ```
 
 Second terminal: `.venv\Scripts\python.exe -m grc.risk.scripts.demo_data`. It prints how the level of one risk changes with a finding and a containment, and fills every screen. All of it is synthetic. It stops if the register already has a risk. The first screen, **Dashboard**, then shows what needs a person. It only counts; it makes no new score.
+
+## One platform with the compliance part
+`docker compose up -d --build --wait grc-risk grc-compliance`, then open only http://127.0.0.1:8005 and sign in once. The menu has the risk pages and, under **Compliance**, the pages of M08 and M09. **Controls and risks** has one button, **Update both parts**. Each part keeps its own container, database and code: `docs/adr/0007-one-address.md`.
 
 ## Link to the compliance part (M08, M09)
 Start the compliance part in one terminal, and this service in another, each with the address of the other. Both read `GRC_COMPLIANCE_KEY` from `.env`:
@@ -121,6 +134,11 @@ The last line deletes only the data of the copy named `grc-chaos`. Without Docke
 | Endpoint | Purpose |
 |---|---|
 | `GET /health` | Database reachable and at the newest migration? No key needed |
+| `POST /api/v1/compliance/sync` | Both parts read each other's newest file |
+| `/compliance/...` | The pages of the compliance part, for a signed-in person |
+| `POST`, `GET`, `DELETE /api/v1/session` | Sign-in, role and sign-out of the React screens |
+| `GET /api/v1/treatments` | Every treatment, newest first |
+| `GET /api/v1/recovery/rules` | Document names and site types for the forms |
 | `GET /api/v1/assets` | The shared assets, from `fixtures/assets.json` |
 | `POST /api/v1/risks` | Create a risk register entry |
 | `GET /api/v1/risks`, `GET /api/v1/risks/{risk_id}` | Read entries |

@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
 from grc.risk.app.api.risks import Db, Limit, Offset, allowed
-from grc.risk.app.domain import breach
+from grc.risk.app.domain import breach, recovery
 from grc.risk.app.domain.report import Report, to_pdf
 from grc.risk.app.domain.sla import Terms
 from grc.risk.app.schemas import resilience as schema
@@ -72,6 +72,12 @@ def plan_history(asset_id: UUID, session: Db, limit: Limit = 50, offset: Offset 
 def recommend(data: schema.SiteRequest, request: Request, session: Db, role: Role):
     """The cheapest site that meets MTD, RPO and the budget, or "No feasible site"."""
     return continuity.review_sites(session, data, role, request.state.request_id)
+
+
+@router.get("/recovery/rules", tags=RECOVERY)
+def recovery_rules():
+    """Document names, site types and their sources, for the forms."""
+    return recovery.RULES
 
 
 @router.get("/recovery/recommendations", response_model=list[schema.SiteRead], tags=RECOVERY)

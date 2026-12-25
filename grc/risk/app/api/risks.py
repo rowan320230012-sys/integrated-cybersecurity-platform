@@ -5,7 +5,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
+from grc.risk.app.api.access import allowed
 from grc.risk.app.db.session import get_session
+from grc.risk.app.domain import treatment_effect
 from grc.risk.app.domain.methodologies import METHODS
 from grc.risk.app.domain.methodologies.common import ALL_RULES
 from grc.risk.app.ingestion.fixtures import load_assets
@@ -14,9 +16,7 @@ from grc.risk.app.schemas.risk import AuditRead, RiskCreate, RiskRead
 from grc.risk.app.schemas.timeline import TimelineRead
 from grc.risk.app.services import assessments, risk_register, timeline
 from shared.models.asset import Asset
-from shared.services.auth import require
 
-allowed = require("ciso", "admin")
 router = APIRouter(prefix="/api/v1", tags=["Risk register"], dependencies=[Depends(allowed)])
 
 Db = Annotated[Session, Depends(get_session)]
@@ -50,7 +50,8 @@ def list_assets():
 def list_methodologies():
     """Every method with its full tables and source, so that nothing is hidden."""
     return [{**method.CONFIG, "evidence_rules": {"status": "team assumption", **method.RULES,
-                                                  "verified_patch": ALL_RULES["verified_patch"]}}
+                                                  "verified_patch": ALL_RULES["verified_patch"]},
+             "safeguard_fields": list(treatment_effect.fields(method.CONFIG["id"]))}
             for method in METHODS.values()]
 
 

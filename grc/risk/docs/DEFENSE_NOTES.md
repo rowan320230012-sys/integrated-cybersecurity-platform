@@ -107,6 +107,11 @@ Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backu
 | Can the timeline show an old state of an incident? | No. Only the newest state is stored, so the page says "newest known". The levels of each moment are kept |
 | Does a failing control raise the risk? | No. The SRS gives no rule, so we show it and a person decides (Q21). The verified finding behind it does raise the risk (M10-03) |
 | Who links a control to a risk? | A person. The system only suggests a control when both parts name the same `finding_id` |
+| Are the two parts one program now? | One address, one sign-in and one menu, but two services with two databases. If compliance stops, the risk pages still work |
+| Does the update button change a risk level? | No. It exchanges facts. A finding changes a level only when it reaches the risk part itself |
+| Does the React interface calculate anything? | No level and no plan. It sends the inputs and shows what the API answers. The BIA form shows a preview, and the server decides |
+| Where is the key kept in the browser? | Nowhere. It is sent once; then the browser has a random cookie that scripts cannot read |
+| Why the header `X-GRC-UI`? | Another website cannot add it, so it cannot change data in the name of a signed-in person |
 | Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
 
 ## Limits to say openly
