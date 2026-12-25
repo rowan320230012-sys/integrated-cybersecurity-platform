@@ -4,7 +4,7 @@ from itertools import product
 
 from grc.compliance import inputs, store
 from grc.compliance.facets import FACETS, plain
-from grc.compliance.mapping import cite
+from grc.compliance.mapping import cite, periods, strictest, unmet_limit
 
 # Which requirement a successful attack shows to be failing. Unknown CWE -> manual review.
 CWE_FACETS = {
@@ -65,17 +65,29 @@ def gaps(framework: str) -> list[dict]:
             state = states.get(facet, "missing")
             if state != "implemented":
                 rows.append({"clause": c, "facet": facet, "requirement": FACETS[facet][1], "state": state})
-        if not c["facets"] and any(s.get("obligation") for s in c["statements"]):
+        if any(s.get("obligation") and not s["facets"] for s in c["statements"]):
             rows.append({"clause": c, "facet": "", "requirement": "not recognised: a person must read this",
                          "state": "needs review"})
     return rows
 
 
 def beyond(framework_a: str, framework_b: str) -> list[dict]:
-    """What complying with A would still miss in B."""
-    in_a = {f for c in store.clauses(framework=framework_a) for f in c["facets"]}
-    return [{"clause": c, "missing": plain(set(c["facets"]) - in_a)}
-            for c in store.clauses(framework=framework_b) if set(c["facets"]) - in_a]
+    """What complying with A would still miss in B: requirements, and stricter time limits."""
+    all_a, out = store.clauses(framework=framework_a), []
+    in_a = {f for c in all_a for f in c["facets"]}
+    report = "incident.notify_authority"
+    limit = strictest([p for c in all_a for p in periods(c, report)], report)
+    if limit is not None and limit <= 72:
+        in_a.add("incident.72h")  # reporting within 2 hours is also reporting within 72
+    for c in store.clauses(framework=framework_b):
+        facets = set(c["facets"])
+        missing = [plain(facets - in_a)] if facets - in_a else []
+        # the 72-hour facet repeats the limit of the report itself
+        missing += filter(None, (unmet_limit(framework_a, all_a, c, f)
+                                 for f in sorted(facets & in_a - {"incident.72h"})))
+        if missing:
+            out.append({"clause": c, "missing": "; ".join(missing)})
+    return out
 
 
 def policies() -> list[dict]:
@@ -148,10 +160,14 @@ def export() -> dict:
             "traces": [trace(c["control_id"]) for c in controls()]}
 
 
+KEEP = {"log.retain": ("logs", "Logs often contain personal data (usernames, IP addresses)."),
+        "data.retain": ("records", "Business records often contain personal data (names, transactions).")}
+
+
 def conflicts() -> list[dict]:
     """A duty to KEEP records meeting a duty to DELETE data. A person decides; we never do."""
     everything = store.clauses()
-    keep = [c for c in everything if "log.retain" in c["facets"]]
+    keep = [c for c in everything if KEEP.keys() & set(c["facets"])]
     erase = [c for c in everything if "data.delete" in c["facets"]
              and c["scope"] in ("personal data", "as defined in the document")]
     reviews, out = store.reviews(), []
@@ -162,11 +178,12 @@ def conflicts() -> list[dict]:
         if "[organization-defined]" in k["text"]:
             continue
         item = f"conflict:{k['id']}|{e['id']}"
+        kinds = [KEEP[f] for f in KEEP if f in k["facets"]]
         out.append({"id": item, "keep": k, "erase": e,
-                    "keep_text": [s["text"] for s in k["statements"] if "log.retain" in s["facets"]],
+                    "keep_text": [s["text"] for s in k["statements"] if KEEP.keys() & set(s["facets"])],
                     "erase_text": [s["text"] for s in e["statements"] if "data.delete" in s["facets"]],
-                    "why": (f"{cite(k)} requires logs to be kept, while {cite(e)} requires personal data to be deleted. "
-                            "Logs often contain personal data (usernames, IP addresses). This is a POTENTIAL conflict: "
+                    "why": (f"{cite(k)} requires {' and '.join(w for w, _ in kinds)} to be kept, while {cite(e)} requires personal data to be deleted. "
+                            f"{' '.join(why for _, why in kinds)} This is a POTENTIAL conflict: "
                             "erasure laws can make exceptions for legal duties, and a contractual standard such as "
                             "PCI DSS is not automatically one. Legal review is needed."),
                     "review": reviews.get(item, {"status": "open"})})

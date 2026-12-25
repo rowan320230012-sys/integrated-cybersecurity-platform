@@ -20,6 +20,8 @@ FACETS = {  # id: (topic, plain requirement, procedure step)
     "data.sensitive": ("data", "apply extra conditions to sensitive data", "Identify sensitive fields and confirm licence and written consent."),
     "data.transfer": ("data", "restrict transfers abroad", "Check destination and permit before sending data outside the country."),
     "data.record": ("data", "keep a record of processing", "Update the processing record when a system changes."),
+    "data.licence": ("data", "hold a licence or permit from the authority", "Check that the licence or permit covers this processing and is still valid."),
+    "data.retain": ("data", "keep business records for a legally set period", "List the records with a legal retention period and block their deletion until it ends."),
     "incident.plan": ("incident", "have an incident response plan", "Name the response team and rehearse the plan."),
     "incident.notify_authority": ("incident", "report breaches to the authority", "Draft the report with nature, scope, effects and measures; send it to the authority."),
     "incident.72h": ("incident", "report within 72 hours", "Start a 72-hour clock at the moment of awareness."),
@@ -48,6 +50,12 @@ PATTERNS = [
     ("data.minimise", r"minimi[sz]|only (the )?(data|information) (that is )?necessary|limited to what is necessary"),
     ("data.lawful_basis", r"consent|lawful basis|legal basis|موافقة"),
     ("data.transfer", r"transfer|stor", r"outside|abroad|cross[- ]border|foreign|خارج"),
+    ("data.licence", r"\blicen[cs]es?\b|\b(a|the|prior|written|or) permit\b|ترخيص|تصريح", _AUTH, r"data|بيانات"),
+    ("data.retain", r"retain|retention|\bkept\b|\bkeep\b|preserve|الاحتفاظ|يحتفظ|حفظ",
+     # logs have their own facet, and "no longer than" limits keeping instead of requiring it
+     r"^(?!.*(\blogs?\b|audit (record|trail)|(no|not) longer than|not exceed|at most))"
+     r".*(\b(records?|transactions?|invoices?|accounts?|books|documents?)\b|سجلات|مستندات|دفاتر)",
+     r"\b(years?|months?|days?)\b|retention period|سنوات|سنة|سنين"),
     ("incident.plan", r"incident (response|management) (plan|procedure)"),
     ("incident.notify_authority", r"notif|report|إبلاغ|اخطار|إخطار", r"breach|incident|خرق|انتهاك", _AUTH),
     ("incident.72h", r"breach|incident|خرق", r"72[- ]?(hours?|ساعة)|seventy[- ]two"),
@@ -63,9 +71,46 @@ PATTERNS = [
 ]
 
 
+_ANY = re.IGNORECASE
+# "is not required to": there is no duty at all
+_EXEMPT = re.compile(r"\b(?:(?:shall|must|may|is|are|will)\s+not\s+(?:be\s+)?(?:required|obliged|obligated)|need\s+not"
+                     r"|no\s+(?:obligation|duty|need)|exempt(?:ed)?)\b|لا يلتزم|لا يشترط|لا يجب", _ANY)
+# "must not": the opposite is the duty. "not only", "not later than" and "not fail to"
+# are ordinary duties.
+_FORBID = re.compile(r"\b(?:shall|must|may|should|will)\s+not\b(?!\s+(?:only|later\s+than|(?:be\s+)?(?:fail|neglect|omit)))"
+                     r"|\bcannot\b|^\s*no\s+(?:\w+\s+){1,4}?(?:shall|must|may)\b|\b(?:is|are)\s+not\s+(?:permitted|allowed)\b"
+                     r"|لا يجوز|يحظر", _ANY)
+_PROHIBITED = re.compile(r"\b(?:prohibited|forbidden)\b", _ANY)  # also negates the words before it
+_EXCEPT = re.compile(r"\b(?:without|unless|except|until)\b|إلا|بدون|دون|بغير", _ANY)
+_NEXT_DUTY = re.compile(r";|\bbut\b|,\s*(?:shall|must)\b(?!\s+not)|\band\b(?=[^;]{0,60}\b(?:shall|must)\b(?!\s+not))", _ANY)
+_BANS = {"data.transfer", "data.minimise"}  # requirements that laws normally write as a ban
+
+
+def _negation(sentence: str) -> tuple[str, str, bool] | None:
+    """The sentence without its negated part, what follows "without" or "unless", and
+    whether it is a ban. None if nothing is negated."""
+    exempt, ban, word = _EXEMPT.search(sentence), _FORBID.search(sentence), _PROHIBITED.search(sentence)
+    found = exempt or ban or word
+    if not found:
+        return None
+    start, after = (0 if found is word else found.start()), found.end()
+    stops = [m.start() for m in (_EXCEPT.search(sentence, after), _NEXT_DUTY.search(sentence, after)) if m]
+    end = min(stops, default=len(sentence))
+    exception = _EXCEPT.match(sentence, end)
+    return sentence[:start] + " " + sentence[end:], sentence[end:] if exception else "", not exempt
+
+
 def detect(sentence: str) -> list[str]:
-    return [rule[0] for rule in PATTERNS
-            if all(re.search(p, sentence, re.IGNORECASE) for p in rule[1:])]
+    """Requirements in one sentence. A negated duty is not a duty: it is left for a person."""
+    found = [rule for rule in PATTERNS if all(re.search(p, sentence, _ANY) for p in rule[1:])]
+    negated = _negation(sentence)
+    if negated is None:
+        return [rule[0] for rule in found]
+    rest, exception, ban = negated
+    return [rule[0] for rule in found
+            if all(re.search(p, rest, _ANY) for p in rule[1:])
+            or (exception and re.search(rule[1], exception, _ANY))  # "must not ... without encryption"
+            or (ban and (rule[0] in _BANS or (rule[0].startswith("crypto.") and "unencrypted" in sentence.lower())))]
 
 
 def plain(ids) -> str:

@@ -12,6 +12,7 @@ repeatable offline. Cost: the vocabulary is small and hand-made.
 **ADR: summaries for licensed texts.** Status: proposed. The repository is public. Cost: evidence is our wording until the official copy is uploaded.
 
 ## Verification
-44 automated tests and 20 browser checks, run with non-local network connections blocked (Python 3.14, Linux).
-Add your own Windows result here: ____
+44 automated tests and 20 browser checks were run with non-local network connections blocked (Python 3.14, Linux).
+77 automated tests pass on Windows 10 with Python 3.14.11 (2026-12-25), after the comparison rules were corrected.
+The 20 browser checks were not repeated.
 No accuracy figures: extraction and mapping have not been evaluated against an expert-labelled set.

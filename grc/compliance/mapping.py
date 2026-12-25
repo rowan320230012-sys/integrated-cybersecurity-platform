@@ -26,8 +26,14 @@ def evidence(clause: dict, facets: set) -> list[str]:
     return [s["text"] for s in clause["statements"] if facets & set(s["facets"])]
 
 
-PERIOD = re.compile(r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|twenty[- ]four|seventy[- ]two)"
+NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+           "ten": 10, "twelve": 12, "fifteen": 15, "twenty four": 24, "thirty": 30, "sixty": 60,
+           "seventy two": 72, "ninety": 90}
+PERIOD = re.compile(rf"\b(?:\d+|{'|'.join(n.replace(' ', '[- ]') for n in NUMBERS)})"
                     r"[- ](?:(?:working|business|calendar) )?(?:hour|day|month|year)s?\b", re.IGNORECASE)
+HOURS = {"hour": 1, "day": 24, "month": 730, "year": 8760}
+SHORTER = {"incident.notify_authority", "incident.72h", "incident.notify_subject"}  # a shorter limit is stricter
+LONGER = {"log.retain", "data.retain"}  # a longer period is stricter
 
 
 def periods(clause: dict, facet: str) -> list[str]:
@@ -44,6 +50,36 @@ def time_limits(a: dict, b: dict, shared: set) -> list[str]:
             out.append(f"Check the time limits to {FACETS[facet][1]}: {cite(a)} states {', '.join(pa) or 'none'}; "
                        f"{cite(b)} states {', '.join(pb) or 'none'}.")
     return out
+
+
+def hours(period: str) -> int | None:
+    """Length of a period. Working days depend on holidays, so they have no fixed length."""
+    *number, unit = re.split(r"[- ]", period.lower())
+    if {"working", "business"} & set(number):
+        return None
+    number = " ".join(n for n in number if n != "calendar")
+    return (int(number) if number.isdigit() else NUMBERS[number]) * HOURS[unit.rstrip("s")]
+
+
+def strictest(limits: list[str], facet: str) -> int | None:
+    """In hours, or None if the limits cannot be ordered safely."""
+    lengths = [hours(p) for p in limits]
+    if not lengths or None in lengths or facet not in SHORTER | LONGER:
+        return None
+    return min(lengths) if facet in SHORTER else max(lengths)
+
+
+def unmet_limit(a_name: str, a_clauses: list[dict], b: dict, facet: str) -> str:
+    """Why meeting framework A would not meet the time limit of clause b, or an empty string."""
+    wanted = periods(b, facet)
+    have = list(dict.fromkeys(p for c in a_clauses for p in periods(c, facet)))
+    if not wanted or set(wanted) <= set(have):
+        return ""
+    want, got = strictest(wanted, facet), strictest(have, facet)
+    if want is not None and got is not None and (got <= want if facet in SHORTER else got >= want):
+        return ""
+    return (f"the time limit to {FACETS[facet][1]}: {b['framework']} states {', '.join(wanted)}; "
+            f"{a_name} states {', '.join(have) or 'none'}")
 
 
 def compare(a: dict, b: dict) -> dict | None:
