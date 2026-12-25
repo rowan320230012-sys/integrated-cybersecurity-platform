@@ -11,7 +11,8 @@ from grc.risk.app.domain.methodologies.common import ALL_RULES
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate, AssessmentRead
 from grc.risk.app.schemas.risk import AuditRead, RiskCreate, RiskRead
-from grc.risk.app.services import assessments, risk_register
+from grc.risk.app.schemas.timeline import TimelineRead
+from grc.risk.app.services import assessments, risk_register, timeline
 from shared.models.asset import Asset
 from shared.services.auth import require
 
@@ -62,6 +63,12 @@ def assess_risk(risk_id: UUID, data: AssessmentCreate, request: Request, session
 @router.get("/risks/{risk_id}/history", response_model=list[AssessmentRead])
 def assessment_history(risk_id: UUID, session: Db, limit: Limit = 50, offset: Offset = 0):
     return assessments.history(session, risk_id, limit, offset)
+
+
+@router.get("/risks/{risk_id}/timeline", response_model=TimelineRead)
+def risk_timeline(risk_id: UUID, session: Db):
+    """Everything recorded about one risk, oldest first. It makes no new score."""
+    return timeline.read(session, risk_id)
 
 
 @router.get("/audit-log", response_model=list[AuditRead])

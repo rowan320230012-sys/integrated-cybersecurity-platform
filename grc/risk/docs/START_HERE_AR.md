@@ -39,7 +39,7 @@
 | 6 | الـ optimizer في حدود الميزانية (M11-02) | `app\domain\optimizer.py`، `app\services\optimizer.py` |
 | 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
 | 8 | خطط الرجوع والعقود وساعات البلاغ وتقرير ما بعد الحادث (M12-02، M12-03، M12-04) | `app\domain\recovery.py`، `sla.py`، `breach.py`، `aar.py` |
-| 9 | الـ dashboard وداتا الـ demo والربط بجزء شهد | `app\services\dashboard.py`، `scripts\demo_data.py`، `app\services\compliance.py` |
+| 9 | الـ dashboard وقصة كل risk بالترتيب (Timeline) وداتا الـ demo والربط بجزء شهد | `app\services\dashboard.py`، `app\services\timeline.py`، `scripts\demo_data.py`، `app\services\compliance.py` |
 
 ## تشغيل المشروع
 افتح PowerShell واكتب السطور دي واحد واحد:

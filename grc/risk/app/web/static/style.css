@@ -28,3 +28,4 @@ fieldset { border:1px solid var(--line); border-radius:4px; margin:0 0 .9rem; } 
 .implemented,.OK,.VALID,.MET,.SENT_ON_TIME,.clear,.NOT_NEEDED,.SENT { background:#d9ecdf; } .partial,.review,.VALID_WITH_GAPS,.WARNING,.WAITING,.missing,.NOT_AVAILABLE,.NO_FIXED_DEADLINE { background:#fbe6a2; }
 .drifted,.INVALID,.GAPS,.MISSED,.flagged,.SENT_LATE,.NO_SLA { background:#f6b98a; } .OVERDUE,.IMMEDIATE { background:#a4262c; color:#fff; }
 ul { margin:.25rem 0; padding-left:1.25rem; }
+.timeline { list-style:none; padding:0; } .timeline li { border-left:3px solid var(--main); padding:0 0 1.25rem 1.25rem; } .timeline p { margin:.15rem 0; } .timeline h2 { margin:.1rem 0; }

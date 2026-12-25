@@ -102,6 +102,9 @@ Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backu
 | When does drift end? | When the retest of the patch passes. Typing a better state for the control does not hide it |
 | Why a separate key for that? | It can read one file. It cannot see other endpoints, change anything or sign in |
 | Is the dashboard a risk score? | No. It counts per method, because levels of different methods cannot be added |
+| Where does the timeline come from? | From rows that are already stored: history, links, audit log, signatures. It has no table of its own and makes no score |
+| Why is the timeline sorted by recorded time? | That is the order in which the levels changed. The time the sender reports is shown next to it, and it can be earlier |
+| Can the timeline show an old state of an incident? | No. Only the newest state is stored, so the page says "newest known". The levels of each moment are kept |
 | Does a failing control raise the risk? | No. The SRS gives no rule, so we show it and a person decides (Q21). The verified finding behind it does raise the risk (M10-03) |
 | Who links a control to a risk? | A person. The system only suggests a control when both parts name the same `finding_id` |
 | Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |

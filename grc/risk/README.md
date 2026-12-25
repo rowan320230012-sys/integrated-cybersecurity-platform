@@ -163,6 +163,7 @@ The last line deletes only the data of the copy named `grc-chaos`. Without Docke
 | `POST /api/v1/compliance/refresh`, `.../file` | Read them from `COMPLIANCE_URL`, or upload the saved file |
 | `GET /api/v1/compliance/evidence` | Our file for the compliance part. Key: `GRC_COMPLIANCE_KEY`, or role `ciso` or `admin` |
 | `GET /api/v1/dashboard` | What needs a person, and risks by method and level |
+| `GET /api/v1/risks/{risk_id}/timeline` | The story of one risk, oldest first: findings, levels, containment, treatments, reviews |
 | `GET`, `POST /api/v1/risks/{risk_id}/controls`, `DELETE .../{control_id}` | Controls linked to a risk |
 | `GET /api/v1/audit-log` | Who did what |
 

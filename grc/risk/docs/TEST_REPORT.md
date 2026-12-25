@@ -32,6 +32,7 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | Shared sample files | `test_fixtures.py` |
 | Link to M08 and M09 | `test_compliance_link.py`: the other part off, slow, wrong or changed; one test runs the real compliance code |
 | Dashboard, demo story, our file for M08 and M09 | `test_dashboard.py` |
+| Timeline of one risk | `test_timeline.py` |
 | Gate 3, chaos | `test_chaos.py`, which also runs `scripts/chaos.py` (16 checks) |
 
 Both parts were also started together with temporary databases: risk read the live file, and a risk showed control CTL-11, its state and its clauses in the browser. With the demo story, the compliance part then read our file: its trace of CTL-11 ended in our risk, and after a verified patch CTL-11 was no longer drifted on either side.

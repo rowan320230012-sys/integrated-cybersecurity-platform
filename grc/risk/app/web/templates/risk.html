@@ -3,7 +3,7 @@
 {% block title %}{{ risk.title }}{% endblock %}
 {% macro steps(items) %}{% for s in items %}{% if s.using is defined %}{{ s.table }}: {% for name, value in s.using.items() %}{{ name|label }} {{ value|label }}{{ '' if loop.last else ', ' }}{% endfor %} give {{ s.result|label }}{% else %}Table {{ s.table }}: {{ s.row|label }} and {{ s.column|label }} give {{ s.result|label }}{% endif %}<br>{% endfor %}{% endmacro %}
 {% block content %}
-<h1>{{ risk.title }}</h1>
+<div class="top"><h1>{{ risk.title }}</h1><a class="button" href="/ui/risks/{{ risk.risk_id }}/timeline">Timeline</a></div>
 <section>
   <h2>Inherent risk</h2>
   <p class="change">{% set earlier = history|selectattr('method', 'equalto', risk.method)|rejectattr('inherent_level', 'equalto', risk.inherent_level)|first %}{% if earlier %}<span>Before {{ level(earlier.inherent_level) }}</span> <span aria-hidden="true">→</span> <span>Now {{ level(history[0].inherent_level) }}</span>{% else %}{{ level(risk.inherent_level) }}{% endif %}</p>
