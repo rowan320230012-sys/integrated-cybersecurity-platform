@@ -67,9 +67,9 @@ After the four lines of "Set up once" (they write the keys to `.env`), from the 
 docker compose up -d --build --wait grc-risk
 ```
 
-This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. Started together, the two can read each other over `grc-link-net`: use the buttons on their screens. This link has not been run in containers yet.
+This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. Started together, the two can read each other over `grc-link-net`: use the buttons on their screens. This was run in containers on 2026-12-25.
 
-GitHub's check builds the images and starts all services on every pull request. They have not been run on our own laptop, where Docker is not installed. See `docs/TEST_REPORT.md`.
+GitHub's check builds the images and starts all services on every pull request. They were also run on our own laptop with Docker Desktop. See `docs/TEST_REPORT.md`.
 
 ## Demo data
 Use a new database, so that your own data stays as it is. First terminal:

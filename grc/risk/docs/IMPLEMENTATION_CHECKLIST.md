@@ -92,5 +92,5 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] Give findings, incidents, risks and signed exceptions to the compliance part (tried with both parts running)
 - [ ] Member 4 confirms both file formats (Q22)
 - [ ] Member 5 and the team decide whether a failing control changes a risk (Q21)
-- [ ] The link inside Docker: configured in `docker-compose.yml`, not run yet
+- [x] The link inside Docker, both directions, run on the laptop (2026-12-25)
 - [ ] Live data from M01

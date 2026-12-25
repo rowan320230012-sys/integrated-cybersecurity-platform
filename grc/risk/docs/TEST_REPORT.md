@@ -36,6 +36,19 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 
 Both parts were also started together with temporary databases: risk read the live file, and a risk showed control CTL-11, its state and its clauses in the browser. With the demo story, the compliance part then read our file: its trace of CTL-11 ended in our risk, and after a verified patch CTL-11 was no longer drifted on either side.
 
+## Docker on the laptop
+Run on 2026-12-25 with Docker Desktop (engine 29.10.2, WSL 2) on the same laptop. All data synthetic. Checked by hand with short scripts, not by pytest:
+- `docker compose up -d --build --wait grc-risk grc-compliance`: the images built and all three services became healthy. PostgreSQL was at migration 0010.
+- Risk read the compliance file, and compliance read our file, each over `grc-link-net`.
+- The trace of CTL-11 ended in our risk. After a verified patch CTL-11 went from drifted to implemented on both sides.
+- `GRC_COMPLIANCE_KEY` opened the hand-over file (200) but not the risks or the dashboard (401). Without a key: 401.
+- The data was still there after a restart of the containers.
+- With compliance stopped, risk answered 502 for the refresh and kept working with its last copy.
+- With PostgreSQL stopped, `/health` answered 503, and 200 again after it came back.
+- 150 pages of the risk screens and all 10 compliance screens answered 200.
+
+GitHub's check also builds the images and starts every service on Linux.
+
 ## Bugs found by review and fixed
 The CBC solver with the option `threads=1` sometimes never ended on Windows and ignored its time limit. Found by timing large cases. The option is gone, limits were set from measurements, and `test_largest_allowed_size_ends_in_time` covers it.
 
@@ -44,8 +57,7 @@ With a database from before the newest migration, `/health` said `ok` and a find
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
 
 ## Not tested
-- The link to the compliance part inside Docker. It is configured, and that part accepts the host name `grc-compliance` when started with the same setting, but no containers were run.
-- Docker on this laptop: not installed. On 2026-12-25 GitHub's check built the images on Linux, and `docker compose up --wait` ended with every service healthy (PR 15). For risk that means PostgreSQL answered and the migrations ran. The screens and our chaos checks were not run in the containers. Also checked, on Windows: the files each Dockerfile copies, with only the packages of its `requirements.txt` in a clean environment, start and answer for risk (with PostgreSQL) and compliance. pip also finds a Linux x86-64 package for every requirement.
+- Our pytest tests and `scripts/chaos.py` inside the containers. They ran on Windows; in Docker only the checks above were done.
 - Messages from the live M01 server: that link has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
 - The law texts by a lawyer. The deadlines were read in the texts linked in `README.md`, some of them unofficial copies.
