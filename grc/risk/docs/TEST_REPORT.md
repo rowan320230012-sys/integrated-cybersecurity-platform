@@ -40,7 +40,7 @@ With a database from before the newest migration, `/health` said `ok` and a find
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
 
 ## Not tested
-- Docker: not installed on this laptop, so no image was built and `docker compose up` was never run. Checked instead, on Windows: the files each Dockerfile copies, with only the packages of its `requirements.txt` in a clean environment, start and answer for risk (with PostgreSQL) and compliance. pip also finds a Linux x86-64 package for every requirement.
+- Docker on this laptop: not installed. On 2026-12-25 GitHub's check built the images on Linux, and `docker compose up --wait` ended with every service healthy (PR 15). For risk that means PostgreSQL answered and the migrations ran. The screens and our chaos checks were not run in the containers. Also checked, on Windows: the files each Dockerfile copies, with only the packages of its `requirements.txt` in a clean environment, start and answer for risk (with PostgreSQL) and compliance. pip also finds a Linux x86-64 package for every requirement.
 - Messages from the live M01 server: integration has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
 - The law texts by a lawyer. The deadlines were read in the texts linked in `README.md`, some of them unofficial copies.

@@ -58,7 +58,7 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
 
 ## تشغيله بـ Docker
-محتاج Docker Desktop متسطب وشغال. **لسه ماتجربش عندك**، لأن Docker مش متسطب على الجهاز.
+محتاج Docker Desktop متسطب وشغال. اتجرب على GitHub ونجح، بس **لسه ماتجربش على جهازك**، لأن Docker مش متسطب عليه.
 
 ```powershell
 docker compose up -d --build --wait grc-risk grc-compliance

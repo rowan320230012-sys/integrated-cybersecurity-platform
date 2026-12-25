@@ -67,7 +67,7 @@ docker compose up -d --build --wait grc-risk
 
 This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. The two are not connected.
 
-**The images have not been built yet:** Docker is not installed on the laptop used. See `docs/TEST_REPORT.md` for what was checked instead.
+GitHub's check builds the images and starts all services on every pull request. They have not been run on our own laptop, where Docker is not installed. See `docs/TEST_REPORT.md`.
 
 ## Chaos checks (Gate 3)
 `scripts/chaos.py` adds synthetic rows, so run it on a throwaway copy, never on your demo data. Stop the normal service first, because both use port 8005:

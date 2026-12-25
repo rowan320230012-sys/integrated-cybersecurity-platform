@@ -81,7 +81,8 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 ## Stage 9: release
 - [ ] Screens finished for all stages
 - [x] Dockerfile, and services for risk and compliance in `docker-compose.yml`
-- [ ] `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
+- [x] `docker compose up` with PostgreSQL, on GitHub (PR 15)
+- [ ] The same on the demo laptop, with the screens opened (Docker is not installed there)
 - [x] Chaos tests against a real server process
 - [ ] Risk dashboard
 
