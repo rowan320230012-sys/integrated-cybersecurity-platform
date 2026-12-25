@@ -26,7 +26,7 @@ from grc.risk.app.schemas.risk import RiskCreate
 from grc.risk.app.schemas.treatment import (DecisionCreate, ExceptionCreate, PlanStart,
                                             TreatmentCreate)
 from grc.risk.app.services import (approvals, assessments, bia, compliance, findings, incidents,
-                                    optimizer, patches, risk_register, treatments)
+                                    optimizer, patches, risk_register, timeline, treatments)
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -171,6 +171,12 @@ def _risk(request: Request, session: Db, role: str, risk_id: UUID, status: int =
 @router.get("/risks/{risk_id}")
 def risk_page(request: Request, session: Db, role: Role, risk_id: UUID):
     return _risk(request, session, role, risk_id)
+
+
+@router.get("/risks/{risk_id}/timeline")
+def timeline_page(request: Request, session: Db, role: Role, risk_id: UUID):
+    return show(request, "timeline.html", role=role, risk=risk_register.get_risk(session, risk_id),
+                events=timeline.read(session, risk_id).events)
 
 
 @router.post("/risks/{risk_id}/assess")

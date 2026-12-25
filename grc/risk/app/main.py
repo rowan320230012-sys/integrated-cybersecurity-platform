@@ -28,7 +28,7 @@ def create_app(url: str | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="GRC Risk Management", version="0.13.0", lifespan=lifespan,
+    app = FastAPI(title="GRC Risk Management", version="0.14.0", lifespan=lifespan,
                   description="M10, M11, M12: risk register, six risk methods, "
                               "STRIDE and SPOF, Red findings, containments and patches, BIA, "
                               "treatments, budget optimizer, CISO approvals, "

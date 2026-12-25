@@ -39,3 +39,5 @@ M09-04 (Member 4) asks for traceability up to the risk item. This part shows the
 ## Related stretch and bonus items (not in the baseline)
 
 E03-01 (P2), E04-01 (P2), E05-01 (P2), E06-01 (P3), E07-01 (P3), E08-01 (P3). M10-M12 themselves contain no P2 or P3 feature.
+
+E07-01, risk side only: the page **Timeline** of a risk shows asset, verified finding, containment, residual risk, treatment and After-Action Review in one list (`services/timeline.py`, `test_timeline.py`). The trace across all three parts, with the Red exercise and the Blue alert explanation, is not built, so E07-01 is not claimed as done.

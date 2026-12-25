@@ -86,6 +86,7 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] The same on the demo laptop, with the screens opened (Docker is not installed there)
 - [x] Chaos tests against a real server process
 - [x] Risk dashboard, and a demo story in `scripts/demo_data.py`
+- [x] Timeline of one risk (the risk side of E07-01, not all of it)
 - [x] Draft of the report section: `REPORT_SECTION.md` (Member 5 must put it in own words)
 
 ## Stage 10: Integrated Mode (needs the team's agreement)

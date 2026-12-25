@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Timeline: {{ risk.title }}{% endblock %}
+{% macro step(name, s) %}{% if s.before and s.before != s.after %}<strong>{{ name }}</strong> {{ level(s.before) }} <span aria-hidden="true">→</span><span class="hidden">to</span> {{ level(s.after, 'Not calculated') }}{% else %}<strong>{{ name }}</strong> {{ level(s.after, 'Not calculated') }}{% if s.before %} (no change){% endif %}{% endif %}{% endmacro %}
+{% block content %}
+<div class="top"><h1>Timeline: {{ risk.title }}</h1><a class="button" href="/ui/risks/{{ risk.risk_id }}">Open the risk</a></div>
+<section>
+  <p>{{ risk.asset_id|hostname }} · Now: inherent {{ level(risk.inherent_level) }} residual {{ level(risk.residual_level, 'Not calculated') }}</p>
+  <p class="note">Oldest first, by the time this system recorded each event.</p>
+  <ol class="timeline">{% for e in events %}
+    <li>
+      <p class="note"><time datetime="{{ e.at.isoformat() }}">{{ e.at|when }}</time> · {{ 'After-action review' if e.kind == 'review' else e.kind|label }}{% if e.role %} · By {{ e.role }}{% endif %}</p>
+      <h2>{% if e.page %}<a href="{{ e.page }}">{{ e.title }}</a>{% else %}{{ e.title }}{% endif %}</h2>
+      {% if e.inherent %}<p>{{ step('Inherent', e.inherent) }} · {{ step('Residual', e.residual) }}</p>{% endif %}
+      {% if e.detail %}<p>{{ e.detail }}</p>{% endif %}
+      {% if e.happened_at %}<p class="note">Reported time: {{ e.happened_at|when }}</p>{% endif %}
+    </li>{% endfor %}
+  </ol>
+</section>
+{% endblock %}
