@@ -57,6 +57,29 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 
 كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
 
+## ربطه بجزء شهد
+محتاج شباكين PowerShell. الأول لجزء شهد:
+
+```powershell
+Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+.venv\Scripts\python.exe -m uvicorn grc.compliance.web:app --port 8004
+```
+
+والتاني لجزءك:
+
+```powershell
+Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+$env:COMPLIANCE_URL = "http://127.0.0.1:8004"
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+1. ادخل على جزءك، وافتح **Compliance**، ودوس **Get the newest data**.
+2. افتح أي risk، ومن **Compliance controls** اختار الـ control ودوس **Link control**.
+3. لو جزء شهد مقفول: من نفس الشاشة ارفع `grc\risk\sample_data\compliance_export.json`.
+
+الربط بيعرض الـ control والمواد القانونية جنب الـ risk، وما بيغيرش مستوى الـ risk.
+
 ## تشغيله بـ Docker
 محتاج Docker Desktop متسطب وشغال. اتجرب على GitHub ونجح، بس **لسه ماتجربش على جهازك**، لأن Docker مش متسطب عليه.
 
@@ -65,7 +88,7 @@ docker compose up -d --build --wait grc-risk grc-compliance
 ```
 
 - جزءك: http://127.0.0.1:8005 ، وجزء شهد: http://127.0.0.1:8004
-- الاتنين مش مربوطين ببعض، وكل واحد له database لوحده.
+- جوه Docker الاتنين لسه مش مربوطين مباشرة: نزّل الملف من http://127.0.0.1:8004/export.json وارفعه في شاشة Compliance. وكل واحد له database لوحده.
 - الـ database جوه Docker منفصلة عن اللي بتشتغل بيها من غيره، فهتبدأ فاضية.
 - عشان تقفلهم: `docker compose stop grc-risk grc-compliance`
 

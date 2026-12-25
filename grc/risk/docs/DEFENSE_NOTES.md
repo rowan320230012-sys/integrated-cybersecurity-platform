@@ -95,6 +95,9 @@ Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backu
 | What if a time is missing? | The metric is "not available". It is never guessed or counted as zero |
 | Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
 | Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |
+| Why link by file and not by one database? | Each part runs and is tested alone. If compliance is off, risk keeps its last copy |
+| Does a failing control raise the risk? | No. The SRS gives no rule, so we show it and a person decides (Q21). The verified finding behind it does raise the risk (M10-03) |
+| Who links a control to a risk? | A person. The system only suggests a control when both parts name the same `finding_id` |
 | Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
 
 ## Limits to say openly
@@ -105,4 +108,4 @@ Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backu
 - Six methods exist as scoring steps, not as full certified processes. CRAMM has a secondary source, and the ISO 27005 criteria are ours.
 - Patch results are typed in by a person. They do not come from Blue automatically, because the shared incident format has none.
 - The audit log records the role, not a person, because the shared keys belong to roles.
-- All data is synthetic, and nothing was connected to the other members' parts.
+- All data is synthetic, and only the compliance part is connected. Findings and incidents still come from sample files.

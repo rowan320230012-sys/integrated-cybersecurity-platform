@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews.",
-    "version": "0.10.0"
+    "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews, link to M08 and M09.",
+    "version": "0.11.0"
   },
   "paths": {
     "/health": {
@@ -3560,6 +3560,280 @@
           }
         ]
       }
+    },
+    "/api/v1/compliance": {
+      "get": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Get Compliance",
+        "description": "The newest copy, with the risks linked to every control.",
+        "operationId": "get_compliance_api_v1_compliance_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/refresh": {
+      "post": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Refresh",
+        "description": "Read `/export.json` from the address in COMPLIANCE_URL and save a copy.",
+        "operationId": "refresh_api_v1_compliance_refresh_post",
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/compliance/file": {
+      "post": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Upload",
+        "operationId": "upload_api_v1_compliance_file_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_v1_compliance_file_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/risks/{risk_id}/controls": {
+      "get": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Risk Controls",
+        "operationId": "risk_controls_api_v1_risks__risk_id__controls_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "risk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Risk Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RiskControlRead"
+                  },
+                  "title": "Response Risk Controls Api V1 Risks  Risk Id  Controls Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Link Control",
+        "description": "Changes no risk level.",
+        "operationId": "link_control_api_v1_risks__risk_id__controls_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "risk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Risk Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ControlLink"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RiskControlRead"
+                  },
+                  "title": "Response Link Control Api V1 Risks  Risk Id  Controls Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/risks/{risk_id}/controls/{control_id}": {
+      "delete": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Unlink Control",
+        "operationId": "unlink_control_api_v1_risks__risk_id__controls__control_id__delete",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "risk_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Risk Id"
+            }
+          },
+          {
+            "name": "control_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Control Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RiskControlRead"
+                  },
+                  "title": "Response Unlink Control Api V1 Risks  Risk Id  Controls  Control Id  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4194,6 +4468,22 @@
         ],
         "title": "BiaRead"
       },
+      "Body_upload_api_v1_compliance_file_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": "compliance_export.json"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_api_v1_compliance_file_post"
+      },
       "Body_upload_sla_api_v1_vendors__vendor_id__sla_file_post": {
         "properties": {
           "file": {
@@ -4698,6 +4988,53 @@
         ],
         "title": "Clock"
       },
+      "ComplianceRead": {
+        "properties": {
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Export Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/ControlRead"
+            },
+            "type": "array",
+            "title": "Controls"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/grc__risk__app__schemas__compliance__Gap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "export_id",
+          "source",
+          "generated_at",
+          "received_at",
+          "controls",
+          "gaps"
+        ],
+        "title": "ComplianceRead"
+      },
       "Containment": {
         "properties": {
           "action": {
@@ -4744,6 +5081,99 @@
           "failed"
         ],
         "title": "ContainmentStatus"
+      },
+      "ControlLink": {
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,30}$",
+            "title": "Control Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "control_id"
+        ],
+        "title": "ControlLink"
+      },
+      "ControlRead": {
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,30}$",
+            "title": "Control Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Status"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 5000,
+            "title": "Note",
+            "default": ""
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "implemented",
+              "partial",
+              "missing",
+              "drifted"
+            ],
+            "title": "State"
+          },
+          "clauses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Clauses"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "type": "array",
+            "title": "Documents"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "type": "array",
+            "title": "Evidence"
+          },
+          "risk_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Risk Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "control_id",
+          "title",
+          "status",
+          "state",
+          "clauses",
+          "documents",
+          "evidence",
+          "risk_ids"
+        ],
+        "title": "ControlRead"
       },
       "CrammAssessment": {
         "properties": {
@@ -4933,6 +5363,35 @@
           "rationale"
         ],
         "title": "DecisionCreate"
+      },
+      "Document": {
+        "properties": {
+          "policy": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Policy"
+          },
+          "standard": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Standard"
+          },
+          "sop": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Sop"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy",
+          "standard",
+          "sop"
+        ],
+        "title": "Document"
       },
       "Duty": {
         "properties": {
@@ -5139,6 +5598,42 @@
           "after"
         ],
         "title": "EffectRead"
+      },
+      "Evidence": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "title",
+          "source"
+        ],
+        "title": "Evidence"
       },
       "ExceptionCreate": {
         "properties": {
@@ -5437,24 +5932,6 @@
         ],
         "title": "FindingRead"
       },
-      "Gap": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "title": "Id"
-          },
-          "text": {
-            "type": "string",
-            "title": "Text"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "text"
-        ],
-        "title": "Gap"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -5467,6 +5944,37 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImportRead": {
+        "properties": {
+          "export_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Export Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "export_id",
+          "source",
+          "generated_at",
+          "received_at"
+        ],
+        "title": "ImportRead"
       },
       "Incident": {
         "properties": {
@@ -6900,6 +7408,36 @@
         "title": "RiskChange",
         "description": "Inherent level before and after. Both are None if the risk has no assessment yet."
       },
+      "RiskControlRead": {
+        "properties": {
+          "control_id": {
+            "type": "string",
+            "title": "Control Id"
+          },
+          "linked_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Linked At"
+          },
+          "control": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ControlRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "control_id",
+          "linked_at",
+          "control"
+        ],
+        "title": "RiskControlRead"
+      },
       "RiskCreate": {
         "properties": {
           "asset_id": {
@@ -7744,7 +8282,7 @@
           },
           "gaps": {
             "items": {
-              "$ref": "#/components/schemas/Gap"
+              "$ref": "#/components/schemas/grc__risk__app__domain__sla__Gap"
             },
             "type": "array",
             "title": "Gaps"
@@ -8782,6 +9320,60 @@
           "probability"
         ],
         "title": "Inputs"
+      },
+      "grc__risk__app__domain__sla__Gap": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "Gap"
+      },
+      "grc__risk__app__schemas__compliance__Gap": {
+        "properties": {
+          "framework": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Framework"
+          },
+          "citation": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Citation"
+          },
+          "requirement": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Requirement"
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "framework",
+          "citation",
+          "requirement",
+          "state"
+        ],
+        "title": "Gap"
       }
     },
     "securitySchemes": {

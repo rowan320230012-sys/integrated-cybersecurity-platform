@@ -68,7 +68,7 @@ def test_link_incident_by_hand_on_the_screen(browser):
                                   "/ui/approvals", "/ui/exceptions/new",
                                   "/ui/methods", "/ui/audit",
                                   "/ui/continuity", "/ui/vendors", "/ui/breaches",
-                                  "/ui/breaches/new", "/ui/csirt", "/ui/reviews",
+                                  "/ui/breaches/new", "/ui/csirt", "/ui/reviews", "/ui/compliance",
                                   "/ui/reports/continuity.pdf"])
 def test_pages_need_sign_in(client, path):
     assert client.get(path).url.path == "/ui/login"

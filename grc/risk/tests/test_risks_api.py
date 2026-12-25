@@ -17,7 +17,7 @@ BODY = {"asset_id": WEB_PORTAL, "title": "Portal data leak",
 
 def test_health(client):
     reply = client.get("/health").json()
-    assert reply["status"] == "ok" and reply["revision"] == "0009"
+    assert reply["status"] == "ok" and reply["revision"] == "0010"
 
 
 def test_assets_come_from_the_shared_registry(client):

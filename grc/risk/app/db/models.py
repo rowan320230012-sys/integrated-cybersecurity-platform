@@ -153,6 +153,26 @@ class RiskIncident(Base):
     linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
+class ComplianceExportRecord(Base):
+    """One copy of the compliance part's file. History: never changed, the newest counts."""
+    __tablename__ = "compliance_exports"
+    export_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    source: Mapped[str] = mapped_column(String(50))  # "service" or "file"
+    generated_at: Mapped[datetime] = mapped_column(UtcDateTime)  # says the other part
+    received_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    data: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+
+
+class RiskControl(Base):
+    """A person linked a control of the compliance part to a risk."""
+    __tablename__ = "risk_controls"
+    risk_id: Mapped[UUID] = mapped_column(ForeignKey("risks.risk_id"), primary_key=True)
+    control_id: Mapped[str] = mapped_column(String(30), primary_key=True)
+    role: Mapped[str] = mapped_column(String(50))
+    linked_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
 class BiaAssessment(Base):
     """Recovery times of an asset. History: one row per assessment, never changed."""
     __tablename__ = "bia_assessments"
@@ -459,6 +479,6 @@ def _append_only(mapper, connection, target):
 
 # The services retire, or sign, with one explicit SQL statement; nothing else may change a row.
 for _table in (BusinessService, RecoveryPlan, SiteReview, Vendor, VendorSla, SlaMeasurement,
-               BreachCase, BreachEvent, CsirtAssignment, AfterActionReview):
+               BreachCase, BreachEvent, CsirtAssignment, AfterActionReview, ComplianceExportRecord):
     event.listen(_table, "before_update", _append_only)
     event.listen(_table, "before_delete", _append_only)

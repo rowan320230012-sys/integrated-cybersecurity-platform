@@ -1,0 +1,1122 @@
+{
+ "schema": "compliance-export/0.1 (proposed, not agreed)",
+ "generated_at": "2026-12-25T09:45:28Z",
+ "controls": [
+  {
+   "control_id": "CTL-01",
+   "title": "Role-based access control",
+   "covers": [
+    "access.least_privilege"
+   ],
+   "status": "implemented",
+   "note": "Roles reviewed quarterly",
+   "state": "drifted"
+  },
+  {
+   "control_id": "CTL-02",
+   "title": "Multi-factor authentication",
+   "covers": [
+    "access.mfa"
+   ],
+   "status": "partial",
+   "note": "Admins only",
+   "state": "partial"
+  },
+  {
+   "control_id": "CTL-03",
+   "title": "Encryption of databases and backups",
+   "covers": [
+    "crypto.rest"
+   ],
+   "status": "implemented",
+   "note": "",
+   "state": "implemented"
+  },
+  {
+   "control_id": "CTL-04",
+   "title": "TLS on public services",
+   "covers": [
+    "crypto.transit"
+   ],
+   "status": "implemented",
+   "note": "",
+   "state": "implemented"
+  },
+  {
+   "control_id": "CTL-05",
+   "title": "Central logging",
+   "covers": [
+    "log.record",
+    "log.review"
+   ],
+   "status": "implemented",
+   "note": "Logs go to siem-01",
+   "state": "implemented"
+  },
+  {
+   "control_id": "CTL-06",
+   "title": "Log retention",
+   "covers": [
+    "log.retain"
+   ],
+   "status": "partial",
+   "note": "90 days kept today",
+   "state": "partial"
+  },
+  {
+   "control_id": "CTL-07",
+   "title": "Retention and deletion process",
+   "covers": [
+    "data.delete",
+    "data.minimise",
+    "data.retain"
+   ],
+   "status": "partial",
+   "note": "Deletion is manual",
+   "state": "partial"
+  },
+  {
+   "control_id": "CTL-08",
+   "title": "Privacy records and consent",
+   "covers": [
+    "data.lawful_basis",
+    "data.record",
+    "data.sensitive",
+    "data.transfer",
+    "data.licence"
+   ],
+   "status": "partial",
+   "note": "Record incomplete",
+   "state": "partial"
+  },
+  {
+   "control_id": "CTL-09",
+   "title": "Incident response plan",
+   "covers": [
+    "incident.plan"
+   ],
+   "status": "implemented",
+   "note": "",
+   "state": "implemented"
+  },
+  {
+   "control_id": "CTL-10",
+   "title": "Breach notification procedure",
+   "covers": [
+    "incident.notify_authority",
+    "incident.72h",
+    "incident.notify_subject"
+   ],
+   "status": "missing",
+   "note": "",
+   "state": "missing"
+  },
+  {
+   "control_id": "CTL-11",
+   "title": "Secure development and code review",
+   "covers": [
+    "dev.secure",
+    "test.security"
+   ],
+   "status": "implemented",
+   "note": "",
+   "state": "drifted"
+  },
+  {
+   "control_id": "CTL-12",
+   "title": "Vulnerability management and penetration tests",
+   "covers": [
+    "vuln.manage",
+    "test.pentest"
+   ],
+   "status": "partial",
+   "note": "No yearly external test",
+   "state": "partial"
+  },
+  {
+   "control_id": "CTL-13",
+   "title": "Risk assessment",
+   "covers": [
+    "risk.assess"
+   ],
+   "status": "implemented",
+   "note": "",
+   "state": "implemented"
+  },
+  {
+   "control_id": "CTL-14",
+   "title": "AI governance",
+   "covers": [
+    "ai.impact",
+    "ai.monitor",
+    "ai.data",
+    "ai.oversight"
+   ],
+   "status": "missing",
+   "note": "",
+   "state": "missing"
+  }
+ ],
+ "gaps": [
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 2",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 2",
+   "requirement": "have consent or another legal basis",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 4",
+   "requirement": "limit access to what each role needs",
+   "state": "drifted"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 4",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 4",
+   "requirement": "keep a record of processing",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 7",
+   "requirement": "report within 72 hours",
+   "state": "missing"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 7",
+   "requirement": "report breaches to the authority",
+   "state": "missing"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 7",
+   "requirement": "tell the affected people",
+   "state": "missing"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 12",
+   "requirement": "hold a licence or permit from the authority",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 12",
+   "requirement": "apply extra conditions to sensitive data",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 14",
+   "requirement": "hold a licence or permit from the authority",
+   "state": "partial"
+  },
+  {
+   "framework": "EGYPT-PDPL",
+   "citation": "EGYPT-PDPL Art. 14",
+   "requirement": "restrict transfers abroad",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 5(1)(c),(e)",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 5(1)(c),(e)",
+   "requirement": "collect and keep only the data that is needed",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 6",
+   "requirement": "have consent or another legal basis",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 9",
+   "requirement": "apply extra conditions to sensitive data",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 17",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 30",
+   "requirement": "keep a record of processing",
+   "state": "partial"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 32",
+   "requirement": "limit access to what each role needs",
+   "state": "drifted"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 32",
+   "requirement": "test security measures regularly",
+   "state": "drifted"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 33",
+   "requirement": "report within 72 hours",
+   "state": "missing"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 33",
+   "requirement": "report breaches to the authority",
+   "state": "missing"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 34",
+   "requirement": "tell the affected people",
+   "state": "missing"
+  },
+  {
+   "framework": "GDPR",
+   "citation": "GDPR Art. 44",
+   "requirement": "restrict transfers abroad",
+   "state": "partial"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.5.15",
+   "requirement": "limit access to what each role needs",
+   "state": "drifted"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.8.5",
+   "requirement": "authenticate users strongly (multi-factor)",
+   "state": "partial"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.8.8",
+   "requirement": "find and treat vulnerabilities",
+   "state": "partial"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.8.10",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.8.28",
+   "requirement": "prevent common software attacks in code",
+   "state": "drifted"
+  },
+  {
+   "framework": "ISO27001",
+   "citation": "ISO27001 A.8.29",
+   "requirement": "test security measures regularly",
+   "state": "drifted"
+  },
+  {
+   "framework": "ISO42001",
+   "citation": "ISO42001 A.5.2",
+   "requirement": "assess the impact of the AI system on people",
+   "state": "missing"
+  },
+  {
+   "framework": "ISO42001",
+   "citation": "ISO42001 A.6.2.6",
+   "requirement": "monitor AI behaviour",
+   "state": "missing"
+  },
+  {
+   "framework": "ISO42001",
+   "citation": "ISO42001 A.7.2",
+   "requirement": "manage the data used by AI",
+   "state": "missing"
+  },
+  {
+   "framework": "ISO42001",
+   "citation": "ISO42001 A.9.2",
+   "requirement": "keep a human in control of AI actions",
+   "state": "missing"
+  },
+  {
+   "framework": "NIST-800-53",
+   "citation": "NIST-800-53 AC-6",
+   "requirement": "limit access to what each role needs",
+   "state": "drifted"
+  },
+  {
+   "framework": "NIST-800-53",
+   "citation": "NIST-800-53 AU-11",
+   "requirement": "keep audit logs for a set period",
+   "state": "partial"
+  },
+  {
+   "framework": "NIST-800-53",
+   "citation": "NIST-800-53 CA-8",
+   "requirement": "run penetration tests",
+   "state": "partial"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 3.2.1",
+   "requirement": "delete data when it is no longer needed or on request",
+   "state": "partial"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 3.2.1",
+   "requirement": "collect and keep only the data that is needed",
+   "state": "partial"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 6.2.4",
+   "requirement": "prevent common software attacks in code",
+   "state": "drifted"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 7.2.1",
+   "requirement": "limit access to what each role needs",
+   "state": "drifted"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 8.4.2",
+   "requirement": "authenticate users strongly (multi-factor)",
+   "state": "partial"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 10.5.1",
+   "requirement": "keep audit logs for a set period",
+   "state": "partial"
+  },
+  {
+   "framework": "PCI-DSS",
+   "citation": "PCI-DSS Req. 11.4.1",
+   "requirement": "run penetration tests",
+   "state": "partial"
+  }
+ ],
+ "traces": [
+  {
+   "control": {
+    "control_id": "CTL-01",
+    "title": "Role-based access control",
+    "covers": [
+     "access.least_privilege"
+    ],
+    "status": "implemented",
+    "note": "Roles reviewed quarterly"
+   },
+   "state": "drifted",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 32",
+     "citation": "GDPR Art. 32"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 4",
+     "citation": "EGYPT-PDPL Art. 4"
+    },
+    {
+     "id": "PCI-DSS:Req. 7.2.1",
+     "citation": "PCI-DSS Req. 7.2.1"
+    },
+    {
+     "id": "ISO27001:A.5.15",
+     "citation": "ISO27001 A.5.15"
+    },
+    {
+     "id": "NIST-800-53:AC-6",
+     "citation": "NIST-800-53 AC-6"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-ACCESS",
+     "standard": "STD-ACCESS-1",
+     "sop": "SOP-ACCESS-1"
+    }
+   ],
+   "evidence": [
+    {
+     "type": "Red finding",
+     "id": "f4000000-0000-4000-8000-000000000001",
+     "title": "Another customer's payments are readable",
+     "source": "compliance mock"
+    },
+    {
+     "type": "Blue incident",
+     "id": "c4000000-0000-4000-8000-000000000001",
+     "title": "object_access_anomaly",
+     "source": "compliance mock"
+    }
+   ],
+   "risk_item": {
+    "risk_id": "RISK-CTL-01",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-02",
+    "title": "Multi-factor authentication",
+    "covers": [
+     "access.mfa"
+    ],
+    "status": "partial",
+    "note": "Admins only"
+   },
+   "state": "partial",
+   "clauses": [
+    {
+     "id": "PCI-DSS:Req. 8.4.2",
+     "citation": "PCI-DSS Req. 8.4.2"
+    },
+    {
+     "id": "ISO27001:A.8.5",
+     "citation": "ISO27001 A.8.5"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-ACCESS",
+     "standard": "STD-ACCESS-2",
+     "sop": "SOP-ACCESS-2"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-02",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-03",
+    "title": "Encryption of databases and backups",
+    "covers": [
+     "crypto.rest"
+    ],
+    "status": "implemented",
+    "note": ""
+   },
+   "state": "implemented",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 32",
+     "citation": "GDPR Art. 32"
+    },
+    {
+     "id": "PCI-DSS:Req. 3.5.1",
+     "citation": "PCI-DSS Req. 3.5.1"
+    },
+    {
+     "id": "ISO27001:A.8.24",
+     "citation": "ISO27001 A.8.24"
+    },
+    {
+     "id": "NIST-800-53:SC-28",
+     "citation": "NIST-800-53 SC-28"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-CRYPTOGRAPHY",
+     "standard": "STD-CRYPTOGRAPHY-1",
+     "sop": "SOP-CRYPTOGRAPHY-1"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-03",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-04",
+    "title": "TLS on public services",
+    "covers": [
+     "crypto.transit"
+    ],
+    "status": "implemented",
+    "note": ""
+   },
+   "state": "implemented",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 32",
+     "citation": "GDPR Art. 32"
+    },
+    {
+     "id": "PCI-DSS:Req. 4.2.1",
+     "citation": "PCI-DSS Req. 4.2.1"
+    },
+    {
+     "id": "ISO27001:A.8.24",
+     "citation": "ISO27001 A.8.24"
+    },
+    {
+     "id": "NIST-800-53:SC-8",
+     "citation": "NIST-800-53 SC-8"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-CRYPTOGRAPHY",
+     "standard": "STD-CRYPTOGRAPHY-2",
+     "sop": "SOP-CRYPTOGRAPHY-2"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-04",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-05",
+    "title": "Central logging",
+    "covers": [
+     "log.record",
+     "log.review"
+    ],
+    "status": "implemented",
+    "note": "Logs go to siem-01"
+   },
+   "state": "implemented",
+   "clauses": [
+    {
+     "id": "PCI-DSS:Req. 10.2.1",
+     "citation": "PCI-DSS Req. 10.2.1"
+    },
+    {
+     "id": "ISO27001:A.8.15",
+     "citation": "ISO27001 A.8.15"
+    },
+    {
+     "id": "ISO42001:A.6.2.8",
+     "citation": "ISO42001 A.6.2.8"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-LOGGING",
+     "standard": "STD-LOGGING-1",
+     "sop": "SOP-LOGGING-1"
+    },
+    {
+     "policy": "POL-LOGGING",
+     "standard": "STD-LOGGING-2",
+     "sop": "SOP-LOGGING-2"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-05",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-06",
+    "title": "Log retention",
+    "covers": [
+     "log.retain"
+    ],
+    "status": "partial",
+    "note": "90 days kept today"
+   },
+   "state": "partial",
+   "clauses": [
+    {
+     "id": "PCI-DSS:Req. 10.5.1",
+     "citation": "PCI-DSS Req. 10.5.1"
+    },
+    {
+     "id": "NIST-800-53:AU-11",
+     "citation": "NIST-800-53 AU-11"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-LOGGING",
+     "standard": "STD-LOGGING-3",
+     "sop": "SOP-LOGGING-3"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-06",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-07",
+    "title": "Retention and deletion process",
+    "covers": [
+     "data.delete",
+     "data.minimise",
+     "data.retain"
+    ],
+    "status": "partial",
+    "note": "Deletion is manual"
+   },
+   "state": "partial",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 5(1)(c),(e)",
+     "citation": "GDPR Art. 5(1)(c),(e)"
+    },
+    {
+     "id": "GDPR:Art. 17",
+     "citation": "GDPR Art. 17"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 2",
+     "citation": "EGYPT-PDPL Art. 2"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 4",
+     "citation": "EGYPT-PDPL Art. 4"
+    },
+    {
+     "id": "PCI-DSS:Req. 3.2.1",
+     "citation": "PCI-DSS Req. 3.2.1"
+    },
+    {
+     "id": "ISO27001:A.8.10",
+     "citation": "ISO27001 A.8.10"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-1",
+     "sop": "SOP-DATA-1"
+    },
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-2",
+     "sop": "SOP-DATA-2"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-07",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-08",
+    "title": "Privacy records and consent",
+    "covers": [
+     "data.lawful_basis",
+     "data.record",
+     "data.sensitive",
+     "data.transfer",
+     "data.licence"
+    ],
+    "status": "partial",
+    "note": "Record incomplete"
+   },
+   "state": "partial",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 6",
+     "citation": "GDPR Art. 6"
+    },
+    {
+     "id": "GDPR:Art. 9",
+     "citation": "GDPR Art. 9"
+    },
+    {
+     "id": "GDPR:Art. 30",
+     "citation": "GDPR Art. 30"
+    },
+    {
+     "id": "GDPR:Art. 44",
+     "citation": "GDPR Art. 44"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 2",
+     "citation": "EGYPT-PDPL Art. 2"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 4",
+     "citation": "EGYPT-PDPL Art. 4"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 12",
+     "citation": "EGYPT-PDPL Art. 12"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 14",
+     "citation": "EGYPT-PDPL Art. 14"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-3",
+     "sop": "SOP-DATA-3"
+    },
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-4",
+     "sop": "SOP-DATA-4"
+    },
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-5",
+     "sop": "SOP-DATA-5"
+    },
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-6",
+     "sop": "SOP-DATA-6"
+    },
+    {
+     "policy": "POL-DATA",
+     "standard": "STD-DATA-7",
+     "sop": "SOP-DATA-7"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-08",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-09",
+    "title": "Incident response plan",
+    "covers": [
+     "incident.plan"
+    ],
+    "status": "implemented",
+    "note": ""
+   },
+   "state": "implemented",
+   "clauses": [
+    {
+     "id": "PCI-DSS:Req. 12.10.1",
+     "citation": "PCI-DSS Req. 12.10.1"
+    },
+    {
+     "id": "ISO27001:A.5.24",
+     "citation": "ISO27001 A.5.24"
+    },
+    {
+     "id": "NIST-800-53:IR-8",
+     "citation": "NIST-800-53 IR-8"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-INCIDENT",
+     "standard": "STD-INCIDENT-1",
+     "sop": "SOP-INCIDENT-1"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-09",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-10",
+    "title": "Breach notification procedure",
+    "covers": [
+     "incident.notify_authority",
+     "incident.72h",
+     "incident.notify_subject"
+    ],
+    "status": "missing",
+    "note": ""
+   },
+   "state": "missing",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 33",
+     "citation": "GDPR Art. 33"
+    },
+    {
+     "id": "GDPR:Art. 34",
+     "citation": "GDPR Art. 34"
+    },
+    {
+     "id": "EGYPT-PDPL:Art. 7",
+     "citation": "EGYPT-PDPL Art. 7"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-INCIDENT",
+     "standard": "STD-INCIDENT-2",
+     "sop": "SOP-INCIDENT-2"
+    },
+    {
+     "policy": "POL-INCIDENT",
+     "standard": "STD-INCIDENT-3",
+     "sop": "SOP-INCIDENT-3"
+    },
+    {
+     "policy": "POL-INCIDENT",
+     "standard": "STD-INCIDENT-4",
+     "sop": "SOP-INCIDENT-4"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-10",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-11",
+    "title": "Secure development and code review",
+    "covers": [
+     "dev.secure",
+     "test.security"
+    ],
+    "status": "implemented",
+    "note": ""
+   },
+   "state": "drifted",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 32",
+     "citation": "GDPR Art. 32"
+    },
+    {
+     "id": "PCI-DSS:Req. 6.2.4",
+     "citation": "PCI-DSS Req. 6.2.4"
+    },
+    {
+     "id": "ISO27001:A.8.28",
+     "citation": "ISO27001 A.8.28"
+    },
+    {
+     "id": "ISO27001:A.8.29",
+     "citation": "ISO27001 A.8.29"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-DEVELOPMENT",
+     "standard": "STD-DEVELOPMENT-1",
+     "sop": "SOP-DEVELOPMENT-1"
+    },
+    {
+     "policy": "POL-TESTING",
+     "standard": "STD-TESTING-2",
+     "sop": "SOP-TESTING-2"
+    }
+   ],
+   "evidence": [
+    {
+     "type": "Red finding",
+     "id": "f1000000-0000-4000-8000-000000000001",
+     "title": "SQL injection in product search",
+     "source": "M01 sample"
+    },
+    {
+     "type": "Red finding",
+     "id": "f1000000-0000-4000-8000-000000000002",
+     "title": "SQL injection in product search",
+     "source": "M01 sample (SARIF)"
+    },
+    {
+     "type": "Blue incident",
+     "id": "c1000000-0000-4000-8000-000000000001",
+     "title": "sql_injection_attempt",
+     "source": "M01 sample"
+    }
+   ],
+   "risk_item": {
+    "risk_id": "RISK-CTL-11",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-12",
+    "title": "Vulnerability management and penetration tests",
+    "covers": [
+     "vuln.manage",
+     "test.pentest"
+    ],
+    "status": "partial",
+    "note": "No yearly external test"
+   },
+   "state": "partial",
+   "clauses": [
+    {
+     "id": "PCI-DSS:Req. 11.4.1",
+     "citation": "PCI-DSS Req. 11.4.1"
+    },
+    {
+     "id": "ISO27001:A.8.8",
+     "citation": "ISO27001 A.8.8"
+    },
+    {
+     "id": "NIST-800-53:CA-8",
+     "citation": "NIST-800-53 CA-8"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-TESTING",
+     "standard": "STD-TESTING-1",
+     "sop": "SOP-TESTING-1"
+    },
+    {
+     "policy": "POL-TESTING",
+     "standard": "STD-TESTING-3",
+     "sop": "SOP-TESTING-3"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-12",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-13",
+    "title": "Risk assessment",
+    "covers": [
+     "risk.assess"
+    ],
+    "status": "implemented",
+    "note": ""
+   },
+   "state": "implemented",
+   "clauses": [
+    {
+     "id": "GDPR:Art. 35",
+     "citation": "GDPR Art. 35"
+    },
+    {
+     "id": "NIST-800-30:Sec. 3",
+     "citation": "NIST-800-30 Sec. 3"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-RISK",
+     "standard": "STD-RISK-1",
+     "sop": "SOP-RISK-1"
+    }
+   ],
+   "evidence": [],
+   "risk_item": {
+    "risk_id": "RISK-CTL-13",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  },
+  {
+   "control": {
+    "control_id": "CTL-14",
+    "title": "AI governance",
+    "covers": [
+     "ai.impact",
+     "ai.monitor",
+     "ai.data",
+     "ai.oversight"
+    ],
+    "status": "missing",
+    "note": ""
+   },
+   "state": "missing",
+   "clauses": [
+    {
+     "id": "ISO42001:A.5.2",
+     "citation": "ISO42001 A.5.2"
+    },
+    {
+     "id": "ISO42001:A.6.2.6",
+     "citation": "ISO42001 A.6.2.6"
+    },
+    {
+     "id": "ISO42001:A.7.2",
+     "citation": "ISO42001 A.7.2"
+    },
+    {
+     "id": "ISO42001:A.9.2",
+     "citation": "ISO42001 A.9.2"
+    }
+   ],
+   "documents": [
+    {
+     "policy": "POL-AI",
+     "standard": "STD-AI-1",
+     "sop": "SOP-AI-1"
+    },
+    {
+     "policy": "POL-AI",
+     "standard": "STD-AI-2",
+     "sop": "SOP-AI-2"
+    },
+    {
+     "policy": "POL-AI",
+     "standard": "STD-AI-3",
+     "sop": "SOP-AI-3"
+    },
+    {
+     "policy": "POL-AI",
+     "standard": "STD-AI-4",
+     "sop": "SOP-AI-4"
+    }
+   ],
+   "evidence": [
+    {
+     "type": "Red finding",
+     "id": "f4000000-0000-4000-8000-000000000002",
+     "title": "Chatbot follows injected instructions",
+     "source": "compliance mock"
+    }
+   ],
+   "risk_item": {
+    "risk_id": "RISK-CTL-14",
+    "status": "proposed ID, to agree with Member 5"
+   }
+  }
+ ]
+}
