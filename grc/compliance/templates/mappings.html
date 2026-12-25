@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Control mappings</h1>
+<form><select name="a">{% for f in frameworks %}<option {{ "selected" if f==a }}>{{ f }}</option>{% endfor %}</select> to
+<select name="b">{% for f in frameworks %}<option {{ "selected" if f==b }}>{{ f }}</option>{% endfor %}</select>
+<select name="relation"><option value="">any relationship</option>{% for r in relations[:3] %}<option {{ "selected" if r==relation }}>{{ r }}</option>{% endfor %}</select><button>Show</button></form>
+{% for m in items %}<div class="card"><b>{{ cite(m.a) }} ↔ {{ cite(m.b) }}</b> <span class="tag">{{ m.relation }}</span> <span class="tag {{ m.review.status }}">{{ m.review.status }}</span> <small>{{ m.source }}</small>
+<p>{{ m.rationale }}</p><div class="two"><div><small>{{ cite(m.a) }}</small>{% for e in m.evidence_a %}<blockquote dir="auto">{{ e }}</blockquote>{% endfor %}</div><div><small>{{ cite(m.b) }}</small>{% for e in m.evidence_b %}<blockquote dir="auto">{{ e }}</blockquote>{% endfor %}</div></div>
+{% if m.review.reviewer %}<small>{{ m.review.reviewer }}, {{ m.review.at }}: {{ m.review.note }}</small>{% endif %}
+<form method="post" action="/review"><input type="hidden" name="item" value="{{ m.id }}"><input type="hidden" name="return_to" value="/mappings?a={{ a|urlencode }}&b={{ b|urlencode }}">
+<input name="reviewer" placeholder="your name" required><input name="note" placeholder="reason" required size="40"><button name="status" value="approved">Approve</button><button name="status" value="rejected">Reject</button></form></div>
+{% else %}<p>No shared requirements between these two in the knowledge base.</p>{% endfor %}
+<h2>Framework-specific clauses</h2><table><tr><th>Clause</th><th>Text</th></tr>{% for c in specific %}<tr><td>{{ cite(c) }}{% if c.needs_review %}<br><span class="tag partial">needs a person</span>{% endif %}</td><td dir="auto">{{ c.text[:400] }}</td></tr>{% endfor %}</table>
+<div class="card"><h3>Ask the local AI to propose a mapping</h3><form method="post" action="/propose">
+<select name="a_id">{% for c in clauses %}<option value="{{ c.id }}">{{ cite(c) }}</option>{% endfor %}</select>
+<select name="b_id">{% for c in clauses %}<option value="{{ c.id }}">{{ cite(c) }}</option>{% endfor %}</select><button {{ "disabled" if not ai_on }}>Propose</button></form>
+<small>Rejected unless its quotes are really in both clauses. Always needs approval.</small></div>
+{% endblock %}

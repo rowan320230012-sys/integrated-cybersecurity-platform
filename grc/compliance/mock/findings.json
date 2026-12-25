@@ -1,0 +1,38 @@
+[
+ {
+  "finding_id": "f4000000-0000-4000-8000-000000000001",
+  "exercise_run_id": null,
+  "asset_id": "a1000000-0000-4000-8000-000000000004",
+  "title": "Another customer's payments are readable",
+  "description": "Another customer's payments are readable (MOCK data for compliance tests).",
+  "cwe": "CWE-639",
+  "stride": "information_disclosure",
+  "mitre_attack_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+  "cvss_score": 6.5,
+  "severity": "medium",
+  "verified": true,
+  "verification_method": "two-account response comparison",
+  "poc": "GET /payments/1002 as customer A",
+  "chain_steps": [],
+  "detected_at": "2026-12-02T09:00:00Z"
+ },
+ {
+  "finding_id": "f4000000-0000-4000-8000-000000000002",
+  "exercise_run_id": null,
+  "asset_id": "a1000000-0000-4000-8000-000000000005",
+  "title": "Chatbot follows injected instructions",
+  "description": "Chatbot follows injected instructions (MOCK data for compliance tests).",
+  "cwe": "CWE-1427",
+  "stride": "tampering",
+  "mitre_attack_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N",
+  "cvss_score": 6.5,
+  "severity": "medium",
+  "verified": true,
+  "verification_method": "canary string returned",
+  "poc": "message containing a test canary instruction",
+  "chain_steps": [],
+  "detected_at": "2026-12-02T09:00:00Z"
+ }
+]

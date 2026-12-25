@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block body %}
+<h1>Traceability</h1>
+<form><select name="control">{% for c in controls %}<option value="{{ c.control_id }}" {{ "selected" if c.control_id==selected }}>{{ c.control_id }} {{ c.title }}</option>{% endfor %}</select><button>Trace</button></form>
+{% if trace %}
+{% set cols = [
+ ("Clauses", trace.clauses|map(attribute="citation")|list),
+ ("Control", [trace.control.control_id ~ " (" ~ trace.state ~ ")"]),
+ ("Policy / SOP", trace.documents|map(attribute="sop")|list),
+ ("Red / Blue evidence", trace.evidence|map(attribute="title")|list),
+ ("Risk item", [trace.risk_item.risk_id])] %}
+{% set tallest = [trace.clauses|length, trace.documents|length, trace.evidence|length, 1]|max %}
+<div style="overflow-x:auto"><svg width="1060" height="{{ 40 + tallest * 34 }}" role="img" aria-label="traceability graph">
+{% for title, items in cols %}{% set x = loop.index0 * 215 %}<text x="{{ x }}" y="14" font-weight="bold">{{ title }}</text>
+{% if not loop.last %}<line x1="{{ x + 190 }}" y1="38" x2="{{ x + 213 }}" y2="38" stroke="#567" stroke-width="2"/><polygon points="{{ x+213 }},38 {{ x+205 }},34 {{ x+205 }},42" fill="#567"/>{% endif %}
+{% for item in items %}<g><title>{{ item }}</title><rect x="{{ x }}" y="{{ 24 + loop.index0 * 34 }}" width="188" height="28" rx="5" fill="#fff" stroke="#567"/><text x="{{ x + 6 }}" y="{{ 42 + loop.index0 * 34 }}">{{ item|truncate(30, True) }}</text></g>
+{% else %}<text x="{{ x }}" y="42" fill="#777">none yet</text>{% endfor %}{% endfor %}</svg></div>
+<table><tr><th>Evidence</th><th>ID</th><th>Source</th></tr>{% for e in trace.evidence %}<tr><td>{{ e.type }}: {{ e.title }}</td><td><small>{{ e.id }}</small></td><td>{{ e.source }}</td></tr>{% else %}<tr><td colspan="3">No attack evidence for this control.</td></tr>{% endfor %}</table>
+<p><small>Policy chain: {% for d in trace.documents %}{{ d.policy }} → {{ d.standard }} → {{ d.sop }}{{ "; " if not loop.last }}{% endfor %}. Risk ID: {{ trace.risk_item.status }}.</small></p>
+{% else %}<p>Unknown control.</p>{% endif %}
+{% endblock %}
