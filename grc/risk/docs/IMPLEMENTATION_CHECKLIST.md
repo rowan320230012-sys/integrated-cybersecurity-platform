@@ -70,9 +70,13 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Team confirms them (Q14)
 
 ## Stage 8: M12-02, M12-03, M12-04
-- [ ] Recovery site and SLA audit
-- [ ] CSIRT roles and breach clocks
-- [ ] After-action review
+- [x] Business services and criticality of the systems behind them
+- [x] Recovery plans checked against MTD, RTO, WRT and RPO; site recommendation with "No feasible site"
+- [x] Vendors, SLA gaps, wording scan, uploaded files, measured downtime
+- [x] GDPR and Egypt PDPL clocks from the text of the law, CSIRT matrix and escalation
+- [x] After-Action Review from stored facts, CISO signature with seal, PDF and JSON
+- [ ] A person with legal knowledge confirms the laws, weekend and holidays (Q17)
+- [ ] Member 5 and the team confirm Q4 targets, Q18, Q19 and Q20
 
 ## Stage 9: release
 - [ ] Screens finished for all stages

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}{% from "clock.html" import left %}
+{% block title %}Breach clocks{% endblock %}
+{% block content %}
+<div class="top"><h1>Breach notification clocks</h1><p><a class="button" href="/ui/breaches/new">Open a case</a> <a class="button" href="/ui/csirt">CSIRT</a></p></div>
+{% for case in cases %}<section>
+  <h2><a href="/ui/breaches/{{ case.case_id }}">{{ case.title }}</a></h2>
+  <p>{{ case.asset_id|hostname }}, {{ case.status|label }}. Known since {{ case.aware_at|when }}</p>
+  <table><tbody>{% for c in case.clocks %}<tr><td>{{ c.regime_name }}: {{ c.to }}</td><td>{{ level(c.status) }}</td><td>{{ left(c) }}</td></tr>{% endfor %}</tbody></table>
+</section>{% else %}<section><p>No cases.</p></section>{% endfor %}
+<section>
+  <h2>Where the deadlines come from</h2>
+  <table><thead><tr><th>Law</th><th>Notice to</th><th>Deadline</th><th>Source</th></tr></thead>
+    <tbody>{% for r in rules.regimes %}{% for d in r.duties %}<tr><td>{{ r.name }}</td><td>{{ d.to }}</td><td>{{ d.text }}</td><td>{{ d.source }}</td></tr>{% endfor %}{% endfor %}</tbody></table>
+  <p class="note">{{ rules.note }} {% for r in rules.regimes %}{{ r.name }}: {{ r.applies_note }} {% endfor %}</p>
+  <p class="note">Weekend: {{ rules.calendar.weekend|join(', ') }}. {{ rules.calendar.status }}. This page updates every 5 seconds.</p>
+</section>
+{% endblock %}

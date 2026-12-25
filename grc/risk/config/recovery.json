@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "nist": "NIST SP 800-34 Rev. 1, sections 3.2, 3.4.3 and 4.5 and Table 3-3",
+    "srs": "SRS M12-01 and M12-02"
+  },
+  "test_interval_days": 365,
+  "test_interval_source": "NIST SP 800-34 Rev. 1 asks for a yearly test of contingency plans; 365 days is our reading of yearly",
+  "documents": {
+    "contacts": "Contact information of the recovery team",
+    "vendor_contacts": "Vendor contact information",
+    "bia": "Business impact analysis",
+    "recovery_procedures": "Detailed recovery procedures and checklists",
+    "test_procedures": "Validation testing procedures and checklists",
+    "equipment_list": "Equipment and system requirements lists",
+    "alternate_procedures": "Alternate business procedures during recovery",
+    "interconnections": "System interconnections",
+    "vendor_slas": "Vendor SLAs and reciprocal agreements"
+  },
+  "sites": {
+    "cold": {"cost": "Low", "setup": "Long", "text": "Space, power and connections, but no equipment"},
+    "warm": {"cost": "Medium", "setup": "Medium", "text": "Partly equipped"},
+    "hot": {"cost": "Medium/High", "setup": "Short", "text": "Fully equipped and staffed"},
+    "mirrored": {"cost": "Highest", "setup": "Almost none", "text": "Identical to the main site, with real-time copying"},
+    "shared": {"cost": "Depends on the agreement", "setup": "Depends on the agreement", "text": "Reciprocal agreement or a site used by several organisations. It may be full when a disaster hits them all, so agree on priority"}
+  },
+  "sites_note": "NIST gives words, not minutes or prices. The minutes and the cost of every option are typed by a person, from an offer or a test.",
+  "tiers": {"1": "Mission-critical", "2": "High", "3": "Medium", "4": "Low"},
+  "tiers_source": "docs/conventions.md of the shared platform"
+}

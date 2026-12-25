@@ -85,12 +85,23 @@ Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backu
 | Who could forge a seal? | Someone who has both the database and `GRC_SIGNING_KEY`. Deleting a whole row is not detected either |
 | Can an approval be skipped? | Three barriers: the service has one way out, the database refuses incomplete decisions, and the seal shows direct changes |
 | Does an AI decide the level? | No. A person chooses the inputs and plain tested code does the lookup (SRS A-03) |
+| Where does 72 hours come from? | GDPR Article 33(1), and Article 7 of Egypt's Law 151/2020. Each rule in `config/breach_rules.json` names its article |
+| Why is there no countdown for GDPR Article 34? | The law says "without undue delay" and gives no number, so we do not invent one |
+| Is the PDPL 72 hours or three days? | Both, for different people: 72 hours to the Center, then three working days from that report to the affected people |
+| Does the system send the notice? | No. A person sends it and records it. The system tracks the time |
+| Why save an invalid recovery plan? | So the problem stays visible. An invalid BIA is refused, because it would be the reference for everything else |
+| Why does 99.5% uptime fail? | It allows 216 minutes of downtime in 30 days. That could be one outage, and the MTD is 60 |
+| Does an AI write the After-Action Review? | No. Fixed rules, and every recommendation shows the fact behind it |
+| What if a time is missing? | The metric is "not available". It is never guessed or counted as zero |
 | Why PostgreSQL and SQLite? | PostgreSQL is a real server database. SQLite needs no setup. All database tests run on both |
 | Can someone change the history? | Our code refuses. A database administrator still could, so it is not tamper-evident |
 | Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
 
 ## Limits to say openly
 - Risk reduction is counted in levels, our own choice (Q16): 7 to 6 counts the same as 3 to 2. The expected values are typed by a person, so the plan is only as good as they are.
+- The SLA scan looks for words in English. It does not understand a contract and is not legal advice (Q18).
+- Breach clocks track deadlines; whether a law applies is a person's decision (Q17). Response targets are synthetic (Q4).
+- PDF reports use a font without Arabic letters. Such letters appear as ? with a note, and the JSON report keeps them.
 - Six methods exist as scoring steps, not as full certified processes. CRAMM has a secondary source, and the ISO 27005 criteria are ours.
 - Patch results are typed in by a person. They do not come from Blue automatically, because the shared incident format has none.
 - The audit log records the role, not a person, because the shared keys belong to roles.

@@ -1,0 +1,27 @@
+{
+  "status": "team assumption (Q19): the SRS asks for a role matrix but does not define the roles",
+  "legend": {"R": "Does it", "A": "Decides and answers for it", "C": "Is asked", "I": "Is told"},
+  "roles": {
+    "incident_manager": "Incident manager",
+    "technical_lead": "Technical lead",
+    "legal_privacy": "Legal and data protection",
+    "communications": "Communications",
+    "ciso": "CISO"
+  },
+  "activities": [
+    {"name": "Confirm the incident and its size", "incident_manager": "A", "technical_lead": "R", "legal_privacy": "I", "communications": "I", "ciso": "I"},
+    {"name": "Contain and recover", "incident_manager": "A", "technical_lead": "R", "legal_privacy": "I", "communications": "I", "ciso": "C"},
+    {"name": "Decide if personal data is affected and which law applies", "incident_manager": "C", "technical_lead": "C", "legal_privacy": "R", "communications": "I", "ciso": "A"},
+    {"name": "Notify the authority", "incident_manager": "C", "technical_lead": "C", "legal_privacy": "R", "communications": "I", "ciso": "A"},
+    {"name": "Notify the affected people", "incident_manager": "C", "technical_lead": "I", "legal_privacy": "A", "communications": "R", "ciso": "I"},
+    {"name": "After-action review", "incident_manager": "R", "technical_lead": "C", "legal_privacy": "C", "communications": "I", "ciso": "A"}
+  ],
+  "escalation": {
+    "RUNNING": ["incident_manager", "legal_privacy"],
+    "WAITING": ["legal_privacy"],
+    "NO_FIXED_DEADLINE": ["legal_privacy", "communications"],
+    "WARNING": ["incident_manager", "legal_privacy", "ciso"],
+    "IMMEDIATE": ["incident_manager", "legal_privacy", "ciso"],
+    "OVERDUE": ["incident_manager", "legal_privacy", "communications", "ciso"]
+  }
+}

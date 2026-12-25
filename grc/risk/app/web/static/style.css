@@ -23,3 +23,8 @@ header button { background:transparent; border:1px solid #fff; padding:.2rem .7r
 .hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 article { border-top:1px solid var(--line); padding:.25rem 0 .75rem; }
 h3 { font-size:1rem; margin:1rem 0 .25rem; } details { margin:.35rem 0; } summary { cursor:pointer; }
+fieldset { border:1px solid var(--line); border-radius:4px; margin:0 0 .9rem; } legend { font-weight:600; }
+.tick { display:inline-flex; align-items:center; gap:.35rem; font-weight:400; margin:.15rem 1rem .15rem 0; } .tick input { width:auto; margin:0; }
+.OK,.VALID,.MET,.SENT_ON_TIME,.clear,.NOT_NEEDED,.SENT { background:#d9ecdf; } .VALID_WITH_GAPS,.WARNING,.WAITING,.missing,.NOT_AVAILABLE,.NO_FIXED_DEADLINE { background:#fbe6a2; }
+.INVALID,.GAPS,.MISSED,.flagged,.SENT_LATE,.NO_SLA { background:#f6b98a; } .OVERDUE,.IMMEDIATE { background:#a4262c; color:#fff; }
+ul { margin:.25rem 0; padding-left:1.25rem; }

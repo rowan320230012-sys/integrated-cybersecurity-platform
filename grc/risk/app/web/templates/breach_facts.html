@@ -1,0 +1,7 @@
+{% from "fields.html" import ticks, inputs %}
+{% macro facts(rules, form) %}
+    <fieldset><legend>Laws that apply (a person decides)</legend>{% for r in rules.regimes %}{{ ticks('regime', [(r.id, r.name)], form) }}<p class="note">{{ r.applies_note }}</p>{% endfor %}</fieldset>
+    {{ inputs([('risk_to_people', 'Risk to the affected people', ['unknown', 'unlikely', 'risk', 'high'])], form) }}
+    <label class="tick"><input type="checkbox" name="national_security" value="yes"{% if form.national_security %} checked{% endif %}> National security is involved</label>
+    {{ inputs([('reason', 'Reason for this assessment', 'long')], form) }}
+{% endmacro %}

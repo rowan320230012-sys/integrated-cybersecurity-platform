@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}{{ v.name }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ v.name }}</h1>{% if not v.retired %}<form method="post" action="/ui/vendors/{{ v.vendor_id }}/retire"><button>Retire vendor</button></form>{% endif %}</div>
+<section>
+  <p>{{ level(v.status) }} {{ v.service }}. Contact: {{ v.contact }}. Systems: {% for id in v.asset_ids %}{{ id|hostname }}{{ ', ' if not loop.last }}{% endfor %}{% if v.retired %}. <strong>Retired</strong>{% endif %}</p>
+  {% if v.sla %}{% set t = v.sla.terms %}
+  <h2>Current SLA: {{ v.sla.source_name }}</h2>
+  <p>In force {{ t.valid_from }} to {{ t.valid_until }}. Uptime: {{ t.uptime_percent ~ '% per ' ~ t.uptime_period if t.uptime_percent else 'not promised' }}. Restored within: {{ t.resolution_minutes ~ ' min' if t.resolution_minutes else 'not promised' }}. Tells us about a breach within: {{ t.breach_notice_minutes ~ ' min' if t.breach_notice_minutes else 'not promised' }}.</p>
+  <h3>Promises against our recovery times</h3>
+  {% if v.sla.gaps %}<ul>{% for g in v.sla.gaps %}<li>{{ g.text }}</li>{% endfor %}</ul>{% else %}<p>No gaps.</p>{% endif %}
+  <h3>Wording of the contract</h3>
+  <p>{% for name, state in v.sla.scan.topics.items() %}{{ name|label }}: {{ level(state) }} &nbsp; {% endfor %}</p>
+  <table><thead><tr><th>Clause</th><th>Problems</th></tr></thead><tbody>{% for c in v.sla.scan.clauses %}<tr><td>{{ c.text }}</td><td>{% if c.problems %}<ul>{% for p in c.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}None found{% endif %}</td></tr>{% endfor %}</tbody></table>
+  <p class="note">{{ rules.note }} Status: {{ rules.status }}.</p>
+  {% else %}<p>No SLA recorded yet.</p>{% endif %}
+</section>
+<section>
+  <h2>Measured downtime</h2>
+  {% if v.measurements %}<table><thead><tr><th>Period</th><th>Downtime</th><th>Real uptime</th><th>Allowed</th><th>Result</th></tr></thead>
+    <tbody>{% for m in v.measurements %}<tr><td>{{ m.period_start }} to {{ m.period_end }}</td><td>{{ m.downtime_minutes }} min</td><td>{{ m.result.actual_percent }}%</td><td>{{ m.result.allowed_minutes ~ ' min' if m.result.allowed_minutes else '-' }}</td><td>{{ level('MET' if m.result.met else 'NOT_AVAILABLE' if m.result.met is none else 'MISSED') }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  {% if not v.retired %}<form method="post" action="/ui/vendors/{{ v.vendor_id }}/measurements">
+    <label>First day <input type="date" name="period_start" required value="{{ measured.period_start if measured else '' }}"></label>
+    <label>Last day <input type="date" name="period_end" required value="{{ measured.period_end if measured else '' }}"></label>
+    <label>Minutes of downtime <input type="number" min="0" name="downtime_minutes" required value="{{ measured.downtime_minutes if measured else '' }}"></label>
+    <button>Save measurement</button></form>{% endif %}
+</section>
+{% if not v.retired %}<section>
+  <h2>Add a newer SLA</h2>
+  <form method="post" action="/ui/vendors/{{ v.vendor_id }}/sla" enctype="multipart/form-data">
+    <label>Contract file (.txt or .pdf, at most 2 MB) <input type="file" name="file" accept=".txt,.pdf"></label>
+    <label>Or paste its text (English) <textarea name="text" rows="6">{{ form.text if form else '' }}</textarea></label>
+    {% for name, text, kind, needed in [('source_name', 'Name of the contract (empty: the file name)', 'text', false), ('valid_from', 'In force from', 'date', true), ('valid_until', 'In force until', 'date', true), ('uptime_percent', 'Promised uptime in percent, for example 99.9', 'text', false)] %}
+    <label>{{ text }} <input type="{{ kind }}" name="{{ name }}"{% if needed %} required{% endif %} value="{{ form[name] if form else '' }}"></label>{% endfor %}
+    <label>Uptime is measured per <select name="uptime_period"><option value="">Not promised</option>{% for p in rules.period_days %}<option{% if form and form.uptime_period == p %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+    {% for name, text in [('resolution_minutes', 'Service restored within, in minutes'), ('breach_notice_minutes', 'We are told about a breach within, in minutes')] %}
+    <label>{{ text }} (empty: not promised) <input type="number" min="1" name="{{ name }}" value="{{ form[name] if form else '' }}"></label>{% endfor %}
+    <button>Save and check SLA</button>
+  </form>
+</section>{% endif %}
+{% endblock %}

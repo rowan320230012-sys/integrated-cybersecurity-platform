@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}{% from "breach_facts.html" import facts %}
+{% block title %}New breach case{% endblock %}
+{% block content %}
+<h1>Open a breach case</h1>
+<section>
+  <form method="post" action="/ui/breaches/new">
+    <label>System <select name="asset_id" required><option value="">Choose</option>{% for a in assets %}<option value="{{ a.asset_id }}"{% if form.asset_id == a.asset_id|string %} selected{% endif %}>{{ a.hostname }} ({{ a.applicable_standards|join(', ') }})</option>{% endfor %}</select></label>
+    <label>Incident, if there is one <select name="incident_id"><option value="">None</option>{% for i in incidents %}<option value="{{ i.incident_id }}"{% if form.incident_id == i.incident_id|string %} selected{% endif %}>{{ i.data.alert_type|label }} on {{ i.asset_id|hostname }}, {{ i.detected_at|when }}</option>{% endfor %}</select></label>
+    {{ inputs([('title', 'Title', 'text'), ('aware_at', 'When did we know that personal data is affected? (UTC)', 'datetime-local')], form) }}
+    {{ facts(rules, form) }}
+    <button>Start the clocks</button>
+  </form>
+</section>
+{% endblock %}

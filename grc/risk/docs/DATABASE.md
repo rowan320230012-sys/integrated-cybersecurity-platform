@@ -14,6 +14,11 @@ erDiagram
   treatments ||--o| approvals : "only accept"
   risks }o--o{ safeguards : "effects (JSON)"
   safeguards }o--o{ optimizations : "snapshot (JSON)"
+  vendors ||--o{ vendor_slas : "history"
+  vendors ||--o{ sla_measurements : ""
+  incidents ||--o{ breach_cases : "optional"
+  breach_cases ||--o{ breach_events : "history"
+  incidents ||--o{ after_action_reviews : "versions"
 ```
 
 | Table | One row is | Notes |
@@ -29,11 +34,19 @@ erDiagram
 | `approvals` | A risk acceptance or a policy exception | A CHECK constraint refuses a decision without role `ciso`, name, reason, time and seal |
 | `safeguards` | Something that could treat risks, with cost and expected inputs | Never edited or deleted, only retired. `effects`, `requires` and `excludes` are JSON lists of IDs, checked in code |
 | `optimizations` | One optimizer run | `result` is a full snapshot. A CHECK constraint refuses `total_cost` above `budget` |
-| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment, approval, safeguard or optimization ID |
+| `business_services` | Something the business offers, with its MTD and systems | Never edited, only retired |
+| `recovery_plans` | One version of an asset's plan | The newest counts. The result is calculated at every view; `status_then` is the result when saved |
+| `site_reviews` | One comparison of alternate sites | Full snapshot |
+| `vendors`, `vendor_slas` | A vendor, and one version of its contract | The newest SLA counts. Gaps are calculated at every view |
+| `sla_measurements` | Downtime of a vendor in one period | One row per vendor and period |
+| `breach_cases`, `breach_events` | A possible breach, and what happened to it | Deadlines are never stored: they are calculated from the facts. Each duty is reported once (UNIQUE) |
+| `csirt_assignments` | A person in a CSIRT role | The newest counts |
+| `after_action_reviews` | One version of a review | A CHECK constraint refuses a signature without role `ciso`, name, reason, time and seal |
+| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment, approval, safeguard, optimization, service, vendor, breach case or review ID. A CSIRT role has a fixed ID made from its name |
 
 - The threat model (M10-02) is calculated from the asset file each time and not stored. A suggestion is stored only when a person adds it as a risk.
 - The newest `risk_assessments` row is the current level. There is no separate copy that could disagree.
-- `risk_assessments`, `bia_assessments`, `patch_checks`, `optimizations` and `audit_log` are append-only **in the code**. The database does not enforce it.
+- `risk_assessments`, `bia_assessments`, `patch_checks`, `optimizations`, `audit_log` and the history tables of M12 are append-only **in the code**. The database does not enforce it.
 - Times are stored in UTC.
 - Changes to risks on one asset run one at a time (PostgreSQL advisory lock), so events that arrive together see each other.
 - `alembic_version` belongs to Alembic. `GET /health` shows the current migration.

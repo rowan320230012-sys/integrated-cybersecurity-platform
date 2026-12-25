@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}{% from "fields.html" import inputs, ticks %}
+{% block title %}Continuity{% endblock %}
+{% block content %}
+<div class="top"><h1>Business continuity</h1><p><a class="button" href="/ui/reports/continuity.pdf">PDF report</a> <a class="button" href="/ui/reports/continuity.json">JSON report</a></p></div>
+<section>
+  <h2>Business services</h2>
+  {% if services %}<table>
+    <thead><tr><th>Service</th><th>Criticality</th><th>MTD</th><th>Systems behind it</th><th>Result</th><th></th></tr></thead>
+    <tbody>{% for s in services %}
+      <tr><td><strong>{{ s.name }}</strong><br><span class="note">{{ s.owner }}</span></td><td>{{ tiers[s.criticality_tier|string] }}</td><td>{{ s.mtd_minutes }} min</td>
+        <td>{% for a in s.assets %}{{ a.hostname }}{% if not a.direct %} <span class="note">(indirect)</span>{% endif %}{{ ', ' if not loop.last }}{% endfor %}</td>
+        <td>{{ level(s.status) }}<ul>{% for a in s.assets %}{% for p in a.problems %}<li>{{ a.hostname }}: {{ p }}</li>{% endfor %}{% endfor %}</ul></td>
+        <td><form method="post" action="/ui/continuity/services/{{ s.service_id }}/retire"><button>Retire</button></form></td></tr>{% endfor %}
+    </tbody></table>{% else %}<p>No business services yet.</p>{% endif %}
+  <details{% if form %} open{% endif %}><summary>Add a business service</summary>
+  <form method="post" action="/ui/continuity/services">
+    {{ inputs([('name', 'Name', 'text'), ('owner', 'Business owner', 'text')], form or {}) }}
+    <label>Criticality <select name="criticality_tier" required><option value="">Choose</option>{% for id, text in tiers.items() %}<option value="{{ id }}"{% if form and form.criticality_tier == id %} selected{% endif %}>{{ id }}: {{ text }}</option>{% endfor %}</select></label>
+    {{ inputs([('mtd_minutes', 'MTD: longest acceptable outage, in minutes', 'number')], form or {}) }}
+    <fieldset><legend>Systems it uses directly</legend>{% for a in assets %}{{ ticks('asset', [(a.asset_id, a.hostname)], form or {}) }}{% endfor %}</fieldset>
+    {{ inputs([('rationale', 'Why this criticality and MTD?', 'long')], form or {}) }}
+    <button>Save service</button>
+  </form></details>
+</section>
+<section>
+  <h2>Systems and recovery plans</h2>
+  <table>
+    <thead><tr><th>System</th><th>Criticality</th><th>Raised by</th><th>Recovery plan</th><th></th></tr></thead>
+    <tbody>{% for c in criticality %}{% set plan = plans[c.asset_id] %}
+      <tr><td>{{ c.hostname }}</td><td>{{ tiers[c.effective_tier|string] }}{% if c.raised_by %} <span class="note">(registry: {{ tiers[c.registry_tier|string] }})</span>{% endif %}</td>
+        <td>{{ c.raised_by|join(', ') or '-' }}</td><td>{{ level(plan.result.status if plan else '', 'No plan') }}</td>
+        <td><a href="/ui/continuity/{{ c.asset_id }}">Plan and sites</a></td></tr>{% endfor %}
+    </tbody></table>
+  <p class="note">A system is at least as critical as the most critical system or service that needs it. This rule is ours, not from the SRS (Q20).</p>
+</section>
+{% endblock %}

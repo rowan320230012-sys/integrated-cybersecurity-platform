@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}{% from "clock.html" import left %}
+{% block title %}{{ case.title }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ case.title }}</h1>{% if case.status == 'OPEN' %}<p><a class="button" href="/ui/breaches/{{ case.case_id }}/assessment">Change assessment</a> <a class="button" href="/ui/breaches/{{ case.case_id }}/close">Close case</a></p>{% endif %}</div>
+<section>
+  <p>{{ case.asset_id|hostname }}, <strong>{{ case.status|label }}</strong>. Known since {{ case.aware_at|when }}. Risk to people: {{ case.assessment.risk_to_people }}{% if case.assessment.national_security %}. National security is involved{% endif %}</p>
+  <p>{{ case.assessment.reason }}</p>
+  <h2>Notices</h2>
+  {% if case.clocks %}<table><thead><tr><th>Notice</th><th>Status</th><th>Time</th><th>Deadline</th><th>Rule</th><th></th></tr></thead>
+    <tbody>{% for c in case.clocks %}<tr><td>{{ c.regime_name }}: <strong>{{ c.to }}</strong></td><td>{{ level(c.status) }}</td><td>{{ left(c) }}</td><td>{{ c.deadline|when if c.deadline else 'No date' }}</td><td>{{ c.text }}<br><span class="note">{{ c.source }}</span></td>
+      <td>{% if case.status == 'OPEN' and c.starts_at and not c.sent_at %}<a href="/ui/breaches/{{ case.case_id }}/notice?regime={{ c.regime }}&amp;duty={{ c.duty }}">Record notice</a>{% endif %}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<p>No law was selected, so there are no clocks.</p>{% endif %}
+  {% for id in case.suggested_regimes if id not in case.assessment.regimes %}<p class="note">The registry lists {{ regimes[id].name }} for this system, but it was not selected.</p>{% endfor %}
+</section>
+{% if case.call_now %}<section><h2>Call now</h2><ul>{% for name, who in case.call_now.items() %}<li>{{ name }}: {{ who }}</li>{% endfor %}</ul><p><a href="/ui/csirt">CSIRT roles</a></p></section>{% endif %}
+<section><h2>History</h2><ul>{% for e in case.events %}<li>{{ e.created_at|when }}, {{ e.role }}: {{ e.kind }}{% if e.duty %} {{ e.duty }}, sent {{ e.data.sent_at }}, {{ e.data.reference }}{% if e.data.late_reason %}. Late because: {{ e.data.late_reason }}{% endif %}{% elif e.data.reason %}: {{ e.data.reason }}{% endif %}</li>{% endfor %}</ul></section>
+<p class="note">This page updates every 5 seconds. It records notices; it does not send them.</p>
+{% endblock %}

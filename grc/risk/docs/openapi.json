@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals.",
-    "version": "0.9.0"
+    "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews.",
+    "version": "0.10.0"
   },
   "paths": {
     "/health": {
@@ -1859,6 +1859,1707 @@
           }
         }
       }
+    },
+    "/api/v1/business-services": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "List Services",
+        "operationId": "list_services_api_v1_business_services_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Services Api V1 Business Services Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Create Service",
+        "operationId": "create_service_api_v1_business_services_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ServiceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/business-services/{service_id}/retire": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Retire Service",
+        "operationId": "retire_service_api_v1_business_services__service_id__retire_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "service_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Service Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/criticality": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Criticality",
+        "description": "The tier of every asset, raised to the tier of whatever needs it.",
+        "operationId": "criticality_api_v1_criticality_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AssetCriticality"
+                  },
+                  "type": "array",
+                  "title": "Response Criticality Api V1 Criticality Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recovery-plans": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "List Plans",
+        "operationId": "list_plans_api_v1_recovery_plans_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PlanRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Plans Api V1 Recovery Plans Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Create Plan",
+        "description": "An invalid plan is saved and marked INVALID. `result.checks` says why.",
+        "operationId": "create_plan_api_v1_recovery_plans_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recovery-plans/{asset_id}": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Plan History",
+        "operationId": "plan_history_api_v1_recovery_plans__asset_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanRead"
+                  },
+                  "title": "Response Plan History Api V1 Recovery Plans  Asset Id  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/recovery/recommend": {
+      "post": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "Recommend",
+        "description": "The cheapest site that meets MTD, RPO and the budget, or \"No feasible site\".",
+        "operationId": "recommend_api_v1_recovery_recommend_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recovery/recommendations": {
+      "get": {
+        "tags": [
+          "Recovery"
+        ],
+        "summary": "List Recommendations",
+        "operationId": "list_recommendations_api_v1_recovery_recommendations_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "asset_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Asset Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteRead"
+                  },
+                  "title": "Response List Recommendations Api V1 Recovery Recommendations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors": {
+      "get": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "List Vendors",
+        "operationId": "list_vendors_api_v1_vendors_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VendorRead"
+                  },
+                  "type": "array",
+                  "title": "Response List Vendors Api V1 Vendors Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Create Vendor",
+        "operationId": "create_vendor_api_v1_vendors_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VendorCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/vendors/{vendor_id}": {
+      "get": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Get Vendor",
+        "operationId": "get_vendor_api_v1_vendors__vendor_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/{vendor_id}/retire": {
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Retire Vendor",
+        "operationId": "retire_vendor_api_v1_vendors__vendor_id__retire_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/{vendor_id}/sla": {
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Add Sla",
+        "description": "The contract text is scanned; the typed terms are compared with the BIA.",
+        "operationId": "add_sla_api_v1_vendors__vendor_id__sla_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SlaCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/{vendor_id}/sla/file": {
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Upload Sla",
+        "operationId": "upload_sla_api_v1_vendors__vendor_id__sla_file_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_sla_api_v1_vendors__vendor_id__sla_file_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VendorRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/vendors/{vendor_id}/measurements": {
+      "post": {
+        "tags": [
+          "Vendors"
+        ],
+        "summary": "Add Measurement",
+        "operationId": "add_measurement_api_v1_vendors__vendor_id__measurements_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "vendor_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Vendor Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeasurementCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeasurementRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/breach-rules": {
+      "get": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Breach Rules",
+        "description": "Every duty with its article. The deadlines come from here and nowhere else.",
+        "operationId": "breach_rules_api_v1_breach_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rules"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/breaches": {
+      "post": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Open Case",
+        "operationId": "open_case_api_v1_breaches_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreachCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "List Cases",
+        "operationId": "list_cases_api_v1_breaches_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BreachRead"
+                  },
+                  "title": "Response List Cases Api V1 Breaches Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/breach-clocks": {
+      "post": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Open Incident Case",
+        "operationId": "open_incident_case_api_v1_incidents__incident_id__breach_clocks_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentBreachCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/breaches/{case_id}": {
+      "get": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Get Case",
+        "operationId": "get_case_api_v1_breaches__case_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/breaches/{case_id}/assessment": {
+      "post": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Assess Case",
+        "operationId": "assess_case_api_v1_breaches__case_id__assessment_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BreachAssessment"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/breaches/{case_id}/notices": {
+      "post": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Record Notice",
+        "description": "Records a notice that a person already sent. Nothing is sent from here.",
+        "operationId": "record_notice_api_v1_breaches__case_id__notices_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoticeCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/breaches/{case_id}/close": {
+      "post": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Close Case",
+        "operationId": "close_case_api_v1_breaches__case_id__close_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Case Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CaseClose"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BreachRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/csirt": {
+      "get": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Csirt",
+        "operationId": "csirt_api_v1_csirt_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsirtRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/csirt/{csirt_role}": {
+      "put": {
+        "tags": [
+          "Breach clocks"
+        ],
+        "summary": "Assign",
+        "operationId": "assign_api_v1_csirt__csirt_role__put",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "csirt_role",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "incident_manager",
+                "technical_lead",
+                "legal_privacy",
+                "communications",
+                "ciso"
+              ],
+              "type": "string",
+              "title": "Csirt Role"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsirtAssign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsirtRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/aar": {
+      "post": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Create Review",
+        "operationId": "create_review_api_v1_incidents__incident_id__aar_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Incident Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aars": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "List Reviews",
+        "operationId": "list_reviews_api_v1_aars_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "incident_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Incident Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewRead"
+                  },
+                  "title": "Response List Reviews Api V1 Aars Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aars/{aar_id}": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Get Review",
+        "operationId": "get_review_api_v1_aars__aar_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "aar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Aar Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aars/{aar_id}/sign": {
+      "post": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Sign Review",
+        "operationId": "sign_review_api_v1_aars__aar_id__sign_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "aar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Aar Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewSign"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aars/{aar_id}/report.json": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Review Json",
+        "operationId": "review_json_api_v1_aars__aar_id__report_json_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "aar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Aar Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/aars/{aar_id}/report.pdf": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Review Pdf",
+        "operationId": "review_pdf_api_v1_aars__aar_id__report_pdf_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "aar_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Aar Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/response-times": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Response Times",
+        "description": "Mean MTTD, MTTC and MTTR over every stored incident.",
+        "operationId": "response_times_api_v1_response_times_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeanTimes"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/continuity.json": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Continuity Json",
+        "operationId": "continuity_json_api_v1_reports_continuity_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/continuity.pdf": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Continuity Pdf",
+        "operationId": "continuity_pdf_api_v1_reports_continuity_pdf_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/pdf": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2213,6 +3914,43 @@
         ],
         "title": "Asset"
       },
+      "AssetCriticality": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "registry_tier": {
+            "type": "integer",
+            "title": "Registry Tier"
+          },
+          "effective_tier": {
+            "type": "integer",
+            "title": "Effective Tier"
+          },
+          "raised_by": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Raised By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "registry_tier",
+          "effective_tier",
+          "raised_by"
+        ],
+        "title": "AssetCriticality"
+      },
       "AssetType": {
         "type": "string",
         "enum": [
@@ -2456,6 +4194,322 @@
         ],
         "title": "BiaRead"
       },
+      "Body_upload_sla_api_v1_vendors__vendor_id__sla_file_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "description": ".txt or .pdf with real text"
+          },
+          "terms": {
+            "type": "string",
+            "title": "Terms",
+            "description": "The same `terms` as JSON text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file",
+          "terms"
+        ],
+        "title": "Body_upload_sla_api_v1_vendors__vendor_id__sla_file_post"
+      },
+      "BreachAssessment": {
+        "properties": {
+          "regimes": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "gdpr",
+                "egypt_pdpl"
+              ]
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Regimes"
+          },
+          "risk_to_people": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "unlikely",
+              "risk",
+              "high"
+            ],
+            "title": "Risk To People"
+          },
+          "national_security": {
+            "type": "boolean",
+            "title": "National Security"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regimes",
+          "risk_to_people",
+          "national_security",
+          "reason"
+        ],
+        "title": "BreachAssessment",
+        "description": "Which laws apply is a person's decision. The asset's standards are only a hint."
+      },
+      "BreachCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "aware_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Aware At"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/BreachAssessment"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "aware_at",
+          "assessment",
+          "asset_id"
+        ],
+        "title": "BreachCreate"
+      },
+      "BreachEventRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "duty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duty"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "kind",
+          "duty",
+          "data"
+        ],
+        "title": "BreachEventRead"
+      },
+      "BreachRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "case_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Case Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "incident_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incident Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "aware_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Aware At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ],
+            "title": "Status"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/BreachAssessment"
+          },
+          "suggested_regimes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Suggested Regimes"
+          },
+          "clocks": {
+            "items": {
+              "$ref": "#/components/schemas/Clock"
+            },
+            "type": "array",
+            "title": "Clocks"
+          },
+          "call_now": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Call Now"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/BreachEventRead"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "case_id",
+          "asset_id",
+          "incident_id",
+          "title",
+          "aware_at",
+          "status",
+          "assessment",
+          "suggested_regimes",
+          "clocks",
+          "call_now",
+          "events"
+        ],
+        "title": "BreachRead"
+      },
+      "Calendar": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "weekend": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Weekend"
+          },
+          "holidays": {
+            "items": {
+              "type": "string",
+              "format": "date"
+            },
+            "type": "array",
+            "title": "Holidays"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone",
+          "weekend",
+          "holidays",
+          "status"
+        ],
+        "title": "Calendar"
+      },
+      "CaseClose": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CaseClose"
+      },
       "ChainStep": {
         "properties": {
           "step": {
@@ -2476,6 +4530,173 @@
           "description"
         ],
         "title": "ChainStep"
+      },
+      "Check": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rule",
+              "advice"
+            ],
+            "title": "Kind"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "passed",
+          "text"
+        ],
+        "title": "Check"
+      },
+      "Clause": {
+        "properties": {
+          "topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Topics"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics",
+          "text",
+          "problems"
+        ],
+        "title": "Clause"
+      },
+      "Clock": {
+        "properties": {
+          "regime": {
+            "type": "string",
+            "title": "Regime"
+          },
+          "regime_name": {
+            "type": "string",
+            "title": "Regime Name"
+          },
+          "duty": {
+            "type": "string",
+            "title": "Duty"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_NEEDED",
+              "WAITING",
+              "IMMEDIATE",
+              "NO_FIXED_DEADLINE",
+              "RUNNING",
+              "WARNING",
+              "OVERDUE",
+              "SENT_ON_TIME",
+              "SENT_LATE",
+              "SENT"
+            ],
+            "title": "Status"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "seconds_left": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds Left"
+          },
+          "sent_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent At"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regime",
+          "regime_name",
+          "duty",
+          "to",
+          "status",
+          "starts_at",
+          "deadline",
+          "seconds_left",
+          "sent_at",
+          "text",
+          "source"
+        ],
+        "title": "Clock"
       },
       "Containment": {
         "properties": {
@@ -2550,6 +4771,110 @@
         ],
         "title": "CrammAssessment"
       },
+      "CsirtAssign": {
+        "properties": {
+          "person": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Person"
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Contact"
+          },
+          "backup": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Backup"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "person",
+          "contact",
+          "backup"
+        ],
+        "title": "CsirtAssign"
+      },
+      "CsirtRead": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "legend": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Legend"
+          },
+          "roles": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Roles"
+          },
+          "activities": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Activities"
+          },
+          "escalation": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Escalation"
+          },
+          "people": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/CsirtAssign"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "People"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Gaps"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "legend",
+          "roles",
+          "activities",
+          "escalation",
+          "people",
+          "gaps"
+        ],
+        "title": "CsirtRead"
+      },
       "DataFlow": {
         "properties": {
           "source": {
@@ -2608,6 +4933,95 @@
           "rationale"
         ],
         "title": "DecisionCreate"
+      },
+      "Duty": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "to": {
+            "type": "string",
+            "title": "To"
+          },
+          "from": {
+            "type": "string",
+            "title": "From"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "hours",
+                  "working_days"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "not_needed_if_risk": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "unknown",
+                "unlikely",
+                "risk",
+                "high"
+              ]
+            },
+            "type": "array",
+            "title": "Not Needed If Risk"
+          },
+          "immediate_if_national_security": {
+            "type": "boolean",
+            "title": "Immediate If National Security",
+            "default": false
+          },
+          "reason_if_late": {
+            "type": "boolean",
+            "title": "Reason If Late"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Source"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 10,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "to",
+          "from",
+          "amount",
+          "unit",
+          "not_needed_if_risk",
+          "reason_if_late",
+          "source",
+          "text"
+        ],
+        "title": "Duty"
       },
       "EbiosAssessment": {
         "properties": {
@@ -3023,6 +5437,24 @@
         ],
         "title": "FindingRead"
       },
+      "Gap": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "Gap"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3173,6 +5605,32 @@
           "containment"
         ],
         "title": "Incident"
+      },
+      "IncidentBreachCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "aware_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Aware At"
+          },
+          "assessment": {
+            "$ref": "#/components/schemas/BreachAssessment"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "aware_at",
+          "assessment"
+        ],
+        "title": "IncidentBreachCreate"
       },
       "IncidentLinkCreate": {
         "properties": {
@@ -3337,6 +5795,160 @@
         ],
         "title": "LinkCreate"
       },
+      "MeanTimes": {
+        "properties": {
+          "incidents": {
+            "type": "integer",
+            "title": "Incidents"
+          },
+          "mean_seconds": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Mean Seconds"
+          },
+          "counted": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counted"
+          },
+          "missed_target": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Missed Target"
+          }
+        },
+        "type": "object",
+        "required": [
+          "incidents",
+          "mean_seconds",
+          "counted",
+          "missed_target"
+        ],
+        "title": "MeanTimes"
+      },
+      "Measured": {
+        "properties": {
+          "actual_percent": {
+            "type": "string",
+            "title": "Actual Percent"
+          },
+          "allowed_minutes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowed Minutes"
+          },
+          "met": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Met"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actual_percent",
+          "allowed_minutes",
+          "met"
+        ],
+        "title": "Measured"
+      },
+      "MeasurementCreate": {
+        "properties": {
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "downtime_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Downtime Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "period_start",
+          "period_end",
+          "downtime_minutes"
+        ],
+        "title": "MeasurementCreate"
+      },
+      "MeasurementRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date",
+            "title": "Period Start"
+          },
+          "period_end": {
+            "type": "string",
+            "format": "date",
+            "title": "Period End"
+          },
+          "downtime_minutes": {
+            "type": "integer",
+            "title": "Downtime Minutes"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Measured"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "id",
+          "period_start",
+          "period_end",
+          "downtime_minutes",
+          "result"
+        ],
+        "title": "MeasurementRead"
+      },
       "MehariAssessment": {
         "properties": {
           "rationale": {
@@ -3461,6 +6073,57 @@
           "impact"
         ],
         "title": "NistInputs"
+      },
+      "NoticeCreate": {
+        "properties": {
+          "regime": {
+            "type": "string",
+            "enum": [
+              "gdpr",
+              "egypt_pdpl"
+            ],
+            "title": "Regime"
+          },
+          "duty": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Duty"
+          },
+          "sent_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Sent At"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "late_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "regime",
+          "duty",
+          "sent_at",
+          "reference"
+        ],
+        "title": "NoticeCreate"
       },
       "OctaveAssessment": {
         "properties": {
@@ -3632,6 +6295,252 @@
         ],
         "title": "PatchOutcome"
       },
+      "Plan": {
+        "properties": {
+          "owner": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Steps"
+          },
+          "backup_interval_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Backup Interval Minutes"
+          },
+          "documents": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "contacts",
+                "vendor_contacts",
+                "bia",
+                "recovery_procedures",
+                "test_procedures",
+                "equipment_list",
+                "alternate_procedures",
+                "interconnections",
+                "vendor_slas"
+              ]
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Documents",
+            "default": []
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanTest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "owner",
+          "steps",
+          "backup_interval_minutes"
+        ],
+        "title": "Plan"
+      },
+      "PlanCreate": {
+        "properties": {
+          "owner": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Steps"
+          },
+          "backup_interval_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Backup Interval Minutes"
+          },
+          "documents": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "contacts",
+                "vendor_contacts",
+                "bia",
+                "recovery_procedures",
+                "test_procedures",
+                "equipment_list",
+                "alternate_procedures",
+                "interconnections",
+                "vendor_slas"
+              ]
+            },
+            "type": "array",
+            "maxItems": 9,
+            "title": "Documents",
+            "default": []
+          },
+          "last_test": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlanTest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "owner",
+          "steps",
+          "backup_interval_minutes",
+          "asset_id"
+        ],
+        "title": "PlanCreate"
+      },
+      "PlanRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/Plan"
+          },
+          "status_then": {
+            "type": "string",
+            "title": "Status Then"
+          },
+          "result": {
+            "$ref": "#/components/schemas/PlanResult"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "id",
+          "asset_id",
+          "plan",
+          "status_then",
+          "result"
+        ],
+        "title": "PlanRead"
+      },
+      "PlanResult": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "VALID",
+              "VALID_WITH_GAPS",
+              "INVALID"
+            ],
+            "title": "Status"
+          },
+          "restore_minutes": {
+            "type": "integer",
+            "title": "Restore Minutes"
+          },
+          "resume_minutes": {
+            "type": "integer",
+            "title": "Resume Minutes"
+          },
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/Check"
+            },
+            "type": "array",
+            "title": "Checks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "restore_minutes",
+          "resume_minutes",
+          "checks"
+        ],
+        "title": "PlanResult"
+      },
+      "PlanTest": {
+        "properties": {
+          "tested_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Tested On"
+          },
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "restore_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Restore Minutes"
+          },
+          "resume_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Resume Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "tested_on",
+          "passed",
+          "restore_minutes",
+          "resume_minutes"
+        ],
+        "title": "PlanTest",
+        "description": "The last time the plan was tried, with measured times."
+      },
       "RecoveryTimes": {
         "properties": {
           "mtd_minutes": {
@@ -3668,6 +6577,79 @@
           "rpo_minutes"
         ],
         "title": "RecoveryTimes"
+      },
+      "Regime": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "standard": {
+            "type": "string",
+            "title": "Standard"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Checked On"
+          },
+          "applies_note": {
+            "type": "string",
+            "title": "Applies Note"
+          },
+          "duties": {
+            "items": {
+              "$ref": "#/components/schemas/Duty"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Duties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "standard",
+          "checked_on",
+          "applies_note",
+          "duties"
+        ],
+        "title": "Regime"
+      },
+      "Report": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "facts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Facts"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/Section"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "facts",
+          "sections"
+        ],
+        "title": "Report"
       },
       "ResidualChange": {
         "properties": {
@@ -3719,6 +6701,165 @@
         ],
         "title": "ResidualChange",
         "description": "Residual level before and after. All None if the risk has no assessment yet."
+      },
+      "ReviewCreate": {
+        "properties": {
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ReviewCreate"
+      },
+      "ReviewRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "aar_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Aar Id"
+          },
+          "incident_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Incident Id"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SIGNED"
+            ],
+            "title": "Status"
+          },
+          "content": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Content"
+          },
+          "signer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signer Name"
+          },
+          "sign_rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sign Rationale"
+          },
+          "signed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed At"
+          },
+          "seal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seal"
+          },
+          "seal_status": {
+            "type": "string",
+            "enum": [
+              "not_signed",
+              "valid",
+              "broken",
+              "cannot_check"
+            ],
+            "title": "Seal Status"
+          },
+          "incident_changed": {
+            "type": "boolean",
+            "title": "Incident Changed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "aar_id",
+          "incident_id",
+          "version",
+          "status",
+          "content",
+          "signer_name",
+          "sign_rationale",
+          "signed_at",
+          "seal",
+          "seal_status",
+          "incident_changed"
+        ],
+        "title": "ReviewRead"
+      },
+      "ReviewSign": {
+        "properties": {
+          "signer_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Signer Name"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "signer_name",
+          "rationale"
+        ],
+        "title": "ReviewSign"
       },
       "RiskChange": {
         "properties": {
@@ -3900,6 +7041,43 @@
         ],
         "title": "RiskRead"
       },
+      "Rules": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "warn_hours": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Warn Hours"
+          },
+          "warn_status": {
+            "type": "string",
+            "title": "Warn Status"
+          },
+          "calendar": {
+            "$ref": "#/components/schemas/Calendar"
+          },
+          "regimes": {
+            "items": {
+              "$ref": "#/components/schemas/Regime"
+            },
+            "type": "array",
+            "title": "Regimes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "note",
+          "warn_hours",
+          "warn_status",
+          "calendar",
+          "regimes"
+        ],
+        "title": "Rules"
+      },
       "SafeguardCreate": {
         "properties": {
           "method": {
@@ -4070,6 +7248,245 @@
         ],
         "title": "SafeguardRead"
       },
+      "Scan": {
+        "properties": {
+          "topics": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "clear",
+                "flagged",
+                "missing",
+                "not_mentioned"
+              ]
+            },
+            "type": "object",
+            "title": "Topics"
+          },
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/Clause"
+            },
+            "type": "array",
+            "title": "Clauses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "topics",
+          "clauses"
+        ],
+        "title": "Scan"
+      },
+      "Section": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "text": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Text",
+            "default": []
+          },
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "rows": {
+            "items": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "Section"
+      },
+      "ServiceAsset": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "direct": {
+            "type": "boolean",
+            "title": "Direct"
+          },
+          "asset_tier": {
+            "type": "integer",
+            "title": "Asset Tier"
+          },
+          "recovery_minutes": {
+            "type": "integer",
+            "title": "Recovery Minutes"
+          },
+          "problems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Problems"
+          }
+        },
+        "type": "object",
+        "required": [
+          "asset_id",
+          "hostname",
+          "direct",
+          "asset_tier",
+          "recovery_minutes",
+          "problems"
+        ],
+        "title": "ServiceAsset"
+      },
+      "ServiceCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Owner"
+          },
+          "criticality_tier": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Criticality Tier"
+          },
+          "mtd_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Mtd Minutes"
+          },
+          "asset_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Asset Ids"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Rationale"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "owner",
+          "criticality_tier",
+          "mtd_minutes",
+          "asset_ids",
+          "rationale"
+        ],
+        "title": "ServiceCreate"
+      },
+      "ServiceRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "service_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Service Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "criticality_tier": {
+            "type": "integer",
+            "title": "Criticality Tier"
+          },
+          "mtd_minutes": {
+            "type": "integer",
+            "title": "Mtd Minutes"
+          },
+          "rationale": {
+            "type": "string",
+            "title": "Rationale"
+          },
+          "assets": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceAsset"
+            },
+            "type": "array",
+            "title": "Assets"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OK",
+              "GAPS"
+            ],
+            "title": "Status"
+          },
+          "retired": {
+            "type": "boolean",
+            "title": "Retired"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "service_id",
+          "name",
+          "owner",
+          "criticality_tier",
+          "mtd_minutes",
+          "rationale",
+          "assets",
+          "status",
+          "retired"
+        ],
+        "title": "ServiceRead"
+      },
       "Severity": {
         "type": "string",
         "enum": [
@@ -4080,6 +7497,273 @@
           "info"
         ],
         "title": "Severity"
+      },
+      "SiteAdvice": {
+        "properties": {
+          "recommended": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "cold",
+                  "warm",
+                  "hot",
+                  "mirrored",
+                  "shared"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/SiteVerdict"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "recommended",
+          "text",
+          "options"
+        ],
+        "title": "SiteAdvice"
+      },
+      "SiteOption": {
+        "properties": {
+          "site_type": {
+            "type": "string",
+            "enum": [
+              "cold",
+              "warm",
+              "hot",
+              "mirrored",
+              "shared"
+            ],
+            "title": "Site Type"
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Provider"
+          },
+          "ready_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Ready Minutes"
+          },
+          "data_loss_minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "minimum": 0.0,
+            "title": "Data Loss Minutes"
+          },
+          "yearly_cost": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Yearly Cost"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "site_type",
+          "provider",
+          "ready_minutes",
+          "data_loss_minutes",
+          "yearly_cost"
+        ],
+        "title": "SiteOption",
+        "description": "An offer or a measured fact, typed by a person. No minutes or prices are built in."
+      },
+      "SiteRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "budget": {
+            "type": "integer",
+            "title": "Budget"
+          },
+          "times": {
+            "$ref": "#/components/schemas/RecoveryTimes"
+          },
+          "result": {
+            "$ref": "#/components/schemas/SiteAdvice"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "id",
+          "asset_id",
+          "budget",
+          "times",
+          "result"
+        ],
+        "title": "SiteRead"
+      },
+      "SiteRequest": {
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Asset Id"
+          },
+          "budget": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Budget"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/SiteOption"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Options"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "asset_id",
+          "budget",
+          "options"
+        ],
+        "title": "SiteRequest"
+      },
+      "SiteVerdict": {
+        "properties": {
+          "option": {
+            "$ref": "#/components/schemas/SiteOption"
+          },
+          "feasible": {
+            "type": "boolean",
+            "title": "Feasible"
+          },
+          "chosen": {
+            "type": "boolean",
+            "title": "Chosen"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "option",
+          "feasible",
+          "chosen",
+          "reasons"
+        ],
+        "title": "SiteVerdict"
+      },
+      "SlaCreate": {
+        "properties": {
+          "source_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Source Name"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000,
+            "minLength": 20,
+            "title": "Text"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/Terms-Input"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_name",
+          "text",
+          "terms"
+        ],
+        "title": "SlaCreate"
+      },
+      "SlaRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/Terms-Output"
+          },
+          "gaps": {
+            "items": {
+              "$ref": "#/components/schemas/Gap"
+            },
+            "type": "array",
+            "title": "Gaps"
+          },
+          "scan": {
+            "$ref": "#/components/schemas/Scan"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "id",
+          "source_name",
+          "terms",
+          "gaps",
+          "scan"
+        ],
+        "title": "SlaRead"
       },
       "Spof": {
         "properties": {
@@ -4145,6 +7829,45 @@
         ],
         "title": "StatusChange"
       },
+      "Step": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "restore",
+              "resume"
+            ],
+            "title": "Phase"
+          },
+          "minutes": {
+            "type": "integer",
+            "maximum": 5256000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Minutes"
+          },
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Responsible"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "phase",
+          "minutes",
+          "responsible"
+        ],
+        "title": "Step"
+      },
       "Stride": {
         "type": "string",
         "enum": [
@@ -4156,6 +7879,163 @@
           "elevation_of_privilege"
         ],
         "title": "Stride"
+      },
+      "Terms-Input": {
+        "properties": {
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          },
+          "uptime_percent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,4}0*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptime Percent"
+          },
+          "uptime_period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "quarter",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptime Period"
+          },
+          "resolution_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5256000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Minutes"
+          },
+          "breach_notice_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5256000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breach Notice Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid_from",
+          "valid_until"
+        ],
+        "title": "Terms",
+        "description": "What the contract promises. Empty: the contract does not say it."
+      },
+      "Terms-Output": {
+        "properties": {
+          "valid_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid From"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          },
+          "uptime_percent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d{0,4}0*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptime Percent"
+          },
+          "uptime_period": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "month",
+                  "quarter",
+                  "year"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uptime Period"
+          },
+          "resolution_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5256000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Minutes"
+          },
+          "breach_notice_minutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 5256000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Breach Notice Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "valid_from",
+          "valid_until"
+        ],
+        "title": "Terms",
+        "description": "What the contract promises. Empty: the contract does not say it."
       },
       "Threat": {
         "properties": {
@@ -4387,6 +8267,130 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VendorCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "service": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Service"
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Contact"
+          },
+          "asset_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Asset Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "service",
+          "contact",
+          "asset_ids"
+        ],
+        "title": "VendorCreate"
+      },
+      "VendorRead": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "vendor_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Vendor Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "contact": {
+            "type": "string",
+            "title": "Contact"
+          },
+          "asset_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Asset Ids"
+          },
+          "retired": {
+            "type": "boolean",
+            "title": "Retired"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NO_SLA",
+              "GAPS",
+              "OK"
+            ],
+            "title": "Status"
+          },
+          "sla": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlaRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measurements": {
+            "items": {
+              "$ref": "#/components/schemas/MeasurementRead"
+            },
+            "type": "array",
+            "title": "Measurements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "created_at",
+          "vendor_id",
+          "name",
+          "service",
+          "contact",
+          "asset_ids",
+          "retired",
+          "status",
+          "sla",
+          "measurements"
+        ],
+        "title": "VendorRead"
       },
       "grc__risk__app__domain__methodologies__cramm__Inputs": {
         "properties": {

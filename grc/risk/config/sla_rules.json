@@ -1,0 +1,22 @@
+{
+  "status": "team assumption, not confirmed yet (Q18)",
+  "note": "The SRS asks to flag vague or unenforceable uptime and penalty clauses, but lists no wording. These word lists are ours. They are a reading aid in English, not legal advice.",
+  "period_days": {"month": 30, "quarter": 90, "year": 365},
+  "personal_data_standards": ["GDPR", "EGYPT-PDPL"],
+  "vague": ["reasonable efforts?", "reasonable endeavours?", "best efforts?", "commercially reasonable", "as soon as (reasonably )?(possible|practicable)", "promptly", "in a timely manner", "timely", "where possible", "aims? to", "strives? to", "endeavours? to", "from time to time", "generally", "approximately", "industry standard", "as appropriate"],
+  "unenforceable": ["sole discretion", "own discretion", "not (be )?(liable|responsible)", "no (liability|penalt(y|ies)|compensation)", "not (a )?guaranteed?", "for information only", "non-binding", "target only", "without (any )?obligation", "(provider|vendor|supplier) may"],
+  "topics": {
+    "uptime": {"about": "uptime|availability", "needs": ["percent", "period"], "required": true},
+    "penalty": {"about": "service credits?|credits?|penalt(y|ies)|compensation|refund|liquidated damages", "needs": ["number", "binding"], "required": true},
+    "response": {"about": "respond|response time", "needs": ["time"], "required": false},
+    "recovery": {"about": "restor\\w*|recover\\w*|resolv\\w*|resolution", "needs": ["time"], "required": true},
+    "breach_notice": {"about": "(security|data) (breach|incident)", "needs": ["time"], "required": true}
+  },
+  "needs": {
+    "percent": ["\\d+(\\.\\d+)?\\s*(%|percent)", "no percentage"],
+    "period": ["month|quarter|year|annual", "no measuring period"],
+    "number": ["\\d", "no amount"],
+    "time": ["\\d+\\s*(minutes?|hours?|days?|business days?|working days?)", "no time limit"],
+    "binding": ["\\b(shall|will|must)\\b", "no binding word (shall, will, must)"]
+  }
+}

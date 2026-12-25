@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: stages 1 to 7 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer and CISO approvals, with screens for all of these.
-Patch results are recorded by hand, because the shared incident format has none. Of M12, only the BIA exists. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: stages 1 to 8 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer, CISO approvals, recovery plans and sites, vendor SLAs, breach clocks and After-Action Reviews in PDF and JSON, with screens for all of these.
+Patch results are recorded by hand, because the shared incident format has none. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -15,6 +15,7 @@ All data is synthetic (SRS A-01).
 | `app/domain/methodologies/` | Six scoring methods: calculation only, no database |
 | `app/domain/threat_model.py` | STRIDE and SPOF from the asset graph |
 | `app/domain/treatment_effect.py`, `app/domain/optimizer.py` | Estimated residual risk, and the budget optimizer |
+| `app/domain/recovery.py`, `sla.py`, `breach.py`, `aar.py`, `report.py` | M12: plans and sites, SLA checks, breach clocks, response times, PDF |
 | `config/` | Method tables with their source, and our own rules |
 | `app/db/` | SQLAlchemy models and session |
 | `app/schemas/` | Pydantic input and output |
@@ -83,6 +84,18 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `POST /api/v1/policy-exceptions` | Ask for a policy exception |
 | `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
 | `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
+| `POST`, `GET /api/v1/business-services`, `POST .../{service_id}/retire`, `GET /api/v1/criticality` | Business services, and how critical each system is |
+| `POST`, `GET /api/v1/recovery-plans`, `GET .../{asset_id}` | Save, check and list recovery plans |
+| `POST /api/v1/recovery/recommend`, `GET /api/v1/recovery/recommendations` | The cheapest site that meets MTD, RPO and budget |
+| `POST`, `GET /api/v1/vendors`, `GET .../{vendor_id}`, `POST .../{vendor_id}/retire` | Vendors |
+| `POST /api/v1/vendors/{vendor_id}/sla`, `.../sla/file`, `.../measurements` | SLA as text or as a .txt or .pdf file; measured downtime |
+| `GET /api/v1/breach-rules` | Every notification duty with its article |
+| `POST /api/v1/incidents/{incident_id}/breach-clocks`, `POST`, `GET /api/v1/breaches`, `GET .../{case_id}` | Breach cases and their clocks |
+| `POST /api/v1/breaches/{case_id}/assessment`, `.../notices`, `.../close` | Change the facts, record a sent notice, close |
+| `GET /api/v1/csirt`, `PUT /api/v1/csirt/{csirt_role}` | Role matrix and people |
+| `POST /api/v1/incidents/{incident_id}/aar`, `GET /api/v1/aars`, `GET .../{aar_id}`, `POST .../{aar_id}/sign` | After-Action Reviews; only role `ciso` signs |
+| `GET /api/v1/aars/{aar_id}/report.pdf`, `.json`, `GET /api/v1/reports/continuity.pdf`, `.json` | Reports |
+| `GET /api/v1/response-times` | Mean MTTD, MTTC, MTTR |
 | `GET /api/v1/audit-log` | Who did what |
 
 ## The six methods (M10-01)
@@ -178,6 +191,15 @@ The SRS asks for the highest risk reduction within a budget. It does not say how
 5. Each safeguard gets a calculated reason for being chosen or not.
 
 A run is advice: it changes no level and starts no treatment. Acceptance is never chosen by the optimizer; only the CISO can approve it. Limits: 20 active safeguards per method, 5 per risk, 50 risks and 45 seconds per run. A plan that is not proven best in that time is refused, not shown.
+
+## Resilience (M12)
+- **Plans:** `RTO + WRT <= MTD` stays the hard rule. The steps of a plan must also fit RTO and WRT, and the backup interval must fit RPO. A plan that breaks one is saved as `INVALID`. A missing test or document is advice only.
+- **Sites:** minutes and cost of every option are typed by a person; NIST SP 800-34 gives words, not numbers.
+- **SLAs:** typed promises are compared with the BIA. The wording is scanned with fixed English word lists (`config/sla_rules.json`, Q18). Not legal advice.
+- **Breach clocks:** every deadline is in `config/breach_rules.json` with its article. A duty without a number in the law has no countdown. A person decides which law applies and sends the notice; this service only tracks it.
+- **After-Action Reviews:** times, results and advice come from stored facts and `config/response_targets.json` (synthetic targets, Q4). A missing time is `NOT_AVAILABLE`.
+
+Texts read on 2026-12-24: GDPR [Article 33](https://gdpr-info.eu/art-33-gdpr/) and [Article 34](https://gdpr-info.eu/art-34-gdpr/) (unofficial copy); Law 151/2020 Article 7 and its Executive Regulations Article 5 (official journal no. 244, 1 November 2025, read in English translation); [NIST SP 800-34 Rev. 1](https://doi.org/10.6028/NIST.SP.800-34r1).
 
 ## Test
 ```

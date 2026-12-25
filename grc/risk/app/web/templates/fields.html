@@ -4,3 +4,6 @@
       {% elif kind is not string %}<select name="{{ name }}" required><option value="">Choose</option>{% for o in kind %}<option value="{{ o }}"{% if form[name] == o %} selected{% endif %}>{{ o|label }}</option>{% endfor %}</select>
       {% else %}<input type="{{ kind }}" name="{{ name }}" required{% if kind == 'number' %} min="0" step="1"{% elif kind == 'text' %} maxlength="200"{% endif %} value="{{ form[name] or '' }}">{% endif %}</label>{% endfor %}
 {% endmacro %}
+{% macro ticks(prefix, options, form) %}{% for id, text in options %}
+      <label class="tick"><input type="checkbox" name="{{ prefix }}:{{ id }}"{% if form[prefix ~ ':' ~ id] %} checked{% endif %}> {{ text }}</label>{% endfor %}
+{% endmacro %}
