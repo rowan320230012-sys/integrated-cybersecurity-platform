@@ -6,7 +6,8 @@ from fastapi import FastAPI, Request
 from sqlalchemy import create_engine
 from sqlalchemy.exc import DBAPIError
 
-from grc.risk.app.api import bia, findings, health, incidents, risks, threat_models, treatments
+from grc.risk.app.api import (bia, findings, health, incidents, optimizer, risks, threat_models,
+                               treatments)
 from grc.risk.app.config import database_url
 from grc.risk.app.db import revision
 from grc.risk.app.ingestion.fixtures import load_assets
@@ -25,10 +26,10 @@ def create_app(url: str | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="GRC Risk Management", version="0.8.0", lifespan=lifespan,
+    app = FastAPI(title="GRC Risk Management", version="0.9.0", lifespan=lifespan,
                   description="M10, M11, M12. So far: risk register, six risk methods, "
                               "STRIDE and SPOF, Red findings, containments and patches, BIA, "
-                              "treatments, CISO approvals.")
+                              "treatments, budget optimizer, CISO approvals.")
     app.state.engine = engine
     install_errors(app)
 
@@ -48,6 +49,7 @@ def create_app(url: str | None = None) -> FastAPI:
     app.include_router(incidents.webhooks)
     app.include_router(bia.router)
     app.include_router(treatments.router)
+    app.include_router(optimizer.router)
     install_pages(app)
     return app
 

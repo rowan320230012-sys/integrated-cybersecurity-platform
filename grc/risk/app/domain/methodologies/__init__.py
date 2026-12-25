@@ -1,4 +1,5 @@
-"""The selectable methods. Each module has CONFIG, RULES, Inputs and assess()."""
+"""The selectable methods. Each module has CONFIG, RULES, Inputs, assess(),
+residual_inputs() and residual_level()."""
 from grc.risk.app.domain.methodologies import (cramm, ebios_rm, iso_27005, mehari, nist,
                                                octave_allegro)
 

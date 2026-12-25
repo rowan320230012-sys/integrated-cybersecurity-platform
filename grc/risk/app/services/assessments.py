@@ -31,7 +31,7 @@ def recalculate(session: Session, risk_id: UUID, reason: str, role: str, request
     return last, _add_row(session, risk_id, last.method, last.inputs, reason, role, request_id)
 
 
-def _evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID], list[UUID]]:
+def evidence(session: Session, risk_id: UUID) -> tuple[list[UUID], list[UUID], list[UUID]]:
     """Linked findings, linked incidents whose containment is executed and still holds, and
     the findings whose patch passed its latest retest."""
     findings = session.scalars(select(FindingRecord).join(RiskFinding)
@@ -56,7 +56,7 @@ def _got_past(incident: IncidentRecord, findings) -> bool:
 
 
 def _evidence_now(session: Session, risk_id: UUID) -> set[str]:
-    findings, contained, patched = _evidence(session, risk_id)
+    findings, contained, patched = evidence(session, risk_id)
     return {*map(str, findings + contained), *(f"patched {item}" for item in patched)}
 
 
@@ -74,7 +74,7 @@ def _add_row(session: Session, risk_id: UUID, method_id: str, inputs: dict, rati
     """`inputs` are what a person chose. Evidence is applied fresh each time (ADR 0001)."""
     method = METHODS[method_id]
     result = method.assess(method.Inputs.model_validate(inputs),
-                           *_evidence(session, risk_id)).model_dump(mode="json")
+                           *evidence(session, risk_id)).model_dump(mode="json")
     row = RiskAssessment(
         risk_id=risk_id, method=method_id, method_version=method.CONFIG["version"],
         inputs=inputs, result=result, inherent_level=result["risk_level"],

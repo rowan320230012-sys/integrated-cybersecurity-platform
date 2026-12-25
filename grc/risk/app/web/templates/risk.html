@@ -73,6 +73,7 @@
 <section>
   <h2>Treatment</h2>
   <p>Add: {% for s in strategies %}<a href="/ui/risks/{{ risk.risk_id }}/treat/{{ s }}">{{ s|label }}</a>{{ '' if loop.last else ' · ' }}{% endfor %}</p>
+  <p>Compare safeguards within a budget: <a href="/ui/optimizer">Optimizer</a></p>
   {% for t in treatments %}
   <article>
     <p><strong>{{ t.strategy|label }}: {{ t.state }}</strong>{% if t.state == 'APPROVED' %} ({{ 'in force' if signed[t.treatment_id].in_force else 'not in force' }}){% endif %}{% if t.approval_id %} · <a href="/ui/approvals/{{ t.approval_id }}">Open approval</a>{% endif %}</p>

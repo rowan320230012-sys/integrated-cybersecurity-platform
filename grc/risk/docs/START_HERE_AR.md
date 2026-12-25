@@ -19,7 +19,7 @@
 | `app\web` | الشاشات |
 | `app\api` | الـ endpoints |
 | `app\services` | خطوات الشغل والحفظ |
-| `app\domain` | الحسابات: الطرق الستة، STRIDE وSPOF، قاعدة الـ BIA، الختم |
+| `app\domain` | الحسابات: الطرق الستة، الـ optimizer، STRIDE وSPOF، قاعدة الـ BIA، الختم |
 | `app\db` و `migrations` | جداول الـ database |
 | `config` | جداول الطرق الستة والقواعد بتاعتنا |
 | `tests` | الاختبارات |
@@ -35,6 +35,7 @@
 | 3 | الـ containment والـ patch يقللوا الـ residual (M10-04) | `app\services\incidents.py`، `app\services\patches.py` |
 | 4 | `RTO + WRT <= MTD` (M12-01) | `app\domain\bia.py` |
 | 5 | الـ treatments وموافقة الـ CISO (M11-01، M11-03) | `app\services\treatments.py`، `app\services\approvals.py` |
+| 6 | الـ optimizer في حدود الميزانية (M11-02) | `app\domain\optimizer.py`، `app\services\optimizer.py` |
 | 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
 
 ## تشغيل المشروع
@@ -61,7 +62,7 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 ```
 
 ## تذاكر منين للـ oral
-1. `docs\DEFENSE_NOTES.md`: الأسئلة المتوقعة وأمثلة محلولة.
+1. `docs\DEFENSE_NOTES.md`: الأسئلة المتوقعة وأمثلة محلولة. ومعاه دليل M10 ودليل M11 للتجربة خطوة بخطوة.
 2. `docs\RTM.md`: كل مطلوب وحالته.
 3. `docs\OPEN_QUESTIONS.md`: اللي لسه محتاج رد.
 

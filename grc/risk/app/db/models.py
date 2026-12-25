@@ -239,6 +239,42 @@ class Approval(Base):
     treatment: Mapped[Treatment | None] = relationship(back_populates="approval")
 
 
+class Safeguard(Base):
+    """Something that could treat risks, with its cost and expected effect. Only
+    `retired_at` ever changes, through services/optimizer.py."""
+    __tablename__ = "safeguards"
+    __table_args__ = (CheckConstraint(
+        "strategy IN ('mitigate', 'transfer', 'avoid') AND cost >= 0", name="strategy_and_cost"),)
+    safeguard_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    method: Mapped[str] = mapped_column(String(50))
+    strategy: Mapped[str] = mapped_column(String(50))
+    name: Mapped[str] = mapped_column(String(200))
+    cost: Mapped[int]
+    effects: Mapped[list] = mapped_column(JSON)
+    basis: Mapped[str] = mapped_column(Text)
+    requires: Mapped[list] = mapped_column(JSON)
+    excludes: Mapped[list] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    retired_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+
+
+class Optimization(Base):
+    """One optimizer run. History: never changed. A plan over the budget cannot be stored."""
+    __tablename__ = "optimizations"
+    __table_args__ = (CheckConstraint(
+        "total_cost >= 0 AND total_cost <= budget AND total_reduction >= 0",
+        name="within_budget"),)
+    optimization_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    method: Mapped[str] = mapped_column(String(50))
+    budget: Mapped[int]
+    total_cost: Mapped[int]
+    total_reduction: Mapped[int]
+    result: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
 def _newest(column):
     """Read-only: the value from the newest assessment, or None if never assessed."""
     return column_property(
@@ -260,6 +296,10 @@ Risk.residual_level = _newest(RiskAssessment.residual_level)
 @event.listens_for(BiaAssessment, "before_delete")
 @event.listens_for(PatchCheck, "before_update")
 @event.listens_for(PatchCheck, "before_delete")
+@event.listens_for(Safeguard, "before_update")
+@event.listens_for(Safeguard, "before_delete")
+@event.listens_for(Optimization, "before_update")
+@event.listens_for(Optimization, "before_delete")
 @event.listens_for(Approval, "before_update")  # services/approvals.py has the only way
 @event.listens_for(Approval, "before_delete")
 def _append_only(mapper, connection, target):

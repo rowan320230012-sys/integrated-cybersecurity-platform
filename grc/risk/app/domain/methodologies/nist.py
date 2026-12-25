@@ -116,16 +116,33 @@ def _score(inputs: NistInputs) -> dict:
             "steps": [likelihood, risk]}
 
 
+def _after_evidence(inputs: NistInputs, finding_ids: Sequence[UUID],
+                    contained_incident_ids: Sequence[UUID], patch: PatchEffect | None):
+    """The inputs of residual risk, and what containments lowered."""
+    if not (patch and not patch.open_finding_ids):
+        inputs, _ = _apply_findings(inputs, finding_ids)
+    return _apply_containments(inputs, contained_incident_ids)
+
+
+def residual_inputs(inputs: NistInputs, finding_ids: Sequence[UUID],
+                    contained_incident_ids: Sequence[UUID],
+                    patched_finding_ids: Sequence[UUID]) -> NistInputs:
+    return _after_evidence(inputs, finding_ids, contained_incident_ids,
+                           patch_effect(finding_ids, patched_finding_ids))[0]
+
+
+def residual_level(inputs: NistInputs) -> str:
+    return _score(inputs)["risk_level"].value
+
+
 def assess(inputs: NistInputs, finding_ids: Sequence[UUID] = (),
            contained_incident_ids: Sequence[UUID] = (),
            patched_finding_ids: Sequence[UUID] = ()) -> NistResult:
-    chosen = inputs
-    inputs, raised = _apply_findings(inputs, finding_ids)
     patch = patch_effect(finding_ids, patched_finding_ids)
-    start = chosen if patch and not patch.open_finding_ids else inputs
-    residual_inputs, lowered = _apply_containments(start, contained_incident_ids)
+    after, lowered = _after_evidence(inputs, finding_ids, contained_incident_ids, patch)
+    inputs, raised = _apply_findings(inputs, finding_ids)
     return NistResult(adjustments=raised, **_score(inputs),
-                      residual=Residual(adjustments=lowered, patch=patch, **_score(residual_inputs)))
+                      residual=Residual(adjustments=lowered, patch=patch, **_score(after)))
 
 
 Inputs = NistInputs

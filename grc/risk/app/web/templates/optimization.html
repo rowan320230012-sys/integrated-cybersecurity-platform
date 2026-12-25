@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Optimizer result{% endblock %}
+{% macro table(rows) %}
+<table>
+  <thead><tr><th>Safeguard</th><th>Strategy</th><th>Cost</th><th>Why</th></tr></thead>
+  <tbody>{% for s in rows %}<tr><td><strong>{{ s.name }}</strong></td><td>{{ s.strategy|label }}</td><td>{{ '{:,}'.format(s.cost) }}</td><td>{{ s.reason }}</td></tr>{% endfor %}</tbody>
+</table>{% endmacro %}
+{% block content %}
+{% set result = run.result %}
+<h1>Best plan for a budget of {{ '{:,}'.format(run.budget) }}</h1>
+<section>
+  <p class="change"><span>Cost <strong>{{ '{:,}'.format(run.total_cost) }}</strong></span> <span>Left <strong>{{ '{:,}'.format(result.remaining_budget) }}</strong></span> <span>Risk reduced by <strong>{{ run.total_reduction }}</strong> level(s)</span></p>
+  <p>{% if result.next_step %}The next improvement needs a budget of {{ '{:,}'.format(result.next_step.budget) }}, for {{ result.next_step.reduction }} level(s).{% else %}No larger budget reduces risk more with these safeguards.{% endif %}</p>
+  <p class="note">{{ names[run.method] }} · {{ run.created_at|when }} · Role {{ run.role }} · {{ result.solver }}. This is advice from that moment. It changed no risk level and started no treatment.</p>
+</section>
+<section>
+  <h2>Chosen</h2>
+  {% set chosen = result.safeguards|selectattr('chosen')|list %}{% if chosen %}{{ table(chosen) }}{% else %}<p>Nothing.</p>{% endif %}
+</section>
+<section>
+  <h2>Not chosen</h2>
+  {% set others = result.safeguards|rejectattr('chosen')|list %}{% if others %}{{ table(others) }}{% else %}<p>Nothing.</p>{% endif %}
+</section>
+<section>
+  <h2>Each risk</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Residual then</th><th>Expected with the plan</th><th>Recommendation</th></tr></thead>
+    <tbody>{% for r in result.risks %}
+      <tr><td><a href="/ui/risks/{{ r.risk_id }}">{{ r.title }}</a></td><td>{{ level(r.before) }}</td><td>{{ level(r.after) }}</td>
+        <td>{{ r.recommendation }}{% for s in result.safeguards if s.safeguard_id in r.chosen %}<br><a href="{{ start(s, r) }}">Start: {{ s.name }}</a>{% endfor %}{% if not r.chosen %}<br><a href="/ui/risks/{{ r.risk_id }}/treat/accept">Ask the CISO to accept</a>{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Expected levels are estimates by a person. After a treatment is done, assess the risk again.</p>
+</section>
+{% endblock %}

@@ -19,6 +19,12 @@ from grc.risk.app.config import RISK_ROOT  # noqa: E402
 from grc.risk.app.main import create_app  # noqa: E402
 
 
+def pytest_configure(config):
+    # PuLP is pinned to version 3 on purpose; it announces version 4 at every call.
+    config.addinivalue_line("filterwarnings", "ignore::DeprecationWarning:pulp")
+    config.addinivalue_line("filterwarnings", "ignore:.*PuLP 4:DeprecationWarning")
+
+
 @pytest.fixture(scope="session")
 def postgres_server(tmp_path_factory):
     import pixeltable_pgserver as pgserver

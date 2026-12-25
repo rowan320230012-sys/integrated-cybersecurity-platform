@@ -1,4 +1,4 @@
-# Defense notes: stages 0 to 5 and 7
+# Defense notes: stages 0 to 7
 
 ## The path of one finding
 1. `app/api/findings.py`: checks the key, and Pydantic checks the format with M01's `Finding` model.
@@ -44,6 +44,23 @@ MTD is 60 minutes.
 
 To demonstrate: sign an acceptance, change `rationale` directly in the database, open the approval again.
 
+## Budget optimizer (M11-02)
+To calculate by hand, with CRAMM. Residual levels now: Portal 6, Mail 6, Backup 3.
+
+| Safeguard | Cost | Levels it drops | Link |
+|---|---|---|---|
+| WAF | 3000 | Portal 6 to 5 = 1 | |
+| MFA | 4000 | Portal 6 to 5, Mail 6 to 5 = 2 | |
+| Phishing monitoring | 2000 | Mail 1 | requires MFA |
+| Outsourced mail | 5000 | Mail 6 to 3 = 3 | not with MFA |
+| Stop backup | 1000 | Backup 3 to 2 = 1 | |
+
+Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backup gives only 3 for 5000. Budget 7000 gives the same plan, because the extra 1000 buys nothing.
+
+- **Why not take the best ratio first (greedy)?** It can miss the best plan: `test_the_best_ratio_is_not_always_the_best_plan`.
+- **How do you know it is the best?** 60 random cases equal a brute force that tries every combination.
+- **Why packages per risk?** Two safeguards on one risk do not simply add up. Each combination is looked up in the method's table first.
+
 ## Likely questions
 
 | Question | Short answer |
@@ -73,6 +90,7 @@ To demonstrate: sign an acceptance, change `rationale` directly in the database,
 | Who may see and change risks? | Roles `ciso` and `admin`. The webhook key can only send events |
 
 ## Limits to say openly
+- Risk reduction is counted in levels, our own choice (Q16): 7 to 6 counts the same as 3 to 2. The expected values are typed by a person, so the plan is only as good as they are.
 - Six methods exist as scoring steps, not as full certified processes. CRAMM has a secondary source, and the ISO 27005 criteria are ours.
 - Patch results are typed in by a person. They do not come from Blue automatically, because the shared incident format has none.
 - The audit log records the role, not a person, because the shared keys belong to roles.

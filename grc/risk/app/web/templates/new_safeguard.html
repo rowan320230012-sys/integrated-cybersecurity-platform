@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% set form = form or {} %}
+{% block title %}New safeguard{% endblock %}
+{% block content %}
+<h1>New safeguard</h1>
+<p>{{ config.name }}. {{ rules.estimate }}</p>
+<form method="post" action="/ui/safeguards/new/{{ config.id }}">
+<section>
+  <label>Name <input name="name" required maxlength="200" value="{{ form.name or '' }}"></label>
+  <label>Strategy <select name="strategy" required>{% for s in ('mitigate', 'transfer', 'avoid') %}<option value="{{ s }}"{% if form.strategy == s %} selected{% endif %}>{{ s|label }}</option>{% endfor %}</select></label>
+  <label>Cost (synthetic, whole number) <input name="cost" type="number" min="0" max="10000000" required value="{{ form.cost or '' }}"></label>
+  <label>Why do you expect this effect? <textarea name="basis" required maxlength="5000" rows="3">{{ form.basis or '' }}</textarea></label>
+</section>
+<section>
+  <h2>Expected values after the safeguard</h2>
+  <p>Fill in only the risks and inputs that it changes.</p>
+  {% for risk in risks %}
+  <details{% if loop.length == 1 or form and risk.risk_id|string in form|join(' ') %} open{% endif %}><summary>{{ risk.title }} {{ level(risk.residual_level) }}</summary>
+    {% for field, choices in fields.items() %}{% set key = risk.risk_id|string ~ '.' ~ field %}
+    <label>{{ field|label }} <select name="{{ key }}"><option value="">No change</option>{% for v in choices %}<option value="{{ v }}"{% if form[key] == v|string %} selected{% endif %}>{{ v|label }}</option>{% endfor %}</select></label>{% endfor %}
+  </details>{% endfor %}
+</section>
+{% if others %}<section>
+  <h2>Links to other safeguards</h2>
+  {% for s in others %}{% set key = 'link.' ~ s.safeguard_id %}
+  <label>{{ s.name }} <select name="{{ key }}"><option value="">No link</option><option value="requires"{% if form[key] == 'requires' %} selected{% endif %}>This one requires it</option><option value="excludes"{% if form[key] == 'excludes' %} selected{% endif %}>Never both together</option></select></label>{% endfor %}
+</section>{% endif %}
+<button>Save safeguard</button>
+</form>
+{% endblock %}
