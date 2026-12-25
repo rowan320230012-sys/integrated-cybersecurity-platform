@@ -109,14 +109,15 @@ $env:COMPLIANCE_URL = "http://127.0.0.1:8004"
 الربط بيعرض الـ control والمواد القانونية جنب الـ risk، وما بيغيرش مستوى الـ risk.
 
 ## تشغيله بـ Docker
-محتاج Docker Desktop متسطب وشغال. اتجرب على GitHub ونجح، بس **لسه ماتجربش على جهازك**، لأن Docker مش متسطب عليه.
+محتاج Docker Desktop متسطب وشغال. Docker متسطب على جهازك، واتجرب عليه وعلى GitHub ونجح. افتح Docker Desktop واستنى **Engine running**، وبعدها:
 
 ```powershell
 docker compose up -d --build --wait grc-risk grc-compliance
 ```
 
 - جزءك: http://127.0.0.1:8005 ، وجزء شهد: http://127.0.0.1:8004
-- الربط بين الاتنين متجهز جوه Docker، بس لسه ماتجربش هناك. وكل واحد له database لوحده.
+- الربط بين الاتنين شغال جوه Docker في الاتجاهين، بنفس الزراير اللي فوق. وكل واحد له database لوحده.
+- لو الـ database فاضية وعايز قصة الـ demo: `.venv\Scripts\python.exe -m grc.risk.scripts.demo_data`
 - الـ database جوه Docker منفصلة عن اللي بتشتغل بيها من غيره، فهتبدأ فاضية.
 - عشان تقفلهم: `docker compose stop grc-risk grc-compliance`
 
