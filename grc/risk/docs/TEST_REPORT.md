@@ -1,12 +1,15 @@
 # Test report
 
-Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8.
+Run on 2026-12-25 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8, and the Docker and chaos part of stage 9.
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 564 | 0 |
-| Ours, real PostgreSQL 16 | 317 | 0 |
+| Ours, no database or SQLite | 566 | 0 |
+| Ours, real PostgreSQL 16 | 321 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
+| Member 4's tests, unchanged | 44 | 0 |
+
+Two more are skipped on purpose: the lost and frozen database tests need PostgreSQL, so they do not run on SQLite.
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
 The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 different (CRAMM 150, OCTAVE Allegro 20, MEHARI 308, EBIOS RM 16). CRAMM was compared with the paper, not with an official manual. The MEHARI, EBIOS and OCTAVE scale descriptions were read by hand.
@@ -27,6 +30,7 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | Screens and sign-in | `test_pages.py` |
 | Migrations | `test_migrations.py` |
 | Shared sample files | `test_fixtures.py` |
+| Gate 3, chaos | `test_chaos.py`, which also runs `scripts/chaos.py` (16 checks) |
 
 ## Bugs found by review and fixed
 The CBC solver with the option `threads=1` sometimes never ended on Windows and ignored its time limit. Found by timing large cases. The option is gone, limits were set from measurements, and `test_largest_allowed_size_ends_in_time` covers it.
@@ -36,7 +40,7 @@ With a database from before the newest migration, `/health` said `ok` and a find
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
 
 ## Not tested
-- Docker: not installed on this laptop.
+- Docker on this laptop: not installed. On 2026-12-25 GitHub's check built the images on Linux, and `docker compose up --wait` ended with every service healthy (PR 15). For risk that means PostgreSQL answered and the migrations ran. The screens and our chaos checks were not run in the containers. Also checked, on Windows: the files each Dockerfile copies, with only the packages of its `requirements.txt` in a clean environment, start and answer for risk (with PostgreSQL) and compliance. pip also finds a Linux x86-64 package for every requirement.
 - Messages from the live M01 server: integration has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
 - The law texts by a lawyer. The deadlines were read in the texts linked in `README.md`, some of them unofficial copies.

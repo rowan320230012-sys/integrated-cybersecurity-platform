@@ -1,0 +1,12 @@
+# Used only for grc/risk/Dockerfile: send nothing to Docker except what it copies.
+*
+!shared
+!fixtures
+!grc/risk/requirements.txt
+!grc/risk/alembic.ini
+!grc/risk/app
+!grc/risk/config
+!grc/risk/migrations
+**/__pycache__
+**/*.db
+**/.env*

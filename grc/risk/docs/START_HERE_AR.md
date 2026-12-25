@@ -1,6 +1,6 @@
 # دليل مشروع Member 5 (M10 وM11 وM12)
 
-آخر تحديث: 2026-12-24. نسخة من الدليل اللي على جهاز Member 5. `project_documents` و`references` مش في الـ repository.
+آخر تحديث: 2026-12-25. نسخة من الدليل اللي على جهاز Member 5. `project_documents` و`references` مش في الـ repository.
 
 ## كل حاجة فين
 
@@ -56,6 +56,18 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 لو طلعت رسالة `DATABASE_NOT_READY`، شغّل سطر `alembic` تاني.
 
 كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
+
+## تشغيله بـ Docker
+محتاج Docker Desktop متسطب وشغال. اتجرب على GitHub ونجح، بس **لسه ماتجربش على جهازك**، لأن Docker مش متسطب عليه.
+
+```powershell
+docker compose up -d --build --wait grc-risk grc-compliance
+```
+
+- جزءك: http://127.0.0.1:8005 ، وجزء شهد: http://127.0.0.1:8004
+- الاتنين مش مربوطين ببعض، وكل واحد له database لوحده.
+- الـ database جوه Docker منفصلة عن اللي بتشتغل بيها من غيره، فهتبدأ فاضية.
+- عشان تقفلهم: `docker compose stop grc-risk grc-compliance`
 
 ## تشغيل الاختبارات
 

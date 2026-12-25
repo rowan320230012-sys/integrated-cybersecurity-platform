@@ -22,6 +22,8 @@ All data is synthetic (SRS A-01).
 | `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
 | `migrations/` | Alembic database migrations |
 | `scripts/local_postgres.py` | Local PostgreSQL without Docker |
+| `scripts/chaos.py` | Disturbs a running service and checks that nothing breaks (Gate 3) |
+| `Dockerfile`, `Dockerfile.dockerignore` | The image, and what may enter it |
 | `docs/` | RTM, checklist, open questions, fixture review, ADRs, database, test report, defense notes, `openapi.json` |
 
 ## Set up once
@@ -55,6 +57,28 @@ Run the `alembic` line again after every update of the code. If you forget it, t
 Open http://127.0.0.1:8005 and sign in with your `GRC_API_KEY`. The screens work with the network off.
 The API page, http://127.0.0.1:8005/docs, needs the internet because FastAPI loads its design from there. Press **Authorize** and paste the same key.
 Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.db`.
+
+## Run with Docker
+After the four lines of "Set up once" (they write the keys to `.env`), from the repository root:
+
+```
+docker compose up -d --build --wait grc-risk
+```
+
+This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. The two are not connected.
+
+GitHub's check builds the images and starts all services on every pull request. They have not been run on our own laptop, where Docker is not installed. See `docs/TEST_REPORT.md`.
+
+## Chaos checks (Gate 3)
+`scripts/chaos.py` adds synthetic rows, so run it on a throwaway copy, never on your demo data. Stop the normal service first, because both use port 8005:
+
+```
+docker compose -p grc-chaos up -d --build --wait grc-risk
+.venv\Scripts\python.exe -m grc.risk.scripts.chaos
+docker compose -p grc-chaos down -v
+```
+
+The last line deletes only the data of the copy named `grc-chaos`. Without Docker, `python -m pytest grc/risk/tests/test_chaos.py` does the same on temporary databases, and also kills the server and cuts and freezes the database.
 
 | Endpoint | Purpose |
 |---|---|
