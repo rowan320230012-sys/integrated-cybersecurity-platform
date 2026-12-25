@@ -10,14 +10,16 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from grc.risk.app.db.models import (Approval, AuditLog, ComplianceExportRecord, FindingRecord,
-                                    IncidentRecord, Risk, RiskControl, RiskFinding, Treatment, utc_now)
+from grc.risk.app.db.models import (AfterActionReview, Approval, AuditLog, ComplianceExportRecord,
+                                    FindingRecord, IncidentRecord, Risk, RiskControl, RiskFinding,
+                                    Treatment, utc_now)
 from grc.risk.app.domain.breach import REGIMES
 from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.compliance import (ComplianceExport, ComplianceRead, ControlRead,
-                                             HandedException, HandedFinding, HandedRisk,
-                                             RiskControlRead, RiskExport)
-from grc.risk.app.services import approvals, assessments
+                                             HandedException, HandedFinding,
+                                             HandedRecommendation, HandedRisk, RiskControlRead,
+                                             RiskExport)
+from grc.risk.app.services import aar, approvals, assessments
 from grc.risk.app.services.history import save
 from grc.risk.app.services.risk_register import get_risk
 from shared.services.errors import ApiError
@@ -87,6 +89,20 @@ def policy_ids(now: ComplianceRead | None) -> list[str]:
     return sorted({d.policy for c in now.controls for d in c.documents}) if now else []
 
 
+def recommendations(session: Session) -> list[HandedRecommendation]:
+    """From the newest review of each incident. A signed one counts only while its seal is valid."""
+    newest = {}
+    for row in session.scalars(select(AfterActionReview).order_by(
+            AfterActionReview.created_at, AfterActionReview.version)):
+        newest[row.incident_id] = row
+    return [HandedRecommendation(
+        aar_id=row.aar_id, hostname=row.content["asset"]["hostname"], review_status=row.status,
+        **{name: advice[name] for name in ("policy", "recommendation", "because")})
+        for row in newest.values()
+        if row.status == "DRAFT" or aar.view(session, row).seal_status == "valid"
+        for advice in row.content["recommendations"]]
+
+
 def handover(session: Session) -> RiskExport:
     """Facts only. The compliance part decides what they mean for its controls."""
     controls, plans = defaultdict(list), defaultdict(list)
@@ -111,7 +127,8 @@ def handover(session: Session) -> RiskExport:
                for r in session.scalars(select(Risk).order_by(Risk.created_at, Risk.risk_id))],
         policy_exceptions=[HandedException(policy=a.request["policy"], valid_until=a.request["valid_until"],
                                            hostname=hosts[a.asset_id].hostname)
-                           for a in signed if a.in_force])
+                           for a in signed if a.in_force],
+        policy_recommendations=recommendations(session))
 
 
 def link(session: Session, risk_id: UUID, control_id: str, role: str, request_id: str) -> None:

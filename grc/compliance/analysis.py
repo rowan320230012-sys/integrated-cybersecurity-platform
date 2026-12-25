@@ -150,10 +150,37 @@ def policies() -> list[dict]:
     return out
 
 
+# Which of our policies each policy name of the risk part means. Our proposal: a person may correct it.
+RISK_POLICY_NAMES = {
+    "Monitoring and logging policy": "POL-LOGGING",
+    "Incident response policy": "POL-INCIDENT",
+    "Incident record policy": "POL-INCIDENT",
+    "Breach notification policy": "POL-INCIDENT",
+    "Vulnerability management policy": "POL-TESTING",
+}
+
+
+def policy_advice() -> dict[str, list[dict]]:
+    """After-action advice per policy id. Key "": none of our policies covers that subject.
+    It is only shown. The policies stay as they are until a person changes them."""
+    ours, out = {p["policy"]["id"] for p in policies()}, {}
+    for item in inputs.policy_recommendations():
+        key = RISK_POLICY_NAMES.get(item["policy"], "")
+        out.setdefault(key if key in ours else "", []).append(
+            {**item, "review": "signed by the CISO" if item["review_status"] == "SIGNED" else "draft, not signed"})
+    return out
+
+
 def policies_markdown() -> str:
-    lines = ["# Policy hierarchy (draft generated from the knowledge base; needs CISO approval)"]
+    lines, advice = ["# Policy hierarchy (draft generated from the knowledge base; needs CISO approval)"], policy_advice()
+
+    def proposed(key):
+        return [f"- Proposed after an incident on {a['hostname']} (review {a['review']}), {a['policy']}: "
+                f"{a['recommendation']}" for a in advice.get(key, [])]
+    if "" in advice:
+        lines += ["\n## Subjects with no policy here", *proposed("")]
     for p in policies():
-        lines += [f"\n## {p['policy']['id']}: {p['topic']}", p["policy"]["statement"],
+        lines += [f"\n## {p['policy']['id']}: {p['topic']}", p["policy"]["statement"], *proposed(p["policy"]["id"]),
                   f"\n### {p['standard']['id']} (under {p['standard']['parent']})"]
         lines += [f"- **{r['id']}** {r['text']} _Source: {', '.join(r['citations'])}_" for r in p["standard"]["requirements"]]
         lines += [f"\n### {p['procedure']['id']} (under {p['procedure']['parent']})"]

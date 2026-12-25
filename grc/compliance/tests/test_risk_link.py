@@ -206,3 +206,35 @@ def test_none_is_not_a_description_of_a_control(empty):
 def test_gaps_name_the_control_that_should_close_them():
     gap = next(g for g in analysis.export()["gaps"] if g["citation"] == "PCI-DSS Req. 8.4.2")
     assert gap["control_ids"] == ["CTL-02"]
+
+
+def advice(policy, **change):
+    return {"policy": policy, "hostname": "web-portal-01", "recommendation": f"Improve <{policy}>",
+            "because": ["MTTR missed"], "review_status": "DRAFT", **change}
+
+
+def test_after_action_advice_is_shown_and_changes_no_policy(client):
+    before = analysis.policies()
+    inputs.receive(export(policy_recommendations=[
+        advice("Incident response policy", review_status="SIGNED"), advice("Business continuity policy"),
+        advice("A new name")]), "file")
+    found = analysis.policy_advice()
+    assert [a["review"] for a in found["POL-INCIDENT"]] == ["signed by the CISO"]
+    assert [a["policy"] for a in found[""]] == ["Business continuity policy", "A new name"]
+    assert analysis.policies() == before
+    page = client.get("/policies").text
+    assert "Improve &lt;Incident response policy&gt;" in page and "no policy here covers it" in page
+    assert "draft, not signed" in page and "Subjects with no policy here" in client.get("/policies.md").text
+    store.forget_risk_export()
+    assert analysis.policy_advice() == {} and "Proposed after incidents" not in client.get("/policies").text
+
+
+def test_a_file_without_advice_still_works(client):
+    inputs.receive(export(), "file")
+    assert analysis.policy_advice() == {}
+    store.save_risk_export("file", json.loads(export()))  # saved before this field existed
+    assert inputs.policy_recommendations() == [] and client.get("/policies").status_code == 200
+
+
+def test_every_known_policy_name_points_to_a_real_policy():
+    assert set(analysis.RISK_POLICY_NAMES.values()) <= {p["policy"]["id"] for p in analysis.policies()}

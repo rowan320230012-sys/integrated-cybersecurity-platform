@@ -23,7 +23,8 @@ from grc.risk.app.schemas.bia import BiaCreate
 from grc.risk.app.schemas.finding import PatchCreate
 from grc.risk.app.schemas.optimizer import OptimizeRequest, SafeguardCreate
 from grc.risk.app.schemas.risk import RiskCreate
-from grc.risk.app.schemas.treatment import DecisionCreate, ExceptionCreate, TreatmentCreate
+from grc.risk.app.schemas.treatment import (DecisionCreate, ExceptionCreate, PlanStart,
+                                            TreatmentCreate)
 from grc.risk.app.services import (approvals, assessments, bia, compliance, findings, incidents,
                                     optimizer, patches, risk_register, treatments)
 from grc.risk.app.web import auth
@@ -414,10 +415,31 @@ def optimize(request: Request, session: Db, role: Role, typed: Typed):
     return go(f"/ui/optimizer/{row.optimization_id}")
 
 
+def _optimization(request: Request, session: Db, role: str, optimization_id: UUID,
+                  status: int = 200, **values):
+    run = optimizer.get_run(session, optimization_id)
+    started = treatments.from_plan(session, run)
+    return show(request, "optimization.html", status, role=role, names=NAMES, start=_start, run=run,
+                started=started, done={(str(t.risk_id), t.plan["safeguard"]) for t in started
+                                       if t.state != "CANCELLED"},
+                titles={r["risk_id"]: r["title"] for r in run.result["risks"]}, **values)
+
+
 @router.get("/optimizer/{optimization_id}")
 def optimization_page(request: Request, session: Db, role: Role, optimization_id: UUID):
-    return show(request, "optimization.html", role=role, names=NAMES, start=_start,
-                run=optimizer.get_run(session, optimization_id))
+    return _optimization(request, session, role, optimization_id)
+
+
+@router.post("/optimizer/{optimization_id}/start")
+def start_plan(request: Request, session: Db, role: Role, optimization_id: UUID, typed: Typed):
+    try:
+        treatments.start_plan(session, optimization_id, PlanStart.model_validate(typed), role,
+                              request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        session.rollback()
+        return _optimization(request, session, role, optimization_id, 422, form=typed,
+                             error=problem(error))
+    return go(f"/ui/optimizer/{optimization_id}")
 
 
 def _start(safeguard: dict, risk: dict) -> str:

@@ -27,6 +27,7 @@ All are **open**. The SRS does not answer them; nothing here is an instructor de
 | Q20 | Service criticality. **Built:** a system is at least as critical as the most critical system or service that needs it. A review can be signed only after the incident is resolved. Both rules are ours | Member 5, team | M12-01, M12-04 |
 | Q21 | Should a failing control raise a risk, and by how much? The SRS gives no rule. **Built:** it is shown next to the risk and changes no level | Member 5, team | M10-03, M09-04 |
 | Q22 | Formats of the two files. **Built**: `compliance-export/0.1` to us and `risk-export/0.1` from us, both proposed. Risks and controls are joined by `risk_id` and `control_id`; one control can belong to several risks | Members 4, 5 | Integration |
+| Q23 | Which compliance policy does each after-action recommendation belong to? **Built, not confirmed by Member 4:** a small table in the compliance part. Business continuity and supplier security match none of its policies, so they are listed apart. Should those two policies be written? | Members 4, 5 | M08-03, M12-04 |
 
 ## Draft message to Members 1 and 3 (not sent)
 

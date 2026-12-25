@@ -98,12 +98,12 @@ $env:COMPLIANCE_URL = "http://127.0.0.1:8004"
 1. Open **Compliance** and press **Get the newest data**. Without the other part, upload `grc/risk/sample_data/compliance_export.json` there.
 2. Open a risk and link the control that should reduce it. If a finding on the risk is also the evidence against a control (same `finding_id`), that control is suggested.
 3. The risk now shows the control, its state and the clauses it serves. An open breach case shows the control behind each notice, and a policy exception can name a policy of that part.
-4. The other way: in the compliance part, open **Risks** and press **Get the newest data from the risk part**. It then uses our findings and incidents for drift, shows our risks at the end of its trace, and shows signed policy exceptions. Without a connection, download `risk_export.json` on our Compliance screen and upload it there.
+4. The other way: in the compliance part, open **Risks** and press **Get the newest data from the risk part**. It then uses our findings and incidents for drift, shows our risks at the end of its trace, shows signed policy exceptions, and lists the advice of our after-action reviews next to the policy it is about. Without a connection, download `risk_export.json` on our Compliance screen and upload it there.
 
 | From | To | What |
 |---|---|---|
 | Compliance | Risk | Controls with their state, clauses, policies, gaps |
-| Risk | Compliance | Verified findings and their patch result, incidents, risks with levels, linked controls and treatments, signed policy exceptions |
+| Risk | Compliance | Verified findings and their patch result, incidents, risks with levels, linked controls and treatments, signed policy exceptions, policy advice of the newest after-action review of each incident (marked draft or signed) |
 
 Nothing is read until a person asks. If the other part is off or sends something wrong, the last good copy stays. A control changes no risk level, because the SRS gives no rule for it (Q21). Why it works this way: `docs/adr/0005-compliance-link.md`.
 
@@ -143,6 +143,7 @@ The last line deletes only the data of the copy named `grc-chaos`. Without Docke
 | `POST /api/v1/safeguards/{safeguard_id}/retire` | Stop using a safeguard; it is never deleted |
 | `POST /api/v1/treatments/optimize` | The best plan within a budget, with reasons |
 | `GET /api/v1/optimizations`, `GET /api/v1/optimizations/{optimization_id}` | Earlier runs |
+| `POST /api/v1/optimizations/{optimization_id}/treatments` | Start the chosen "mitigate" safeguards of a run as planned treatments |
 | `POST /api/v1/policy-exceptions` | Ask for a policy exception |
 | `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
 | `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
@@ -258,6 +259,8 @@ The SRS asks for the highest risk reduction within a budget. It does not say how
 5. Each safeguard gets a calculated reason for being chosen or not.
 
 A run is advice: it changes no level and starts no treatment. Acceptance is never chosen by the optimizer; only the CISO can approve it. Limits: 20 active safeguards per method, 5 per risk, 50 risks and 45 seconds per run. A plan that is not proven best in that time is refused, not shown.
+
+**From plan to treatments:** a person opens a run, types who is responsible and the due date, and presses **Start treatments**. Each risk that a chosen "mitigate" safeguard helps gets one planned treatment. The cost is written once, on the first risk. Nothing is created twice, and a plan is refused if its risks or safeguards changed since. Transfer and avoid need more facts (a third party, what stops), so they keep their own form. No risk level changes (Q13).
 
 ## Resilience (M12)
 - **Plans:** `RTO + WRT <= MTD` stays the hard rule. The steps of a plan must also fit RTO and WRT, and the backup interval must fit RPO. A plan that breaks one is saved as `INVALID`. A missing test or document is advice only.

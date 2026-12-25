@@ -6,7 +6,8 @@ from fastapi import APIRouter, Depends, Request
 
 from grc.risk.app.api.risks import Db, Limit, Offset, allowed
 from grc.risk.app.schemas.treatment import (ApprovalRead, DecisionCreate, ExceptionCreate,
-                                            StatusChange, TreatmentCreate, TreatmentRead)
+                                            PlanStart, StatusChange, TreatmentCreate,
+                                            TreatmentRead)
 from grc.risk.app.services import approvals, treatments
 from shared.services.auth import require
 
@@ -20,6 +21,13 @@ def create_treatment(risk_id: UUID, data: TreatmentCreate, request: Request, ses
                      role: Role):
     """`accept` starts as PENDING_CISO_APPROVAL, the other three as PLANNED."""
     return treatments.create(session, risk_id, data, role, request.state.request_id)
+
+
+@router.post("/optimizations/{optimization_id}/treatments", status_code=201,
+             response_model=list[TreatmentRead])
+def start_plan(optimization_id: UUID, data: PlanStart, request: Request, session: Db, role: Role):
+    """Start the chosen "mitigate" safeguards of a plan. No risk level changes."""
+    return treatments.start_plan(session, optimization_id, data, role, request.state.request_id)
 
 
 @router.get("/risks/{risk_id}/treatments", response_model=list[TreatmentRead])

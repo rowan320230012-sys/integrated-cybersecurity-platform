@@ -71,8 +71,9 @@ Uploaded documents can be removed on the Knowledge base page. On **Gaps and drif
 ## Working with the risk part (Member 5)
 - `inputs.py` is the only code that reads other parts' data.
 - `/export.json` gives them our controls, gaps, traces and policies.
-- Page **Risks** reads theirs: verified findings and their retest, incidents, risks with linked controls, signed policy exceptions. Set `RISK_URL`, for example `http://127.0.0.1:8005`, and `GRC_COMPLIANCE_KEY` (read from `.env`), or upload `risk_export.json`.
+- Page **Risks** reads theirs: verified findings and their retest, incidents, risks with linked controls, signed policy exceptions, and policy advice from after-action reviews. Set `RISK_URL`, for example `http://127.0.0.1:8005`, and `GRC_COMPLIANCE_KEY` (read from `.env`), or upload `risk_export.json`.
 - After that their data is used **instead of** our samples. One button goes back to the samples.
+- That advice is shown on **Policies**, marked draft or signed. It never changes a policy: a person does. Which of our policies it belongs to is a table in `analysis.py` (`RISK_POLICY_NAMES`), our proposal. Business continuity and supplier security have no policy here, and the page says so.
 - Drift ends when their retest of the patch passes, not when someone edits the control.
 - Both formats are proposed (`0.1`) and need agreement.
 - Changed outside this folder: only our service in `docker-compose.yml`.

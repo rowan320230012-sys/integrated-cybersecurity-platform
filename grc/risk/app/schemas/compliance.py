@@ -109,6 +109,16 @@ class HandedException(BaseModel):
     valid_until: date
 
 
+class HandedRecommendation(BaseModel):
+    """Advice of the newest after-action review of an incident. A draft is marked as a draft."""
+    aar_id: UUID
+    hostname: str
+    policy: str  # our name for it; the compliance part decides which of its policies that is
+    recommendation: str
+    because: list[str]
+    review_status: Literal["DRAFT", "SIGNED"]
+
+
 class RiskExport(BaseModel):
     """What the compliance part gets from us: evidence for drift, and the end of its trace."""
     format: str = Field(default="risk-export/0.1 (proposed, not agreed)", alias="schema")
@@ -117,6 +127,7 @@ class RiskExport(BaseModel):
     incidents: list[Incident]
     risks: list[HandedRisk]
     policy_exceptions: list[HandedException]  # signed by the CISO and still in force
+    policy_recommendations: list[HandedRecommendation]
 
 
 class ImportRead(BaseModel):

@@ -3,7 +3,7 @@
   "info": {
     "title": "GRC Risk Management",
     "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews, link to M08 and M09.",
-    "version": "0.12.0"
+    "version": "0.13.0"
   },
   "paths": {
     "/health": {
@@ -1239,6 +1239,69 @@
                     "$ref": "#/components/schemas/TreatmentRead"
                   },
                   "title": "Response List Treatments Api V1 Risks  Risk Id  Treatments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/optimizations/{optimization_id}/treatments": {
+      "post": {
+        "tags": [
+          "Treatments and approvals"
+        ],
+        "summary": "Start Plan",
+        "description": "Start the chosen \"mitigate\" safeguards of a plan. No risk level changes.",
+        "operationId": "start_plan_api_v1_optimizations__optimization_id__treatments_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "optimization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Optimization Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanStart"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TreatmentRead"
+                  },
+                  "title": "Response Start Plan Api V1 Optimizations  Optimization Id  Treatments Post"
                 }
               }
             }
@@ -6089,6 +6152,53 @@
         ],
         "title": "HandedFinding"
       },
+      "HandedRecommendation": {
+        "properties": {
+          "aar_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Aar Id"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "recommendation": {
+            "type": "string",
+            "title": "Recommendation"
+          },
+          "because": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Because"
+          },
+          "review_status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SIGNED"
+            ],
+            "title": "Review Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "aar_id",
+          "hostname",
+          "policy",
+          "recommendation",
+          "because",
+          "review_status"
+        ],
+        "title": "HandedRecommendation",
+        "description": "Advice of the newest after-action review of an incident. A draft is marked as a draft."
+      },
       "HandedRisk": {
         "properties": {
           "risk_id": {
@@ -7311,6 +7421,29 @@
         ],
         "title": "PlanResult"
       },
+      "PlanStart": {
+        "properties": {
+          "responsible": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Responsible"
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Due Date"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "responsible",
+          "due_date"
+        ],
+        "title": "PlanStart",
+        "description": "What a plan of the optimizer does not know: who does the work, and by when."
+      },
       "PlanTest": {
         "properties": {
           "tested_on": {
@@ -7826,6 +7959,13 @@
             },
             "type": "array",
             "title": "Policy Exceptions"
+          },
+          "policy_recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/HandedRecommendation"
+            },
+            "type": "array",
+            "title": "Policy Recommendations"
           }
         },
         "type": "object",
@@ -7834,7 +7974,8 @@
           "findings",
           "incidents",
           "risks",
-          "policy_exceptions"
+          "policy_exceptions",
+          "policy_recommendations"
         ],
         "title": "RiskExport",
         "description": "What the compliance part gets from us: evidence for drift, and the end of its trace."

@@ -56,6 +56,7 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [x] Safeguards with cost, expected inputs, `requires` and `excludes`
 - [x] Budget optimizer checked against brute force (60 random cases, and every budget of one case)
 - [x] Reasons for chosen and rejected safeguards, run history, audit, screens
+- [x] Start treatments from a chosen plan, without doubles, after a check that the plan is still current
 - [x] Member 5 approved how risk reduction is measured (Q16)
 - [ ] Team confirms it (Q16)
 - [ ] Instructor says what "ROI" means (Q10)
@@ -90,6 +91,8 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 ## Stage 10: Integrated Mode (needs the team's agreement)
 - [x] Read controls and gaps from the compliance part, and link them to risks (tried with both parts running)
 - [x] Give findings, incidents, risks and signed exceptions to the compliance part (tried with both parts running)
+- [x] Give the advice of after-action reviews to the compliance part, shown on its Policies page
+- [ ] Member 4 confirms which policy each advice belongs to (Q23)
 - [ ] Member 4 confirms both file formats (Q22)
 - [ ] Member 5 and the team decide whether a failing control changes a risk (Q21)
 - [x] The link inside Docker, both directions, run on the laptop (2026-12-25)

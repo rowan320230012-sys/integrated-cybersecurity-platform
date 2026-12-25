@@ -307,3 +307,89 @@ def test_screen_errors(client, risks, path, data):
     assert page.status_code == 422 and 'role="alert"' in page.text
     assert "name" not in data or "Kept name" in page.text
     assert client.get("/ui/safeguards/new/unknown").status_code == 404
+
+
+WHO = {"responsible": "IT lead (synthetic)", "due_date": "2999-01-01"}
+
+
+def start(client, run, headers=CISO, **change):
+    return client.post(f"/api/v1/optimizations/{run['optimization_id']}/treatments",
+                       headers=headers, json={**WHO, **change})
+
+
+def treatments_of(client, risk_id):
+    return client.get(f"/api/v1/risks/{risk_id}/treatments", headers=CISO).json()
+
+
+@pytest.fixture
+def shared_plan(client, risks):
+    """One safeguard that helps both risks, and one insurance."""
+    add(client, "Separation", 7, {risks[0]: {"threat": "low"}, risks[1]: {"threat": "low"}})
+    add(client, "Insurance", 1, {risks[0]: {"vulnerability": "low"}}, strategy="transfer")
+    run = optimize(client, 10).json()
+    assert chosen(run) == {"Separation", "Insurance"}
+    return run
+
+
+def test_a_plan_starts_as_treatments_and_its_cost_counts_once(client, risks, shared_plan):
+    levels = [client.get(f"/api/v1/risks/{r}", headers=CISO).json()["residual_level"] for r in risks]
+    reply = start(client, shared_plan)
+    assert reply.status_code == 201, reply.text
+    rows = reply.json()
+    assert {(r["risk_id"], r["strategy"], r["state"]) for r in rows} == {
+        (r, "mitigate", "PLANNED") for r in risks}  # the insurance needs its own form
+    assert sum(r["plan"]["cost"] for r in rows) == 7
+    assert {r["plan"]["optimization_id"] for r in rows} == {shared_plan["optimization_id"]}
+    assert levels == [client.get(f"/api/v1/risks/{r}", headers=CISO).json()["residual_level"]
+                      for r in risks]
+    again = start(client, shared_plan)
+    assert (again.status_code, again.json()["error"]["code"]) == (409, "ALREADY_STARTED")
+    assert [len(treatments_of(client, r)) for r in risks] == [1, 1]
+    log = client.get("/api/v1/audit-log", headers={"X-API-Key": "test-admin"}).json()
+    assert [e["action"] for e in log].count("treatment.start_plan") == 1
+
+
+def test_a_treatment_that_already_exists_is_not_doubled(client, risks, shared_plan):
+    old = client.post(f"/api/v1/risks/{risks[0]}/treatments", headers=CISO, json={
+        "strategy": "mitigate", "safeguard": "Separation", "cost": 7, **WHO}).json()
+    rows = start(client, shared_plan).json()
+    assert [(r["risk_id"], r["plan"]["cost"]) for r in rows] == [(risks[1], 0)]
+    client.post(f"/api/v1/treatments/{old['treatment_id']}/status", headers=CISO,
+                json={"status": "CANCELLED"})
+    assert [r["risk_id"] for r in start(client, shared_plan).json()] == [risks[0]]
+
+
+def test_an_old_plan_is_refused_and_starts_nothing(client, risks, shared_plan):
+    assess(client, risks[1], "cramm", {**CRAMM, "asset_value": 2})
+    reply = start(client, shared_plan)
+    assert (reply.status_code, reply.json()["error"]["code"]) == (409, "OUTDATED")
+    assert treatments_of(client, risks[0]) == []
+
+
+def test_a_plan_with_a_retired_safeguard_is_refused(client, shared_plan):
+    one = shared_plan["result"]["safeguards"][0]["safeguard_id"]
+    client.post(f"/api/v1/safeguards/{one}/retire", headers=CISO)
+    assert start(client, shared_plan).json()["error"]["code"] == "OUTDATED"
+
+
+def test_wrong_starts_are_refused(client, risks, shared_plan):
+    assert start(client, shared_plan, due_date="2020-01-01").status_code == 422
+    assert start(client, shared_plan, responsible=" ").status_code == 422
+    assert start(client, shared_plan, strategy="accept").status_code == 422
+    assert start(client, {"optimization_id": uuid4()}).status_code == 404
+    assert start(client, shared_plan, headers={"X-API-Key": "test-red"}).status_code == 403
+    nothing = start(client, optimize(client, 0).json())
+    assert nothing.json()["error"]["code"] == "NOTHING_TO_START"
+    assert treatments_of(client, risks[0]) == []
+
+
+def test_starting_a_plan_on_the_screen(client, risks, shared_plan):
+    client.post("/ui/login", data={"key": "test-grc"})
+    page = f"/ui/optimizer/{shared_plan['optimization_id']}"
+    assert "Start this plan" in client.get(page).text
+    bad = client.post(f"{page}/start", data={**WHO, "due_date": "2020-01-01"})
+    assert bad.status_code == 422 and "Start this plan" in bad.text
+    done = client.post(f"{page}/start", data=WHO).text
+    assert "Started from this plan" in done and "Start this plan" not in done
+    assert "Start: Insurance" in done and "Start: Separation" not in done  # no second one by hand
+    assert "From this optimizer plan" in client.get(f"/ui/risks/{risks[1]}").text

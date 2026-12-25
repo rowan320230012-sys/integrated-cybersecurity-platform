@@ -4,10 +4,10 @@ Run on 2026-12-25 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8, s
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 608 | 0 |
-| Ours, real PostgreSQL 16 | 356 | 0 |
+| Ours, no database or SQLite | 616 | 0 |
+| Ours, real PostgreSQL 16 | 363 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
-| The compliance part's tests | 126 | 0 |
+| The compliance part's tests | 129 | 0 |
 
 Two more are skipped on purpose: the lost and frozen database tests need PostgreSQL, so they do not run on SQLite.
 

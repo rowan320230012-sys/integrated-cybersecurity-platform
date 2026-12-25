@@ -57,6 +57,8 @@ To calculate by hand, with CRAMM. Residual levels now: Portal 6, Mail 6, Backup 
 
 Budget 6000: Outsourced mail + Stop backup = 4 levels for 6000. MFA + Stop backup gives only 3 for 5000. Budget 7000 gives the same plan, because the extra 1000 buys nothing.
 
+- **Does the plan start by itself?** No. A person names who is responsible and by when, and presses the button. The risk level stays until the risk is assessed again.
+- **Why is a plan sometimes refused?** A risk was assessed again or a safeguard was retired after the run, so its calculation is no longer true.
 - **Why not take the best ratio first (greedy)?** It can miss the best plan: `test_the_best_ratio_is_not_always_the_best_plan`.
 - **How do you know it is the best?** 60 random cases equal a brute force that tries every combination.
 - **Why packages per risk?** Two safeguards on one risk do not simply add up. Each combination is looked up in the method's table first.
