@@ -3,7 +3,7 @@
 كل الداتا synthetic، ومكتوب فوق في كل صفحة **Synthetic demo data**.
 
 ## التشغيل
-1. افتح Docker Desktop، وبعدها دوسة مزدوجة على `START_PROJECT.cmd`.
+1. افتح Docker Desktop، وبعدها دوسة مزدوجة على `START_PROJECT.cmd` (موجود في `grc\risk`).
 2. افتح http://127.0.0.1:8005
 3. افتح ملف `.env` بالـ Notepad، وانسخ القيمة اللي بعد `GRC_API_KEY=`، وادخل بيها. دي بتدخلك كـ CISO. `ADMIN_API_KEY` بتدخلك كـ admin، والـ admin مايقدرش يوافق أو يوقّع.
 4. عشان تقفل: `STOP_PROJECT.cmd`. الداتا بتفضل.

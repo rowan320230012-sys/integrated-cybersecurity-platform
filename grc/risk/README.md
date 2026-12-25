@@ -71,6 +71,8 @@ docker run --rm -v "${PWD}/grc/risk:/w" -v grc-risk-node-modules:/w/frontend/nod
 Then http://127.0.0.1:8005 opens the React screens. Without a build it opens the older pages at `/ui/dashboard`. For the interface tests, use `npm ci && npm test` in the same command. After a change of the API, run `scripts/export_openapi.py` first, because the types come from that file. Guide in Arabic: `docs/FRONTEND_GUIDE_AR.md`. Decision: `docs/adr/0006-react-interface.md`.
 
 ## Run with Docker
+On Windows, double-click `grc/risk/START_PROJECT.cmd`: it starts Docker Desktop and both GRC parts, and opens http://127.0.0.1:8005. `STOP_PROJECT.cmd` stops them and keeps the data. Or by hand:
+
 After the four lines of "Set up once" (they write the keys to `.env`), from the repository root:
 
 ```
