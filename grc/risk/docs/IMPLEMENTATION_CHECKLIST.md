@@ -80,8 +80,10 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 
 ## Stage 9: release
 - [ ] Screens finished for all stages
-- [ ] Dockerfile and `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
-- [ ] Chaos tests
+- [x] Dockerfile, and services for risk and compliance in `docker-compose.yml`
+- [ ] `docker compose up` with PostgreSQL (not tested yet: Docker is not installed)
+- [x] Chaos tests against a real server process
+- [ ] Risk dashboard
 
 ## Stage 10: Integrated Mode (needs the team's agreement)
 - [ ] Live data from M01

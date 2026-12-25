@@ -28,9 +28,9 @@ Endpoints and modules of rows marked `Not started` are **planned**. The foundati
 |---|---|---|---|---|
 | A-01 | Synthetic data only | Review of `sample_data/`; secret scan | all | In progress |
 | A-03 | An LLM never decides maths or approvals | Calculations are plain tested code; works with no LLM | all | In progress: true for everything built so far |
-| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 5 and 7; Integrated not started |
-| Gate 2 | Builds with docker-compose on mock fixtures | Own service in `docker-compose.yml` | 9 | Not started |
-| Gate 3 | Chaos tests: timeouts, duplicate events | Tests for duplicate, late and malformed events | 2, 3, 9 | In progress: duplicate, late and malformed events tested for findings and incidents |
+| A-04 | Standalone and Integrated modes | Standalone first; Integrated is required but waits for the team | 9, 10 | In progress: Standalone works for stages 1 to 8; Integrated not started |
+| Gate 2 | Builds with docker-compose on mock fixtures | `Dockerfile`; services `grc-risk` and `grc-risk-db` in `docker-compose.yml` | 9 | Implemented, not verified: the images were never built (no Docker on the laptop) |
+| Gate 3 | Chaos tests: timeouts, duplicate events | `scripts/chaos.py`, `tests/test_chaos.py`: duplicates, late and malformed events, timeouts, slow senders, killed server, lost and frozen database | 2, 3, 9 | Verified standalone, without Docker |
 
 ## Related stretch and bonus items (not in the baseline)
 

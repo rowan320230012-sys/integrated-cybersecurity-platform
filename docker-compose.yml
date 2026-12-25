@@ -26,9 +26,58 @@ services:
         condition: service_healthy
     networks: [secnet]
 
+  # GRC risk (M10-M12). Standalone: its own database and network, no link to M01 or compliance.
+  grc-risk-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: grc
+      POSTGRES_DB: grc_risk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run python scripts/make_env.py first}
+    volumes:
+      - grc-risk-data:/var/lib/postgresql/data
+    networks: [grc-risk-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grc -d grc_risk"]
+      interval: 3s
+      retries: 20
+
+  grc-risk:
+    build:
+      context: .
+      dockerfile: grc/risk/Dockerfile
+    environment:
+      GRC_DATABASE_URL: postgresql+psycopg://grc:${POSTGRES_PASSWORD}@grc-risk-db:5432/grc_risk
+      GRC_API_KEY: ${GRC_API_KEY:-}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      GRC_WEBHOOK_KEY: ${GRC_WEBHOOK_KEY:-}
+      GRC_SIGNING_KEY: ${GRC_SIGNING_KEY:-}   # without it, CISO decisions are refused
+    ports:
+      - "127.0.0.1:8005:8005"   # reachable from this laptop only
+    depends_on:
+      grc-risk-db:
+        condition: service_healthy
+    networks: [grc-risk-net]
+
+  # GRC compliance (M08-M09). Standalone: SQLite in its own volume.
+  grc-compliance:
+    build:
+      context: .
+      dockerfile: grc/compliance/Dockerfile
+    ports:
+      - "127.0.0.1:8004:8004"   # reachable from this laptop only
+    volumes:
+      - grc-compliance-data:/app/grc/compliance/var
+    networks: [grc-compliance-net]
+
 networks:
   secnet:
+    driver: bridge
+  grc-risk-net:
+    driver: bridge
+  grc-compliance-net:
     driver: bridge
 
 volumes:
   pg-data:
+  grc-risk-data:
+  grc-compliance-data:
