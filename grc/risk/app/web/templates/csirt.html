@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}
+{% block title %}CSIRT{% endblock %}
+{% block content %}
+<h1>CSIRT roles</h1>
+{% if team.gaps %}<p class="error">{{ team.gaps|join('; ') }}</p>{% endif %}
+<section>
+  <h2>Who does what</h2>
+  <table><thead><tr><th>Activity</th>{% for text in team.roles.values() %}<th>{{ text }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for a in team.activities %}<tr><td>{{ a.name }}</td>{% for id in team.roles %}<td>{{ a[id] }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+  <p class="note">{% for id, text in team.legend.items() %}{{ id }}: {{ text }}. {% endfor %}{{ team.status }}.</p>
+</section>
+<section>
+  <h2>People</h2>
+  {% for id, text in team.roles.items() %}{% set who = team.people[id] %}
+  <article><h3>{{ text }}</h3><p>{% if who %}{{ who.person }}, {{ who.contact }}. Backup: {{ who.backup }}{% else %}Nobody assigned{% endif %}</p>
+    <details{% if form and form[id] %} open{% endif %}><summary>Assign</summary><form method="post" action="/ui/csirt/{{ id }}">{{ inputs(fields, (form or {})[id] or {}) }}<button>Save</button></form></details></article>{% endfor %}
+</section>
+{% endblock %}

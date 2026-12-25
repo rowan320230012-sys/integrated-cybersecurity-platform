@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}{% from "fields.html" import inputs, ticks %}
+{% block title %}Vendors{% endblock %}
+{% block content %}
+<h1>Vendors and SLAs</h1>
+<section>
+{% if vendors %}<table>
+  <thead><tr><th>Vendor</th><th>Service</th><th>Systems</th><th>SLA</th><th>Contract ends</th></tr></thead>
+  <tbody>{% for v in vendors %}<tr><td><a href="/ui/vendors/{{ v.vendor_id }}">{{ v.name }}</a></td><td>{{ v.service }}</td><td>{% for id in v.asset_ids %}{{ id|hostname }}{{ ', ' if not loop.last }}{% endfor %}</td>
+    <td>{{ level(v.status) }}</td><td>{{ v.sla.terms.valid_until if v.sla else '-' }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>No vendors yet.</p>{% endif %}
+</section>
+<section>
+  <h2>Add a vendor</h2>
+  <form method="post" action="/ui/vendors">
+    {{ inputs([('name', 'Name (synthetic)', 'text'), ('service', 'What it does for us', 'text'), ('contact', 'Contact', 'text')], form or {}) }}
+    <fieldset><legend>Systems that need it</legend>{% for a in assets %}{{ ticks('asset', [(a.asset_id, a.hostname)], form or {}) }}{% endfor %}</fieldset>
+    <button>Save vendor</button>
+  </form>
+</section>
+{% endblock %}

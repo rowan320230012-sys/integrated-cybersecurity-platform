@@ -6,11 +6,12 @@ from fastapi import FastAPI, Request
 from sqlalchemy import create_engine
 from sqlalchemy.exc import DBAPIError
 
-from grc.risk.app.api import (bia, findings, health, incidents, optimizer, risks, threat_models,
-                               treatments)
+from grc.risk.app.api import (bia, findings, health, incidents, optimizer, resilience, risks,
+                               threat_models, treatments)
 from grc.risk.app.config import database_url
 from grc.risk.app.db import revision
 from grc.risk.app.ingestion.fixtures import load_assets
+from grc.risk.app.web import resilience_pages
 from grc.risk.app.web.pages import install_pages
 from shared.services.errors import error, install_errors
 
@@ -26,10 +27,11 @@ def create_app(url: str | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="GRC Risk Management", version="0.9.0", lifespan=lifespan,
-                  description="M10, M11, M12. So far: risk register, six risk methods, "
+    app = FastAPI(title="GRC Risk Management", version="0.10.0", lifespan=lifespan,
+                  description="M10, M11, M12: risk register, six risk methods, "
                               "STRIDE and SPOF, Red findings, containments and patches, BIA, "
-                              "treatments, budget optimizer, CISO approvals.")
+                              "treatments, budget optimizer, CISO approvals, "
+                              "recovery plans, vendor SLAs, breach clocks, after-action reviews.")
     app.state.engine = engine
     install_errors(app)
 
@@ -50,6 +52,8 @@ def create_app(url: str | None = None) -> FastAPI:
     app.include_router(bia.router)
     app.include_router(treatments.router)
     app.include_router(optimizer.router)
+    app.include_router(resilience.router)
+    app.include_router(resilience_pages.router)
     install_pages(app)
     return app
 

@@ -1,0 +1,28 @@
+{
+  "status": "SYNTHETIC sample targets (SRS A-01), not from the SRS or a standard. The team must set the real ones (Q4)",
+  "definitions": {
+    "mttd": "first_event_at to detected_at",
+    "mttc": "detected_at to contained_at",
+    "mttr": "detected_at to resolved_at"
+  },
+  "definitions_source": "shared/routers/incidents.py (M01)",
+  "minutes_by_tier": {
+    "1": {"mttd": 5, "mttc": 15, "mttr": 240},
+    "2": {"mttd": 15, "mttc": 60, "mttr": 480},
+    "3": {"mttd": 60, "mttc": 240, "mttr": 1440},
+    "4": {"mttd": 240, "mttc": 480, "mttr": 2880}
+  },
+  "recommendations": {
+    "mttd_missed": ["Monitoring and logging policy", "Review the detection rules and log sources for this asset."],
+    "mttc_missed": ["Incident response policy", "Review who may approve containment and which actions may run without waiting."],
+    "mttr_missed": ["Business continuity policy", "Review the recovery steps and the resources for this asset."],
+    "time_missing": ["Incident record policy", "Record every incident time, so that response can be measured."],
+    "not_contained": ["Incident response policy", "Define a second containment action for when the first does not run."],
+    "finding_open": ["Vulnerability management policy", "Patch the linked finding and record its retest."],
+    "plan_missing": ["Business continuity policy", "Write and test a recovery plan for this asset."],
+    "plan_problem": ["Business continuity policy", "Correct the recovery plan of this asset."],
+    "vendor_gap": ["Supplier security policy", "Renegotiate the SLA of the vendor that supports this asset."],
+    "notice_problem": ["Breach notification policy", "Review how notices are prepared and who sends them."],
+    "csirt_gap": ["Incident response policy", "Name a person and a backup for every CSIRT role."]
+  }
+}

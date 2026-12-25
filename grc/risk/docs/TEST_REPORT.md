@@ -1,11 +1,11 @@
 # Test report
 
-Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 7.
+Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8.
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 449 | 0 |
-| Ours, real PostgreSQL 16 | 277 | 0 |
+| Ours, no database or SQLite | 564 | 0 |
+| Ours, real PostgreSQL 16 | 317 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
@@ -22,6 +22,7 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | M11-01, M11-03 | `test_treatments.py` |
 | M11-02 | `test_optimizer.py` (brute force, no database), `test_optimizer_api.py` |
 | M12-01 | `test_bia.py` |
+| M12-02, M12-03, M12-04 | `test_resilience.py` (calculations with a fixed clock), `test_resilience_api.py` |
 | Risk register, roles, audit log | `test_risks_api.py` |
 | Screens and sign-in | `test_pages.py` |
 | Migrations | `test_migrations.py` |
@@ -38,6 +39,8 @@ A finding with a NUL character in its text made every later incident on that ass
 - Docker: not installed on this laptop.
 - Messages from the live M01 server: integration has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
+- The law texts by a lawyer. The deadlines were read in the texts linked in `README.md`, some of them unofficial copies.
+- The SLA scan on real contracts. Only synthetic samples were used.
 - Load and performance, except the largest optimizer run: 20 safeguards with 60 risks took 17 seconds here, while other tests were running. The limit is 50 risks.
 
 To repeat: `.venv\Scripts\python.exe -m pytest grc/risk/tests -q` from the repository root. Update the numbers above after each stage.

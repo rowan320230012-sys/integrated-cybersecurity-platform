@@ -1,9 +1,9 @@
 """Database tables. Each later module adds its own tables and migration."""
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from uuid import UUID, uuid4
 
 from sqlalchemy import (JSON, CheckConstraint, DateTime, ForeignKey, MetaData, String, Text,
-                        TypeDecorator, event, select)
+                        TypeDecorator, UniqueConstraint, event, select)
 from sqlalchemy.orm import DeclarativeBase, Mapped, column_property, mapped_column, relationship
 
 from grc.risk.app.domain.bia import RecoveryTimes, Timeline, check
@@ -275,6 +275,157 @@ class Optimization(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
 
 
+class BusinessService(Base):
+    """Something the business offers, and the systems behind it. Only `retired_at` changes."""
+    __tablename__ = "business_services"
+    __table_args__ = (CheckConstraint("criticality_tier BETWEEN 1 AND 4 AND mtd_minutes > 0",
+                                      name="tier_and_mtd"),)
+    service_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(200))
+    owner: Mapped[str] = mapped_column(String(200))
+    criticality_tier: Mapped[int]
+    mtd_minutes: Mapped[int]
+    asset_ids: Mapped[list] = mapped_column(JSON)
+    rationale: Mapped[str] = mapped_column(Text)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    retired_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+
+
+class RecoveryPlan(Base):
+    """History: the newest plan of an asset counts. Its result is calculated at every view;
+    `status_then` is what it was when it was saved."""
+    __tablename__ = "recovery_plans"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    plan: Mapped[dict] = mapped_column(JSON)
+    status_then: Mapped[str] = mapped_column(String(50))
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class SiteReview(Base):
+    """One comparison of alternate sites. History: never changed."""
+    __tablename__ = "site_reviews"
+    __table_args__ = (CheckConstraint("budget >= 0", name="budget"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    budget: Mapped[int]
+    times: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class Vendor(Base):
+    """Only `retired_at` changes."""
+    __tablename__ = "vendors"
+    vendor_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    name: Mapped[str] = mapped_column(String(200))
+    service: Mapped[str] = mapped_column(String(200))
+    contact: Mapped[str] = mapped_column(String(200))
+    asset_ids: Mapped[list] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    retired_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+
+
+class VendorSla(Base):
+    """History: the newest SLA of a vendor counts."""
+    __tablename__ = "vendor_slas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vendor_id: Mapped[UUID] = mapped_column(ForeignKey("vendors.vendor_id"), index=True)
+    source_name: Mapped[str] = mapped_column(String(200))
+    text: Mapped[str] = mapped_column(Text)
+    terms: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class SlaMeasurement(Base):
+    """Downtime of a vendor in one period, compared with the SLA of that moment."""
+    __tablename__ = "sla_measurements"
+    __table_args__ = (UniqueConstraint("vendor_id", "period_start", "period_end"),
+                      CheckConstraint("downtime_minutes >= 0 AND period_end >= period_start",
+                                      name="period"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vendor_id: Mapped[UUID] = mapped_column(ForeignKey("vendors.vendor_id"))
+    period_start: Mapped[date]
+    period_end: Mapped[date]
+    downtime_minutes: Mapped[int]
+    result: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class BreachCase(Base):
+    """A possible personal data breach. What happened to it is in BreachEvent."""
+    __tablename__ = "breach_cases"
+    case_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    asset_id: Mapped[UUID] = mapped_column(index=True)
+    incident_id: Mapped[UUID | None] = mapped_column(ForeignKey("incidents.incident_id"),
+                                                     index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    aware_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    events: Mapped[list["BreachEvent"]] = relationship(order_by="BreachEvent.id")
+
+
+class BreachEvent(Base):
+    """History: assessed, notified or closed. Never changed. A duty is reported once."""
+    __tablename__ = "breach_events"
+    __table_args__ = (
+        UniqueConstraint("case_id", "duty"),
+        CheckConstraint("kind IN ('assessed', 'notified', 'closed') AND "
+                        "((kind = 'notified') = (duty IS NOT NULL))", name="kind"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[UUID] = mapped_column(ForeignKey("breach_cases.case_id"))
+    kind: Mapped[str] = mapped_column(String(50))
+    duty: Mapped[str | None] = mapped_column(String(100))  # "gdpr.authority"
+    data: Mapped[dict] = mapped_column(JSON)
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class CsirtAssignment(Base):
+    """Who fills a CSIRT role. History: the newest row of a role counts."""
+    __tablename__ = "csirt_assignments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    csirt_role: Mapped[str] = mapped_column(String(50), index=True)
+    person: Mapped[str] = mapped_column(String(200))
+    contact: Mapped[str] = mapped_column(String(200))
+    backup: Mapped[str] = mapped_column(String(200))
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+
+
+class AfterActionReview(Base):
+    """A snapshot. It can only be signed, once, by the CISO (services/aar.py)."""
+    __tablename__ = "after_action_reviews"
+    __table_args__ = (
+        UniqueConstraint("incident_id", "version"),
+        CheckConstraint(
+            "(status = 'DRAFT' AND signer_name IS NULL AND sign_rationale IS NULL "
+            "AND signed_role IS NULL AND signed_at IS NULL AND seal IS NULL) OR "
+            "(status = 'SIGNED' AND signer_name IS NOT NULL AND length(trim(signer_name)) > 0 "
+            "AND sign_rationale IS NOT NULL AND length(trim(sign_rationale)) > 0 "
+            "AND signed_role IS NOT NULL AND signed_role = 'ciso' AND signed_at IS NOT NULL "
+            "AND seal IS NOT NULL AND length(seal) = 64)", name="ciso_signature"))
+    aar_id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    incident_id: Mapped[UUID] = mapped_column(ForeignKey("incidents.incident_id"))
+    version: Mapped[int]
+    content: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(50), default="DRAFT")
+    role: Mapped[str] = mapped_column(String(50))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime, default=utc_now)
+    signer_name: Mapped[str | None] = mapped_column(String(200))
+    sign_rationale: Mapped[str | None] = mapped_column(Text)
+    signed_role: Mapped[str | None] = mapped_column(String(50))
+    signed_at: Mapped[datetime | None] = mapped_column(UtcDateTime)
+    seal: Mapped[str | None] = mapped_column(String(64))
+
+
 def _newest(column):
     """Read-only: the value from the newest assessment, or None if never assessed."""
     return column_property(
@@ -304,3 +455,10 @@ Risk.residual_level = _newest(RiskAssessment.residual_level)
 @event.listens_for(Approval, "before_delete")
 def _append_only(mapper, connection, target):
     raise RuntimeError(f"{target.__tablename__} rows cannot be changed or deleted")
+
+
+# The services retire, or sign, with one explicit SQL statement; nothing else may change a row.
+for _table in (BusinessService, RecoveryPlan, SiteReview, Vendor, VendorSla, SlaMeasurement,
+               BreachCase, BreachEvent, CsirtAssignment, AfterActionReview):
+    event.listen(_table, "before_update", _append_only)
+    event.listen(_table, "before_delete", _append_only)

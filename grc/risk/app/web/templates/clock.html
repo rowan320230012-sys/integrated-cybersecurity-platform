@@ -1,0 +1,1 @@
+{% macro left(c) %}{% if c.sent_at %}Sent {{ c.sent_at|when }}{% elif c.seconds_left is none %}-{% elif c.seconds_left < 0 %}{{ (-c.seconds_left)|span }} late{% else %}{{ c.seconds_left|span }} left{% endif %}{% endmacro %}

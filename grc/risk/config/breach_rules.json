@@ -1,0 +1,76 @@
+{
+  "note": "Deadlines are copied from the law and name their source. A duty without a number in the law has no countdown here. This is a tracking aid, not legal advice: a person decides which law applies.",
+  "warn_hours": 24,
+  "warn_status": "team assumption, not from any law (Q17)",
+  "calendar": {
+    "timezone": "Africa/Cairo",
+    "weekend": ["friday", "saturday"],
+    "holidays": [],
+    "status": "team assumption (Q17): the law says working days but does not define them. A person must confirm the weekend and add public holidays here. A missing holiday makes the deadline too early, never too late"
+  },
+  "regimes": [
+    {
+      "id": "gdpr",
+      "name": "GDPR (EU 2016/679)",
+      "standard": "GDPR",
+      "checked_on": "2026-12-24",
+      "applies_note": "Applies only if people in its scope are affected.",
+      "duties": [
+        {
+          "id": "authority",
+          "to": "Supervisory authority",
+          "from": "aware",
+          "amount": 72,
+          "unit": "hours",
+          "not_needed_if_risk": ["unlikely"],
+          "reason_if_late": true,
+          "source": "Article 33(1), read on gdpr-info.eu (unofficial copy)",
+          "text": "Without undue delay and, where feasible, within 72 hours of becoming aware. Not needed if a risk to people is unlikely. A late notice must give reasons. Counted here from the exact minute, weekends included, which is the strictest reading."
+        },
+        {
+          "id": "people",
+          "to": "Affected people",
+          "from": "aware",
+          "amount": null,
+          "unit": null,
+          "not_needed_if_risk": ["unlikely", "risk"],
+          "reason_if_late": false,
+          "source": "Article 34(1) and (3), read on gdpr-info.eu (unofficial copy)",
+          "text": "Without undue delay if the risk to people is high. The law gives no number. Article 34(3) has exceptions that a person must check."
+        }
+      ]
+    },
+    {
+      "id": "egypt_pdpl",
+      "name": "Egypt PDPL (Law 151 of 2020)",
+      "standard": "EGYPT-PDPL",
+      "checked_on": "2026-12-24",
+      "applies_note": "Article 3 of the issuing law excludes data held by the Central Bank and the entities it supervises, except money transfer and exchange companies. For a payments company a lawyer must decide.",
+      "duties": [
+        {
+          "id": "authority",
+          "to": "Personal Data Protection Center",
+          "from": "aware",
+          "amount": 72,
+          "unit": "hours",
+          "immediate_if_national_security": true,
+          "not_needed_if_risk": [],
+          "reason_if_late": false,
+          "source": "Law Article 7 (Arabic text) and Executive Regulations Article 5 (English translation; official journal no. 244, 1 November 2025)",
+          "text": "Within 72 hours of becoming aware. Immediately if national security is involved."
+        },
+        {
+          "id": "people",
+          "to": "Affected people",
+          "from": "authority",
+          "amount": 3,
+          "unit": "working_days",
+          "not_needed_if_risk": [],
+          "reason_if_late": false,
+          "source": "Law Article 7 (Arabic text) and Executive Regulations Article 5 (English translation)",
+          "text": "Within three working days of the report to the Center, with the measures taken."
+        }
+      ]
+    }
+  ]
+}

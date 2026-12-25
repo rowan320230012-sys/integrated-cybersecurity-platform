@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<h1>After-Action Reviews</h1>
+<section>
+  <h2>Response times over {{ means.incidents }} incidents</h2>
+  <table><thead><tr><th>Mean</th><th>Value</th><th>Incidents with both times</th><th>Missed target</th></tr></thead>
+    <tbody>{% for name, value in means.mean_seconds.items() %}<tr><td>{{ name|upper }} <span class="note">({{ targets.definitions[name] }})</span></td><td>{{ value|span if value is not none else 'Not available' }}</td><td>{{ means.counted[name] }}</td><td>{{ means.missed_target[name] }}</td></tr>{% endfor %}</tbody></table>
+  <p class="note">Targets: {{ targets.status }}.</p>
+</section>
+<section>
+  <h2>Reviews</h2>
+  {% if reviews %}<table><thead><tr><th>Incident</th><th>Asset</th><th>Version</th><th>Status</th><th>Written</th></tr></thead>
+    <tbody>{% for r in reviews %}<tr><td><a href="/ui/reviews/{{ r.aar_id }}">{{ r.content.incident.alert_type|label }}</a></td><td>{{ r.content.asset.hostname }}</td><td>{{ r.version }}</td><td>{{ r.status|label }}{% if r.incident_changed %} (incident changed since){% endif %}</td><td>{{ r.created_at|when }}</td></tr>{% endfor %}</tbody></table>{% else %}<p>No reviews yet.</p>{% endif %}
+</section>
+<section>
+  <h2>Write a review</h2>
+  {% for i in incidents %}<article><h3>{{ i.data.alert_type|label }} on {{ i.asset_id|hostname }}, {{ i.detected_at|when }}</h3>
+    <form method="post" action="/ui/incidents/{{ i.incident_id }}/review"><label>Lessons learned (optional) <textarea name="notes" rows="2" maxlength="5000"></textarea></label><button>Write review</button> <a href="/ui/breaches/new?asset_id={{ i.asset_id }}&amp;incident_id={{ i.incident_id }}">Personal data affected? Open a breach case</a></form></article>
+  {% else %}<p>No incidents received yet.</p>{% endfor %}
+</section>
+{% endblock %}

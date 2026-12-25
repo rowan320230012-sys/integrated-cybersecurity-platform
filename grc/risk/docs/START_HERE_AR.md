@@ -9,6 +9,7 @@
 | `project_documents` | ملفاتك الأصلية: الـ SRS والتعليمات والـ rubric | لا |
 | `references` | المصادر اللي نقلنا منها جداول الطرق الستة | لا |
 | `M10_GUIDE.md` | شرح M10 بالعربي وخطوات تجربته | لا |
+| `M12_GUIDE.md` | شرح M12 بالعربي وخطوات تجربته | لا |
 | `integrated-cybersecurity-platform` | مشروع الفريق كله (نسخة من GitHub) | لا، ما عدا السطر الجاي |
 | `integrated-cybersecurity-platform\grc\risk` | **شغلك إنت** | أيوه |
 
@@ -37,6 +38,7 @@
 | 5 | الـ treatments وموافقة الـ CISO (M11-01، M11-03) | `app\services\treatments.py`، `app\services\approvals.py` |
 | 6 | الـ optimizer في حدود الميزانية (M11-02) | `app\domain\optimizer.py`، `app\services\optimizer.py` |
 | 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
+| 8 | خطط الرجوع والعقود وساعات البلاغ وتقرير ما بعد الحادث (M12-02، M12-03، M12-04) | `app\domain\recovery.py`، `sla.py`، `breach.py`، `aar.py` |
 
 ## تشغيل المشروع
 افتح PowerShell واكتب السطور دي واحد واحد:
@@ -62,7 +64,7 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 ```
 
 ## تذاكر منين للـ oral
-1. `docs\DEFENSE_NOTES.md`: الأسئلة المتوقعة وأمثلة محلولة. ومعاه دليل M10 ودليل M11 للتجربة خطوة بخطوة.
+1. `docs\DEFENSE_NOTES.md`: الأسئلة المتوقعة وأمثلة محلولة. ومعاه دليل M10 ودليل M11 ودليل M12 للتجربة خطوة بخطوة.
 2. `docs\RTM.md`: كل مطلوب وحالته.
 3. `docs\OPEN_QUESTIONS.md`: اللي لسه محتاج رد.
 

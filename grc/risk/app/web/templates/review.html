@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}
+{% block title %}{{ report.title }}{% endblock %}
+{% block content %}
+<div class="top"><h1>{{ report.title }}</h1><p><a class="button" href="/ui/reviews/{{ r.aar_id }}/report.pdf">PDF</a> <a class="button" href="/ui/reviews/{{ r.aar_id }}/report.json">JSON</a></p></div>
+{% if r.seal_status == 'broken' %}<p class="error" role="alert"><strong>The seal does not match.</strong> This review was changed after it was signed, or the signing key was changed.</p>{% endif %}
+<section>{% for name, value in report.facts.items() %}<p><strong>{{ name }}:</strong> {{ value }}</p>{% endfor %}</section>
+{% for s in report.sections %}<section><h2>{{ s.title }}</h2>
+  {% for text in s.text %}<p>{{ text }}</p>{% endfor %}
+  {% if s.columns %}<table><thead><tr>{% for c in s.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in s.rows %}<tr>{% for cell in row %}<td>{% for line in cell.split('\n') %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>{% endfor %}</tr>{% endfor %}</tbody></table>{% endif %}
+</section>{% endfor %}
+{% if r.status == 'DRAFT' %}<section><h2>CISO signature</h2>
+  {% if role == 'ciso' %}<form method="post" action="/ui/reviews/{{ r.aar_id }}/sign">{{ inputs([('signer_name', 'Your name', 'text'), ('rationale', 'Decision and follow-up', 'long')], form or {}) }}<button>Sign review</button></form>
+  {% else %}<p>Waiting for the CISO. Your role cannot sign.</p>{% endif %}</section>{% endif %}
+{% endblock %}

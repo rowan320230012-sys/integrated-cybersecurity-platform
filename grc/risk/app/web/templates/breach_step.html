@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "fields.html" import inputs %}{% from "breach_facts.html" import facts %}
+{% block title %}{{ step|label }}{% endblock %}
+{% block content %}
+<h1>{{ step|label }}: {{ case.title }}</h1>
+<section>
+  <form method="post" action="/ui/breaches/{{ case.case_id }}/{{ step }}">
+  {% if step == 'notice' %}
+    {% for c in case.clocks if c.regime == form.regime and c.duty == form.duty %}<p><strong>{{ c.regime_name }}: {{ c.to }}</strong>. {{ c.text }} <span class="note">{{ c.source }}</span></p>{% endfor %}
+    <input type="hidden" name="regime" value="{{ form.regime }}"><input type="hidden" name="duty" value="{{ form.duty }}">
+    {{ inputs(fields, form) }}
+    <label>Reason, if the notice was late <textarea name="late_reason" maxlength="5000" rows="2">{{ form.late_reason or '' }}</textarea></label>
+    <p class="note">Send the notice yourself first. This only records it.</p>
+  {% elif step == 'assessment' %}{{ facts(rules, form) }}
+  {% else %}{{ inputs([('reason', 'Why can this case be closed?', 'long')], form) }}{% endif %}
+    <button>Save</button> <a href="/ui/breaches/{{ case.case_id }}">Back</a>
+  </form>
+</section>
+{% endblock %}

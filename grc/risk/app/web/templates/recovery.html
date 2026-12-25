@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}{% from "fields.html" import inputs, ticks %}
+{% block title %}Recovery: {{ asset.hostname }}{% endblock %}
+{% block content %}
+<h1>Recovery: {{ asset.hostname }}</h1>
+<section>
+  <p>RTO {{ times.rto_minutes }} + WRT {{ times.wrt_minutes }} min, MTD {{ times.mtd_minutes }} min, RPO {{ times.rpo_minutes }} min. <a href="/ui/bia/{{ asset.asset_id }}">Change in the BIA</a></p>
+  <h2>Current plan</h2>
+  {% if plans %}{% set p = plans[0] %}
+  <p>{{ level(p.result.status) }} Restore {{ p.result.restore_minutes }} min, resume {{ p.result.resume_minutes }} min. Owner: {{ p.plan.owner }}</p>
+  <table><thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>{% for c in p.result.checks %}<tr><td>{{ c.text }}</td><td>{{ level('OK' if c.passed else 'INVALID' if c.kind == 'rule' else 'WARNING') }}</td></tr>{% endfor %}</tbody></table>
+  <h3>Steps, in order</h3>
+  <ol>{% for s in p.plan.steps %}<li>{{ s.phase|label }}, {{ s.minutes }} min, {{ s.responsible }}: {{ s.name }}</li>{% endfor %}</ol>
+  {% if plans|length > 1 %}<details><summary>Earlier plans</summary><ul>{% for old in plans[1:] %}<li>{{ old.created_at|when }}: {{ old.status_then|label }} when saved, by {{ old.role }}</li>{% endfor %}</ul></details>{% endif %}
+  {% else %}<p>No plan yet.</p>{% endif %}
+</section>
+<section>
+  <h2>Write a new plan</h2>
+  <form method="post" action="/ui/continuity/{{ asset.asset_id }}/plan">
+    {{ inputs([('owner', 'Plan owner', 'text')], form or {}) }}
+    <label>Steps, one per line: restore or resume | minutes | responsible | what to do
+      <textarea name="steps" required rows="5" placeholder="restore | 20 | Server team | Start the standby server">{{ form.steps if form else '' }}</textarea></label>
+    {{ inputs([('backup_interval_minutes', 'Minutes between backups (0 = copied all the time)', 'number')], form or {}) }}
+    <fieldset><legend>Documents that exist</legend>{{ ticks('doc', rules.documents.items(), form or {}) }}</fieldset>
+    <fieldset><legend>Last test (leave empty if never tested)</legend>
+      <label>Date <input type="date" name="tested_on" value="{{ form.tested_on if form else '' }}"></label>
+      <label>Measured restore minutes <input type="number" min="1" name="test_restore" value="{{ form.test_restore if form else '' }}"></label>
+      <label>Measured resume minutes <input type="number" min="0" name="test_resume" value="{{ form.test_resume if form else '' }}"></label>
+      <label class="tick"><input type="checkbox" name="passed" value="yes"{% if form and form.passed %} checked{% endif %}> The test passed</label></fieldset>
+    <button>Save and check plan</button>
+  </form>
+  <p class="note">An invalid plan is saved and marked, so the problem stays visible.</p>
+</section>
+<section id="sites">
+  <h2>Alternate site</h2>
+  {% for r in reviews %}{% if loop.first %}
+  <p><strong>{{ r.result.text }}</strong> <span class="note">Budget {{ r.budget }}, MTD then {{ r.times.mtd_minutes }} min, {{ r.created_at|when }}</span></p>
+  <table><thead><tr><th>Site</th><th>Provider</th><th>Ready in</th><th>Data loss</th><th>Cost</th><th>Why</th></tr></thead>
+    <tbody>{% for o in r.result.options %}<tr><td>{{ o.option.site_type|label }}</td><td>{{ o.option.provider }}</td><td>{{ o.option.ready_minutes }} min</td><td>{{ o.option.data_loss_minutes }} min</td><td>{{ o.option.yearly_cost }}</td>
+      <td>{% if o.chosen %}<strong>Recommended.</strong> {% endif %}<ul>{% for text in o.reasons %}<li>{{ text }}</li>{% endfor %}</ul></td></tr>{% endfor %}</tbody></table>
+  {% else %}<p class="note">Earlier, {{ r.created_at|when }}: {{ r.result.text }}</p>{% endif %}{% endfor %}
+  <form method="post" action="/ui/continuity/{{ asset.asset_id }}/sites">
+    <label>Yearly budget (synthetic) <input type="number" min="0" name="budget" required value="{{ sites.budget if sites else '' }}"></label>
+    <label>Options, one per line: type | provider | minutes until ready | minutes of data lost | yearly cost
+      <textarea name="options" required rows="4" placeholder="warm | Provider A | 240 | 60 | 40000">{{ sites.options if sites else '' }}</textarea></label>
+    <button>Compare sites</button>
+  </form>
+  <table><thead><tr><th>Type</th><th>What it is</th><th>Cost</th><th>Setup</th></tr></thead>
+    <tbody>{% for id, s in rules.sites.items() %}<tr><td>{{ id }}</td><td>{{ s.text }}</td><td>{{ s.cost }}</td><td>{{ s.setup }}</td></tr>{% endfor %}</tbody></table>
+  <p class="note">{{ rules.sites_note }} Descriptions: {{ rules.sources.nist }}.</p>
+</section>
+{% endblock %}
