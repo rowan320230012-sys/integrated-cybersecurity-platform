@@ -166,6 +166,22 @@ def get_run(session: Session, optimization_id: UUID) -> Optimization:
     return row
 
 
+def check_current(session: Session, row: Optimization) -> None:
+    """Refuse a plan that today's risks or safeguards no longer support."""
+    active = {str(one.safeguard_id) for one in _active(session, row.method)}
+    changes = {(s["safeguard_id"], effect["risk_id"]): effect["changes"]
+               for s in row.result["safeguards"] for effect in s["effects"]}
+    for risk in row.result["risks"]:
+        case = _case(session, UUID(risk["risk_id"]), row.method)
+        mine = [changes[one, risk["risk_id"]] for one in risk["chosen"]]
+        if risk["chosen"] and not (
+                active.issuperset(risk["chosen"]) and all(_fits(row.method, case, c) for c in mine)
+                and treatment_effect.residual_level(row.method, *case) == risk["before"]
+                and treatment_effect.residual_level(row.method, *case, mine) == risk["after"]):
+            raise ApiError(409, "OUTDATED", f"\"{risk['title']}\" or a safeguard changed after this "
+                                            "plan was made. Run the optimizer again")
+
+
 def list_runs(session: Session, limit: int, offset: int):
     """Newest first."""
     return session.scalars(select(Optimization).order_by(

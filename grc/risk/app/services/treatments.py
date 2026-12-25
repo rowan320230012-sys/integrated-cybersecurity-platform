@@ -5,9 +5,9 @@ from uuid import UUID
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from grc.risk.app.db.models import Approval, AuditLog, Treatment
-from grc.risk.app.schemas.treatment import PENDING, TreatmentCreate
-from grc.risk.app.services import assessments
+from grc.risk.app.db.models import Approval, AuditLog, Optimization, Treatment
+from grc.risk.app.schemas.treatment import PENDING, Mitigate, PlanStart, TreatmentCreate
+from grc.risk.app.services import assessments, optimizer
 from grc.risk.app.services.approvals import not_in_the_past
 from grc.risk.app.services.risk_register import get_risk
 from shared.services.errors import ApiError
@@ -43,6 +43,55 @@ def create(session: Session, risk_id: UUID, data: TreatmentCreate, role: str,
                              entity_id=row.approval.approval_id))
     session.commit()
     return row
+
+
+def start_plan(session: Session, optimization_id: UUID, data: PlanStart, role: str,
+               request_id: str) -> list[Treatment]:
+    """One planned treatment per risk and chosen "mitigate" safeguard, all or none. Transfer and
+    avoid need facts that a plan does not have, so a person fills in their own form."""
+    run = optimizer.get_run(session, optimization_id)
+    not_in_the_past(data.due_date)
+    chosen = {s["safeguard_id"]: s for s in run.result["safeguards"]
+              if s["chosen"] and s["strategy"] == "mitigate"}
+    wanted = [(UUID(risk["risk_id"]), chosen[one]) for risk in run.result["risks"]
+              for one in risk["chosen"] if one in chosen]
+    if not wanted:
+        raise ApiError(409, "NOTHING_TO_START", "This plan has no safeguard that mitigates a risk")
+    for asset_id in sorted({get_risk(session, risk_id).asset_id for risk_id, _ in wanted}):
+        assessments.lock_asset(session, asset_id)
+    optimizer.check_current(session, run)
+    open_now = {(row.risk_id, row.plan["safeguard"]) for row in session.scalars(select(Treatment).where(
+        Treatment.risk_id.in_({risk_id for risk_id, _ in wanted}), Treatment.strategy == "mitigate",
+        Treatment.status != "CANCELLED"))}
+    rows, paid = [], set()
+    for risk_id, safeguard in wanted:
+        # One safeguard may help several risks. Its cost is written once, on the first of them.
+        cost = 0 if safeguard["safeguard_id"] in paid else safeguard["cost"]
+        paid.add(safeguard["safeguard_id"])
+        if (risk_id, safeguard["name"]) in open_now:
+            continue
+        plan = Mitigate(strategy="mitigate", safeguard=safeguard["name"], cost=cost,
+                        **data.model_dump()).model_dump(mode="json", exclude={"strategy"})
+        rows.append(Treatment(risk_id=risk_id, strategy="mitigate", role=role, status="PLANNED",
+                              stored_plan={**plan, "optimization_id": str(optimization_id)}))
+    if not rows:
+        raise ApiError(409, "ALREADY_STARTED", "Every treatment of this plan already exists")
+    session.add_all(rows)
+    session.flush()
+    session.add_all([AuditLog(role=role, action="treatment.create", entity_id=row.treatment_id,
+                              request_id=request_id) for row in rows])
+    session.add(AuditLog(role=role, action="treatment.start_plan", entity_id=optimization_id,
+                         request_id=request_id))
+    session.commit()
+    return rows
+
+
+def from_plan(session: Session, run: Optimization) -> list[Treatment]:
+    """Treatments that were started from this run."""
+    rows = session.scalars(select(Treatment).where(Treatment.risk_id.in_(
+        [UUID(risk["risk_id"]) for risk in run.result["risks"]])).order_by(
+        Treatment.created_at, Treatment.treatment_id))
+    return [row for row in rows if row.plan.get("optimization_id") == str(run.optimization_id)]
 
 
 def change_status(session: Session, treatment_id: UUID, status: str, role: str,

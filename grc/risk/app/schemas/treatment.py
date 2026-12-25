@@ -50,6 +50,12 @@ class Accept(_Plan):
 TreatmentCreate = Annotated[Mitigate | Transfer | Avoid | Accept, Field(discriminator="strategy")]
 
 
+class PlanStart(_Plan):
+    """What a plan of the optimizer does not know: who does the work, and by when."""
+    responsible: Name
+    due_date: date
+
+
 class TreatmentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     treatment_id: UUID

@@ -178,7 +178,8 @@ def receive_risk(action: str = Form(...), file: UploadFile | None = File(None)):
 
 @app.get("/policies", response_class=HTMLResponse)
 def policies_page(request: Request):
-    return page(request, "policies.html", policies=analysis.policies(), exceptions=inputs.policy_exceptions())
+    return page(request, "policies.html", policies=analysis.policies(), exceptions=inputs.policy_exceptions(),
+                advice=analysis.policy_advice())
 
 
 @app.get("/policies.md")

@@ -1,7 +1,11 @@
-{% extends "base.html" %}{% block body %}
+{% extends "base.html" %}
+{% macro proposed(items) %}<ul>{% for a in items %}<li>{{ a.recommendation }} <small>{{ a.policy }}, {{ a.hostname }}, review {{ a.review }}. Because: {{ a.because|join("; ") }}</small></li>{% endfor %}</ul>{% endmacro %}
+{% block body %}
 <h1>Policy hierarchy</h1><p>Drafts built from the knowledge base; they need CISO approval. <a href="/policies.md">Download as Markdown</a></p>
+{% if advice[""] %}<div class="card"><h2>Proposed after incidents, but no policy here covers it</h2>{{ proposed(advice[""]) }}</div>{% endif %}
 {% for p in policies %}<div class="card"><h2>{{ p.topic }}</h2><p><b>{{ p.policy.id }}</b> {{ p.policy.statement }}</p>
 {% for e in exceptions if p.policy.id in e.policy.split() %}<p class="msg">Exception signed by the CISO: {{ e.hostname }}, until {{ e.valid_until }}</p>{% endfor %}
+{% if advice[p.policy.id] %}<h4>Proposed after incidents (from the risk part; the policy is not changed)</h4>{{ proposed(advice[p.policy.id]) }}{% endif %}
 <h4>{{ p.standard.id }} (under {{ p.standard.parent }})</h4><ul>{% for r in p.standard.requirements %}<li><b>{{ r.id }}</b> {{ r.text }} <small>{{ r.citations|join(", ") }}</small></li>{% endfor %}</ul>
 <h4>{{ p.procedure.id }} (under {{ p.procedure.parent }})</h4><ol>{% for s in p.procedure.steps %}<li><b>{{ s.id }}</b> {{ s.text }} <small>implements {{ s.implements }}</small></li>{% endfor %}</ol></div>{% endfor %}
 {% endblock %}

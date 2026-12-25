@@ -2,6 +2,7 @@
 import json
 
 import pytest
+from sqlalchemy import create_engine, text
 
 from grc.risk.app.ingestion.fixtures import load_finding, load_incident
 from grc.risk.app.schemas.compliance import RiskExport
@@ -124,3 +125,35 @@ def test_weak_controls_leave_the_list_when_a_risk_covers_them(client):
     client.post(f"/api/v1/risks/{risk}/controls", json={"control_id": "CTL-11"}, headers=CISO)
     assert to_do(client)["control"] == before - 1
     assert board(client)["not_assessed"] == 1
+
+
+def test_after_action_advice_is_handed_over(client, database):
+    assert handed(client)["policy_recommendations"] == []
+    solved = {**INCIDENT, "resolved_at": INCIDENT["contained_at"]}
+    client.post("/webhooks/incident", json=solved, headers=HOOK)
+    review = f"/api/v1/incidents/{INCIDENT['incident_id']}/aar"
+    first = client.post(review, headers=CISO, json={})
+    assert first.status_code == 201, first.text
+    last = client.post(review, headers=CISO, json={}).json()
+    given = handed(client)["policy_recommendations"]
+    assert {g["aar_id"] for g in given} == {last["aar_id"]}  # the newest version only
+    assert {g["review_status"] for g in given} == {"DRAFT"}
+    assert [g["recommendation"] for g in given] == [
+        r["recommendation"] for r in last["content"]["recommendations"]]
+    reply = client.post(f"/api/v1/aars/{last['aar_id']}/sign", headers=CISO, json={
+        "signer_name": "CISO (synthetic)", "rationale": "Agreed"})
+    assert reply.status_code == 200, reply.text
+    assert {g["review_status"] for g in handed(client)["policy_recommendations"]} == {"SIGNED"}
+    engine = create_engine(database)
+    with engine.begin() as db:
+        db.execute(text("UPDATE after_action_reviews SET signer_name = 'Someone' WHERE seal IS NOT NULL"))
+    engine.dispose()
+    assert handed(client)["policy_recommendations"] == []  # a changed review is not passed on
+
+
+def test_the_compliance_part_knows_our_policy_names():
+    theirs = pytest.importorskip("grc.compliance.analysis").RISK_POLICY_NAMES
+    from grc.risk.app.domain.aar import RULES
+    ours = {policy for policy, _ in RULES["recommendations"].values()}
+    assert set(theirs) <= ours
+    assert ours - set(theirs) == {"Business continuity policy", "Supplier security policy"}

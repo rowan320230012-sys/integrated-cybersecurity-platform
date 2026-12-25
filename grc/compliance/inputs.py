@@ -60,6 +60,14 @@ class PolicyException(BaseModel):
     valid_until: str
 
 
+class PolicyRecommendation(BaseModel):
+    policy: str
+    hostname: str
+    recommendation: str
+    because: list[str]
+    review_status: Literal["DRAFT", "SIGNED"]
+
+
 class RiskExport(BaseModel):
     """What we use of the risk part's file. Other fields are ignored."""
     format: Annotated[str, StringConstraints(pattern=r"^risk-export/0\.1( |$)")] = Field(alias="schema")
@@ -68,6 +76,7 @@ class RiskExport(BaseModel):
     incidents: list[Incident] = Field(max_length=5000)
     risks: list[RiskItem] = Field(max_length=5000)
     policy_exceptions: list[PolicyException] = Field(max_length=5000)
+    policy_recommendations: list[PolicyRecommendation] = Field([], max_length=5000)  # not in older files
 
 
 MAX_BYTES, SECONDS = 5_000_000, 10
@@ -129,6 +138,12 @@ def policy_exceptions() -> list[dict]:
     """Exceptions that the CISO signed in the risk part and that have not expired."""
     state, today = risk_state(), store.now()[:10]
     return [e for e in state["data"]["policy_exceptions"] if e["valid_until"] >= today] if state else []
+
+
+def policy_recommendations() -> list[dict]:
+    """Advice of after-action reviews in the risk part. A copy saved earlier may not have it."""
+    state = risk_state()
+    return state["data"].get("policy_recommendations", []) if state else []
 
 
 def findings() -> list[dict]:

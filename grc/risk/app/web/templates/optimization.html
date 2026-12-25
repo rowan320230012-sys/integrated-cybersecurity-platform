@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "level.html" import level %}
+{% from "fields.html" import inputs %}
 {% block title %}Optimizer result{% endblock %}
 {% macro table(rows) %}
 <table>
@@ -12,12 +13,25 @@
 <section>
   <p class="change"><span>Cost <strong>{{ '{:,}'.format(run.total_cost) }}</strong></span> <span>Left <strong>{{ '{:,}'.format(result.remaining_budget) }}</strong></span> <span>Risk reduced by <strong>{{ run.total_reduction }}</strong> level(s)</span></p>
   <p>{% if result.next_step %}The next improvement needs a budget of {{ '{:,}'.format(result.next_step.budget) }}, for {{ result.next_step.reduction }} level(s).{% else %}No larger budget reduces risk more with these safeguards.{% endif %}</p>
-  <p class="note">{{ names[run.method] }} · {{ run.created_at|when }} · Role {{ run.role }} · {{ result.solver }}. This is advice from that moment. It changed no risk level and started no treatment.</p>
+  <p class="note">{{ names[run.method] }} · {{ run.created_at|when }} · Role {{ run.role }} · {{ result.solver }}. This is advice from that moment. It changed no risk level, and a treatment starts only when a person starts it.</p>
 </section>
 <section>
   <h2>Chosen</h2>
   {% set chosen = result.safeguards|selectattr('chosen')|list %}{% if chosen %}{{ table(chosen) }}{% else %}<p>Nothing.</p>{% endif %}
 </section>
+{% if started %}<section>
+  <h2>Started from this plan</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Safeguard</th><th>Cost</th><th>Responsible</th><th>Due</th><th>State</th></tr></thead>
+    <tbody>{% for t in started %}<tr><td><a href="/ui/risks/{{ t.risk_id }}">{{ titles[t.risk_id|string] }}</a></td><td>{{ t.plan.safeguard }}</td><td>{{ '{:,}'.format(t.plan.cost) }}</td><td>{{ t.plan.responsible }}</td><td>{{ t.plan.due_date }}</td><td>{{ level(t.state) }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="note">A safeguard that helps several risks has its cost on the first one only.</p>
+</section>
+{% elif chosen|selectattr('strategy', 'equalto', 'mitigate')|list %}<section>
+  <h2>Start this plan</h2>
+  <p>Creates a planned treatment for each risk that a chosen "Mitigate" safeguard helps. Transfer and avoid need more facts: use their Start link below.</p>
+  <form method="post" action="/ui/optimizer/{{ run.optimization_id }}/start">{{ inputs([('responsible', 'Responsible', 'text'), ('due_date', 'Due date', 'date')], form or {}) }}<button>Start treatments</button></form>
+</section>{% endif %}
 <section>
   <h2>Not chosen</h2>
   {% set others = result.safeguards|rejectattr('chosen')|list %}{% if others %}{{ table(others) }}{% else %}<p>Nothing.</p>{% endif %}
@@ -28,7 +42,7 @@
     <thead><tr><th>Risk</th><th>Residual then</th><th>Expected with the plan</th><th>Recommendation</th></tr></thead>
     <tbody>{% for r in result.risks %}
       <tr><td><a href="/ui/risks/{{ r.risk_id }}">{{ r.title }}</a></td><td>{{ level(r.before) }}</td><td>{{ level(r.after) }}</td>
-        <td>{{ r.recommendation }}{% for s in result.safeguards if s.safeguard_id in r.chosen %}<br><a href="{{ start(s, r) }}">Start: {{ s.name }}</a>{% endfor %}{% if not r.chosen %}<br><a href="/ui/risks/{{ r.risk_id }}/treat/accept">Ask the CISO to accept</a>{% endif %}</td></tr>{% endfor %}
+        <td>{{ r.recommendation }}{% for s in result.safeguards if s.safeguard_id in r.chosen and (r.risk_id, s.name) not in done %}<br><a href="{{ start(s, r) }}">Start: {{ s.name }}</a>{% endfor %}{% if not r.chosen %}<br><a href="/ui/risks/{{ r.risk_id }}/treat/accept">Ask the CISO to accept</a>{% endif %}</td></tr>{% endfor %}
     </tbody>
   </table>
   <p class="note">Expected levels are estimates by a person. After a treatment is done, assess the risk again.</p>
