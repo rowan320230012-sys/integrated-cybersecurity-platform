@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "GRC Risk Management",
-    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, CISO approvals.",
-    "version": "0.8.0"
+    "description": "M10, M11, M12. So far: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals.",
+    "version": "0.9.0"
   },
   "paths": {
     "/health": {
@@ -1553,6 +1553,312 @@
           }
         }
       }
+    },
+    "/api/v1/safeguards": {
+      "post": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "Create Safeguard",
+        "description": "The reply shows the estimated level of each risk before and after.",
+        "operationId": "create_safeguard_api_v1_safeguards_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SafeguardCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafeguardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "List Safeguards",
+        "operationId": "list_safeguards_api_v1_safeguards_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "include_retired",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Retired"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SafeguardRead"
+                  },
+                  "title": "Response List Safeguards Api V1 Safeguards Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/safeguards/{safeguard_id}/retire": {
+      "post": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "Retire Safeguard",
+        "operationId": "retire_safeguard_api_v1_safeguards__safeguard_id__retire_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "safeguard_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Safeguard Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafeguardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/treatments/optimize": {
+      "post": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "Optimize",
+        "description": "The plan with the most risk reduction within the budget, and why. Advice only.",
+        "operationId": "optimize_api_v1_treatments_optimize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/api/v1/optimizations": {
+      "get": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "List Runs",
+        "operationId": "list_runs_api_v1_optimizations_get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OptimizationRead"
+                  },
+                  "title": "Response List Runs Api V1 Optimizations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/optimizations/{optimization_id}": {
+      "get": {
+        "tags": [
+          "Optimizer"
+        ],
+        "summary": "Get Run",
+        "operationId": "get_run_api_v1_optimizations__optimization_id__get",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "optimization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Optimization Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2329,6 +2635,97 @@
         ],
         "title": "EbiosAssessment"
       },
+      "Effect": {
+        "properties": {
+          "risk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Risk Id"
+          },
+          "changes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "maxProperties": 10,
+            "minProperties": 1,
+            "title": "Changes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "risk_id",
+          "changes"
+        ],
+        "title": "Effect",
+        "description": "The values that a person expects after the safeguard, for one risk."
+      },
+      "EffectRead": {
+        "properties": {
+          "risk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Risk Id"
+          },
+          "risk_title": {
+            "type": "string",
+            "title": "Risk Title"
+          },
+          "changes": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Changes"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk_id",
+          "risk_title",
+          "changes",
+          "before",
+          "after"
+        ],
+        "title": "EffectRead"
+      },
       "ExceptionCreate": {
         "properties": {
           "asset_id": {
@@ -3091,6 +3488,87 @@
         ],
         "title": "OctaveAssessment"
       },
+      "OptimizationRead": {
+        "properties": {
+          "optimization_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Optimization Id"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "budget": {
+            "type": "integer",
+            "title": "Budget"
+          },
+          "total_cost": {
+            "type": "integer",
+            "title": "Total Cost"
+          },
+          "total_reduction": {
+            "type": "integer",
+            "title": "Total Reduction"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Result"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "optimization_id",
+          "method",
+          "budget",
+          "total_cost",
+          "total_reduction",
+          "result",
+          "role",
+          "created_at"
+        ],
+        "title": "OptimizationRead",
+        "description": "`result` is a snapshot: later changes to risks or safeguards do not change it."
+      },
+      "OptimizeRequest": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "nist_sp_800_30",
+              "iso_27005",
+              "octave_allegro",
+              "cramm",
+              "mehari",
+              "ebios_rm"
+            ],
+            "title": "Method"
+          },
+          "budget": {
+            "type": "integer",
+            "maximum": 1000000000.0,
+            "minimum": 0.0,
+            "title": "Budget"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "budget"
+        ],
+        "title": "OptimizeRequest"
+      },
       "PatchCreate": {
         "properties": {
           "result": {
@@ -3421,6 +3899,176 @@
           "created_at"
         ],
         "title": "RiskRead"
+      },
+      "SafeguardCreate": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "nist_sp_800_30",
+              "iso_27005",
+              "octave_allegro",
+              "cramm",
+              "mehari",
+              "ebios_rm"
+            ],
+            "title": "Method"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "mitigate",
+              "transfer",
+              "avoid"
+            ],
+            "title": "Strategy"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "cost": {
+            "type": "integer",
+            "maximum": 10000000.0,
+            "minimum": 0.0,
+            "title": "Cost"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/Effect"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "minItems": 1,
+            "title": "Effects"
+          },
+          "basis": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Basis"
+          },
+          "requires": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Requires",
+            "default": []
+          },
+          "excludes": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Excludes",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "method",
+          "strategy",
+          "name",
+          "cost",
+          "effects",
+          "basis"
+        ],
+        "title": "SafeguardCreate",
+        "description": "Accept is not here: it costs nothing, lowers nothing, and only the CISO can decide it."
+      },
+      "SafeguardRead": {
+        "properties": {
+          "safeguard_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Safeguard Id"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cost": {
+            "type": "integer",
+            "title": "Cost"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "effects": {
+            "items": {
+              "$ref": "#/components/schemas/EffectRead"
+            },
+            "type": "array",
+            "title": "Effects"
+          },
+          "reduction": {
+            "type": "integer",
+            "title": "Reduction"
+          },
+          "requires": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Requires"
+          },
+          "excludes": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Excludes"
+          },
+          "retired": {
+            "type": "boolean",
+            "title": "Retired"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "safeguard_id",
+          "method",
+          "strategy",
+          "name",
+          "cost",
+          "basis",
+          "effects",
+          "reduction",
+          "requires",
+          "excludes",
+          "retired",
+          "role",
+          "created_at"
+        ],
+        "title": "SafeguardRead"
       },
       "Severity": {
         "type": "string",

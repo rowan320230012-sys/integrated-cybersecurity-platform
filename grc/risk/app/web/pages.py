@@ -13,7 +13,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import TypeAdapter, ValidationError
 
 from grc.risk.app.api.risks import Db
-from grc.risk.app.domain import threat_model
+from grc.risk.app.domain import threat_model, treatment_effect
 from grc.risk.app.domain.methodologies import METHODS, level_order
 from grc.risk.app.domain.methodologies.common import ALL_RULES
 from grc.risk.app.domain.methodologies.nist import Level
@@ -21,10 +21,11 @@ from grc.risk.app.ingestion.fixtures import load_assets
 from grc.risk.app.schemas.assessment import AssessmentCreate
 from grc.risk.app.schemas.bia import BiaCreate
 from grc.risk.app.schemas.finding import PatchCreate
+from grc.risk.app.schemas.optimizer import OptimizeRequest, SafeguardCreate
 from grc.risk.app.schemas.risk import RiskCreate
 from grc.risk.app.schemas.treatment import DecisionCreate, ExceptionCreate, TreatmentCreate
-from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, patches,
-                                    risk_register, treatments)
+from grc.risk.app.services import (approvals, assessments, bia, findings, incidents, optimizer,
+                                    patches, risk_register, treatments)
 from grc.risk.app.web import auth
 from shared.models.finding import Stride
 from shared.services.errors import ApiError
@@ -337,7 +338,8 @@ def _treat(request: Request, session: Db, role: str, risk_id: UUID, strategy: st
 
 @router.get("/risks/{risk_id}/treat/{strategy}")
 def treat_page(request: Request, session: Db, role: Role, risk_id: UUID, strategy: str):
-    return _treat(request, session, role, risk_id, strategy)
+    """Links on the optimizer page fill in the form. Nothing is saved until it is sent."""
+    return _treat(request, session, role, risk_id, strategy, form=dict(request.query_params))
 
 
 @router.post("/risks/{risk_id}/treat/{strategy}")
@@ -362,6 +364,102 @@ def treatment_status(request: Request, session: Db, role: Role, treatment_id: UU
     except ApiError as error:
         return _risk(request, session, role, risk_id, 409, error=problem(error))
     return go(f"/ui/risks/{risk_id}")
+
+
+def _optimizer(request: Request, session: Db, role: str, status: int = 200, **values):
+    every = optimizer.list_safeguards(session, include_retired=True)
+    return show(request, "optimizer.html", status, role=role, names=NAMES,
+                risk_count={name: len(optimizer.risks_of(session, name)) for name in METHODS},
+                safeguards=[s for s in every if not s.retired],
+                titles={s.safeguard_id: s.name + (" (retired)" if s.retired else "")
+                        for s in every},
+                runs=optimizer.list_runs(session, PAGE, 0), rules=treatment_effect.RULES, **values)
+
+
+@router.get("/optimizer")
+def optimizer_page(request: Request, session: Db, role: Role):
+    return _optimizer(request, session, role)
+
+
+@router.post("/optimizer")
+def optimize(request: Request, session: Db, role: Role, typed: Typed):
+    try:
+        row = optimizer.run(session, OptimizeRequest.model_validate(_whole(typed, "budget")), role,
+                            request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _optimizer(request, session, role, 422, form=typed, error=problem(error))
+    return go(f"/ui/optimizer/{row.optimization_id}")
+
+
+@router.get("/optimizer/{optimization_id}")
+def optimization_page(request: Request, session: Db, role: Role, optimization_id: UUID):
+    return show(request, "optimization.html", role=role, names=NAMES, start=_start,
+                run=optimizer.get_run(session, optimization_id))
+
+
+def _start(safeguard: dict, risk: dict) -> str:
+    """The treatment form, filled in. The full cost goes to the first risk only."""
+    first = safeguard["effects"][0]["risk_id"] == risk["risk_id"]
+    name = {"mitigate": "safeguard", "transfer": "coverage", "avoid": "activity_to_stop"}
+    return (f"/ui/risks/{risk['risk_id']}/treat/{safeguard['strategy']}?" + urlencode(
+        {name[safeguard["strategy"]]: safeguard["name"],
+         "cost": safeguard["cost"] if first else 0}))
+
+
+def _whole(typed: dict[str, str], name: str) -> dict:
+    """A form sends text. Only a whole number is converted; the model refuses the rest."""
+    text = typed.get(name, "")
+    return {**typed, name: int(text)} if re.fullmatch(r"[0-9]{1,10}", text) else typed
+
+
+def _safeguard(request: Request, session: Db, role: str, method: str, status: int = 200, **values):
+    if method not in METHODS:
+        raise ApiError(404, "NOT_FOUND", "Unknown method")
+    return show(request, "new_safeguard.html", status, role=role, config=METHODS[method].CONFIG,
+                rules=treatment_effect.RULES, risks=optimizer.risks_of(session, method)[:PAGE],
+                fields={field: treatment_effect.values(method, field)
+                        for field in treatment_effect.fields(method)},
+                others=[s for s in optimizer.list_safeguards(session) if s.method == method],
+                **values)
+
+
+@router.get("/safeguards/new/{method}")
+def safeguard_page(request: Request, session: Db, role: Role, method: str):
+    return _safeguard(request, session, role, method)
+
+
+@router.post("/safeguards/new/{method}")
+def new_safeguard(request: Request, session: Db, role: Role, method: str, typed: Typed):
+    if method not in METHODS:
+        raise ApiError(404, "NOT_FOUND", "Unknown method")
+    allowed = {field: {str(value): value for value in treatment_effect.values(method, field)}
+               for field in treatment_effect.fields(method)}
+    effects, links = defaultdict(dict), {"requires": [], "excludes": []}
+    form = {name: value for name, value in _whole(typed, "cost").items() if "." not in name}
+    for name, value in typed.items():
+        if "." in name and value:
+            left, right = name.split(".", 1)
+            if left == "link":
+                links.setdefault(value, []).append(right)
+            else:
+                effects[left][right] = allowed.get(right, {}).get(value, value)
+    try:
+        optimizer.create(session, SafeguardCreate.model_validate({
+            **form, **links, "method": method,
+            "effects": [{"risk_id": risk, "changes": changes}
+                        for risk, changes in effects.items()]}), role, request.state.request_id)
+    except (ValidationError, ApiError) as error:
+        return _safeguard(request, session, role, method, 422, form=typed, error=problem(error))
+    return go("/ui/optimizer")
+
+
+@router.post("/safeguards/{safeguard_id}/retire")
+def retire_safeguard(request: Request, session: Db, role: Role, safeguard_id: UUID):
+    try:
+        optimizer.retire(session, safeguard_id, role, request.state.request_id)
+    except ApiError as error:
+        return _optimizer(request, session, role, error.status_code, error=problem(error))
+    return go("/ui/optimizer")
 
 
 @router.get("/approvals")

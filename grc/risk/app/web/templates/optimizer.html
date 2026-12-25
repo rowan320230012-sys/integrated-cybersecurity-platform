@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "level.html" import level %}
+{% block title %}Optimizer{% endblock %}
+{% block content %}
+<h1>Treatment optimizer</h1>
+<section>
+  <h2>Find the best plan for a budget</h2>
+  <form method="post" action="/ui/optimizer">
+    <label>Method <select name="method" required>{% for id, name in names.items() if risk_count[id] %}<option value="{{ id }}"{% if (form or {}).method == id %} selected{% endif %}>{{ name }} ({{ risk_count[id] }} risk{{ '' if risk_count[id] == 1 else 's' }})</option>{% else %}<option value="">Assess a risk first</option>{% endfor %}</select></label>
+    <label>Budget (synthetic, whole number) <input name="budget" type="number" min="0" max="1000000000" required value="{{ (form or {}).budget or '' }}"></label>
+    <button>Find the best plan</button>
+  </form>
+  <p class="note">One run uses one method, because levels of different methods cannot be compared.</p>
+</section>
+<section>
+  <h2>Safeguards</h2>
+  <p>Add one for: {% for id, name in names.items() if risk_count[id] %}<a href="/ui/safeguards/new/{{ id }}">{{ name }}</a>{{ '' if loop.last else ' · ' }}{% else %}assess a risk first{% endfor %}</p>
+  {% if safeguards %}
+  <table>
+    <thead><tr><th>Safeguard</th><th>Strategy</th><th>Cost</th><th>Estimated residual risk, if it is the only one</th><th></th></tr></thead>
+    <tbody>{% for s in safeguards %}
+      <tr><td><strong>{{ s.name }}</strong><br>{{ names[s.method] }}<br>{{ s.basis }}{% if s.requires %}<br>Requires: {% for id in s.requires %}{{ titles[id] }}{{ '' if loop.last else ', ' }}{% endfor %}{% endif %}{% if s.excludes %}<br>Not together with: {% for id in s.excludes %}{{ titles[id] }}{{ '' if loop.last else ', ' }}{% endfor %}{% endif %}</td>
+        <td>{{ s.strategy|label }}</td><td>{{ '{:,}'.format(s.cost) }}</td>
+        <td>{% for e in s.effects %}<p><a href="/ui/risks/{{ e.risk_id }}">{{ e.risk_title }}</a><br>{% if e.before %}{{ level(e.before) }} → {{ level(e.after) }}{% else %}The risk was assessed again; this estimate no longer fits{% endif %}<br>{% for name, value in e.changes.items() %}{{ name|label }}: {{ value|label }}{{ '' if loop.last else ', ' }}{% endfor %}</p>{% endfor %}</td>
+        <td><form method="post" action="/ui/safeguards/{{ s.safeguard_id }}/retire"><button>Retire</button></form></td></tr>{% endfor %}
+    </tbody>
+  </table>{% else %}<p>No safeguard yet.</p>{% endif %}
+</section>
+<section>
+  <h2>Earlier runs</h2>
+  {% if runs %}
+  <table>
+    <thead><tr><th>When</th><th>Method</th><th>Budget</th><th>Cost</th><th>Levels reduced</th><th>By</th></tr></thead>
+    <tbody>{% for r in runs %}<tr><td><a href="/ui/optimizer/{{ r.optimization_id }}">{{ r.created_at|when }}</a></td><td>{{ names[r.method] }}</td><td>{{ '{:,}'.format(r.budget) }}</td><td>{{ '{:,}'.format(r.total_cost) }}</td><td>{{ r.total_reduction }}</td><td>{{ r.role }}</td></tr>{% endfor %}</tbody>
+  </table>{% else %}<p>No run yet.</p>{% endif %}
+</section>
+<section>
+  <h2>How it is calculated ({{ rules.status }})</h2>
+  {% for name in ('estimate', 'combining', 'reduction', 'ties') %}<p><strong>{{ name|label }}:</strong> {{ rules[name] }}</p>{% endfor %}
+</section>
+{% endblock %}

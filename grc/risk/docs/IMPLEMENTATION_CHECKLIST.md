@@ -53,7 +53,12 @@ A box is ticked only after the code ran and its tests passed. Requirement detail
 - [ ] Team or instructor confirms what counts as a signature (Q3) and who owns policy exceptions (Q2)
 
 ## Stage 6: M11-02
-- [ ] Budget optimizer checked against brute force
+- [x] Safeguards with cost, expected inputs, `requires` and `excludes`
+- [x] Budget optimizer checked against brute force (60 random cases, and every budget of one case)
+- [x] Reasons for chosen and rejected safeguards, run history, audit, screens
+- [x] Member 5 approved how risk reduction is measured (Q16)
+- [ ] Team confirms it (Q16)
+- [ ] Instructor says what "ROI" means (Q10)
 
 ## Stage 7: M10-01 (other methods) and M10-02
 - [x] OCTAVE Allegro, CRAMM, MEHARI, EBIOS RM and ISO 27005; 494 entries compared with the PDFs by `scripts/verify_method_tables.py`

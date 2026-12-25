@@ -72,3 +72,11 @@ def assess(inputs, finding_ids=(), contained_incident_ids=(),
            patched_finding_ids=()) -> common.MethodResult:
     return common.assess(RULES, inputs, finding_ids, contained_incident_ids,
                          patched_finding_ids, _inherent, _residual)
+
+
+def residual_inputs(inputs, *evidence) -> Inputs:
+    return common.residual_inputs(RULES, inputs, *evidence)
+
+
+def residual_level(inputs: Inputs) -> str:
+    return _residual(inputs).risk_level

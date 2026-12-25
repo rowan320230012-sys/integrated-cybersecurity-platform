@@ -1,7 +1,7 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: stages 1 to 5 and 7 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments and CISO approvals, with screens for all of these.
-Patch results are recorded by hand, because the shared incident format has none. The optimizer does **not** exist yet. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
+**Status: stages 1 to 7 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer and CISO approvals, with screens for all of these.
+Patch results are recorded by hand, because the shared incident format has none. Of M12, only the BIA exists. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
 Runs standalone from the files in `fixtures/` and never calls the M01 server.
 All data is synthetic (SRS A-01).
@@ -14,7 +14,8 @@ All data is synthetic (SRS A-01).
 | `app/services/` | Rules, and saving a change with its audit row |
 | `app/domain/methodologies/` | Six scoring methods: calculation only, no database |
 | `app/domain/threat_model.py` | STRIDE and SPOF from the asset graph |
-| `config/` | Method tables with their source |
+| `app/domain/treatment_effect.py`, `app/domain/optimizer.py` | Estimated residual risk, and the budget optimizer |
+| `config/` | Method tables with their source, and our own rules |
 | `app/db/` | SQLAlchemy models and session |
 | `app/schemas/` | Pydantic input and output |
 | `app/ingestion/fixtures.py` | The only place that reads inputs from other members |
@@ -75,6 +76,10 @@ Without `GRC_DATABASE_URL` the service uses the SQLite file `grc/risk/grc_risk.d
 | `GET /api/v1/bia`, `GET /api/v1/bia/{asset_id}/history` | Times in use for every asset, and earlier ones |
 | `POST /api/v1/risks/{risk_id}/treatments`, `GET` the same | Mitigate, transfer, avoid or accept |
 | `POST /api/v1/treatments/{treatment_id}/status` | Start, complete or cancel; not for accept |
+| `POST /api/v1/safeguards`, `GET` the same | Possible safeguards with cost, expected inputs, `requires` and `excludes` |
+| `POST /api/v1/safeguards/{safeguard_id}/retire` | Stop using a safeguard; it is never deleted |
+| `POST /api/v1/treatments/optimize` | The best plan within a budget, with reasons |
+| `GET /api/v1/optimizations`, `GET /api/v1/optimizations/{optimization_id}` | Earlier runs |
 | `POST /api/v1/policy-exceptions` | Ask for a policy exception |
 | `GET /api/v1/approvals`, `GET /api/v1/approvals/{approval_id}` | Requests, decisions and seal checks |
 | `POST /api/v1/approvals/{approval_id}/decision` | Approve or reject; role `ciso` only |
@@ -162,6 +167,17 @@ The rule comes from the SRS: **RTO + WRT <= MTD**. Equal is accepted, one minute
 Every risk can be mitigated, transferred, avoided or accepted. An acceptance or a policy exception stays `PENDING_CISO_APPROVAL` until the CISO records a name and a reason. The decision is sealed (HMAC-SHA256), so a later change in the database is shown and the decision is no longer in force. It is **not a personal signature**: the CISO key belongs to a role and the name is typed.
 
 The required fields, the end date and the states of the other three strategies are our own choice. Treatments do not change the risk level (Q13).
+
+## Budget optimizer (M11-02)
+The SRS asks for the highest risk reduction within a budget. It does not say how to measure risk reduction, so these rules are ours (`config/treatment_effects.json`, Q16):
+
+1. A person adds a safeguard: its cost and the method inputs expected after it, with a reason. The method's own table gives the expected residual level.
+2. Reduction is the number of levels that drop. One run uses one method, because levels of different methods cannot be compared.
+3. Integer linear programming (PuLP with CBC) finds the most reduction within the budget, then the lowest cost, then the fewest safeguards. It respects `requires` and `excludes`, and looks up overlapping safeguards together, so nothing is counted twice.
+4. Every plan is checked again with whole numbers, and the database refuses a cost above the budget.
+5. Each safeguard gets a calculated reason for being chosen or not.
+
+A run is advice: it changes no level and starts no treatment. Acceptance is never chosen by the optimizer; only the CISO can approve it. Limits: 20 active safeguards per method, 5 per risk, 50 risks and 45 seconds per run. A plan that is not proven best in that time is refused, not shown.
 
 ## Test
 ```

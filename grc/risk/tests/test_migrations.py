@@ -20,7 +20,7 @@ def test_upgrade_and_downgrade(database, alembic_config):
     assert tables(database) == {"alembic_version", "risks", "audit_log",
                                 "risk_assessments", "findings", "risk_findings",
                                 "incidents", "risk_incidents", "bia_assessments",
-                                "treatments", "approvals", "patch_checks"}
+                                "treatments", "approvals", "patch_checks", "safeguards", "optimizations"}
     command.downgrade(alembic_config, "base")
     assert tables(database) == {"alembic_version"}
 
@@ -42,7 +42,7 @@ def test_an_old_database_is_reported_and_not_a_500(database, alembic_config, cap
     logging.getLogger("uvicorn.error").disabled = False  # Alembic's logging setup may switch it off
     finding, admin = load_finding().model_dump(mode="json"), {"X-API-Key": "test-admin"}
     with TestClient(create_app(database), raise_server_exceptions=False) as client:
-        assert "needs 0007" in caplog.text
+        assert "needs 0008" in caplog.text
         risk = client.post("/api/v1/risks", headers=admin, json={
             "asset_id": finding["asset_id"], "title": "Old", "description": "Synthetic",
             "stride": finding["stride"]}).json()["risk_id"]

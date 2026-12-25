@@ -111,17 +111,34 @@ def _apply(inputs: MethodInputs, rule: dict) -> tuple[MethodInputs, list[tuple[s
     return inputs, changed
 
 
+def _after_evidence(rules: dict, inputs: MethodInputs, finding_ids: Sequence[UUID],
+                    contained_incident_ids: Sequence[UUID], patch: PatchEffect | None):
+    """The inputs of residual risk, and what containments lowered."""
+    lowered = []
+    if finding_ids and not (patch and not patch.open_finding_ids):
+        inputs, _ = _apply(inputs, rules["verified_finding"])
+    if contained_incident_ids:
+        inputs, lowered = _apply(inputs, rules["executed_containment"])
+    return inputs, lowered
+
+
+def residual_inputs(rules: dict, inputs: MethodInputs, finding_ids: Sequence[UUID],
+                    contained_incident_ids: Sequence[UUID],
+                    patched_finding_ids: Sequence[UUID]) -> MethodInputs:
+    return _after_evidence(rules, inputs, finding_ids, contained_incident_ids,
+                           patch_effect(finding_ids, patched_finding_ids))[0]
+
+
 def assess(rules: dict, inputs: MethodInputs, finding_ids: Sequence[UUID],
-           contained_incident_ids: Sequence[UUID], patched_finding_ids: Sequence[UUID], inherent: Callable[[Any], Score],
-           residual: Callable[[Any], Score] | None = None) -> MethodResult:
+           contained_incident_ids: Sequence[UUID], patched_finding_ids: Sequence[UUID],
+           inherent: Callable[[Any], Score], residual: Callable[[Any], Score] | None = None
+           ) -> MethodResult:
     """Findings change both results. Containments and patches change the residual one only."""
-    raised, lowered, chosen = [], [], inputs
     patch = patch_effect(finding_ids, patched_finding_ids)
+    after, lowered = _after_evidence(rules, inputs, finding_ids, contained_incident_ids, patch)
+    raised = []
     if finding_ids:
         inputs, raised = _apply(inputs, rules["verified_finding"])
-    after = chosen if patch and not patch.open_finding_ids else inputs
-    if contained_incident_ids:
-        after, lowered = _apply(after, rules["executed_containment"])
     return MethodResult(
         **dict(inherent(inputs)),
         adjustments=[Adjustment(rule=rules["verified_finding"]["id"], field=field, chosen=old,

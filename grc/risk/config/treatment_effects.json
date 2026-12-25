@@ -1,0 +1,34 @@
+{
+  "status": "team assumption, approved by Member 5, not confirmed by the team (Q16)",
+  "note": "The SRS asks for the highest risk reduction within a budget but gives no formula for risk reduction. These rules are ours, not from the SRS or from the methods.",
+  "estimate": "A person enters the input values expected after a safeguard, and why. The method's own table then gives the expected residual level. It is an estimate, not evidence: the real residual level does not change.",
+  "combining": "If two safeguards change the same input, the better value counts once. The table is looked up again for every combination, so effects are never simply added.",
+  "reduction": "Risk reduction is the number of levels that residual risk drops on the method's own scale, added over the risks. Every step counts the same. One run uses one method, because levels of different methods cannot be compared.",
+  "ties": "Among plans with the same reduction, the cheapest wins, then the one with the fewest safeguards.",
+  "methods": {
+    "nist_sp_800_30": {
+      "lower_is_better": ["likelihood_of_initiation_or_occurrence", "likelihood_of_adverse_impact", "impact"],
+      "higher_is_better": []
+    },
+    "iso_27005": {
+      "lower_is_better": ["likelihood", "consequence"],
+      "higher_is_better": []
+    },
+    "octave_allegro": {
+      "lower_is_better": ["probability", "reputation", "financial", "productivity", "safety_and_health", "fines_and_legal"],
+      "higher_is_better": []
+    },
+    "cramm": {
+      "lower_is_better": ["threat", "vulnerability", "asset_value"],
+      "higher_is_better": []
+    },
+    "mehari": {
+      "lower_is_better": ["natural_exposure", "intrinsic_impact"],
+      "higher_is_better": ["dissuasion", "prevention", "confinement", "palliation"]
+    },
+    "ebios_rm": {
+      "lower_is_better": ["likelihood", "severity"],
+      "higher_is_better": []
+    }
+  }
+}

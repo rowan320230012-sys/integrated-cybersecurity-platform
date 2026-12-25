@@ -1,11 +1,11 @@
 # Test report
 
-Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 5 and 7.
+Run on 2026-12-24 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 7.
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 317 | 0 |
-| Ours, real PostgreSQL 16 | 225 | 0 |
+| Ours, no database or SQLite | 449 | 0 |
+| Ours, real PostgreSQL 16 | 277 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
 
 NIST tables compared with the official PDF by `scripts/verify_nist_tables.py`: 55 entries, 0 different.
@@ -20,6 +20,7 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | M10-03 | `test_findings_api.py` |
 | M10-04, containment part | `test_incidents_api.py` |
 | M11-01, M11-03 | `test_treatments.py` |
+| M11-02 | `test_optimizer.py` (brute force, no database), `test_optimizer_api.py` |
 | M12-01 | `test_bia.py` |
 | Risk register, roles, audit log | `test_risks_api.py` |
 | Screens and sign-in | `test_pages.py` |
@@ -27,6 +28,8 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | Shared sample files | `test_fixtures.py` |
 
 ## Bugs found by review and fixed
+The CBC solver with the option `threads=1` sometimes never ended on Windows and ignored its time limit. Found by timing large cases. The option is gone, limits were set from measurements, and `test_largest_allowed_size_ends_in_time` covers it.
+
 With a database from before the newest migration, `/health` said `ok` and a finding failed with a 500. Now both answer 503 with the command to run, and the start-up log says it too. Covered by `test_an_old_database_is_reported_and_not_a_500`.
 
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
@@ -35,6 +38,6 @@ A finding with a NUL character in its text made every later incident on that ass
 - Docker: not installed on this laptop.
 - Messages from the live M01 server: integration has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.
-- Load and performance.
+- Load and performance, except the largest optimizer run: 20 safeguards with 60 risks took 17 seconds here, while other tests were running. The limit is 50 risks.
 
 To repeat: `.venv\Scripts\python.exe -m pytest grc/risk/tests -q` from the repository root. Update the numbers above after each stage.

@@ -12,6 +12,8 @@ erDiagram
   incidents ||--o{ risk_incidents : ""
   risks ||--o{ treatments : ""
   treatments ||--o| approvals : "only accept"
+  risks }o--o{ safeguards : "effects (JSON)"
+  safeguards }o--o{ optimizations : "snapshot (JSON)"
 ```
 
 | Table | One row is | Notes |
@@ -25,11 +27,13 @@ erDiagram
 | `bia_assessments` | Recovery times chosen for an asset | Append-only in the code. CHECK constraints refuse RTO + WRT > MTD and invalid minutes. An asset without a row uses the times in `fixtures/assets.json` |
 | `treatments` | What is done about a risk | An acceptance has no status here: its state is the state of its approval |
 | `approvals` | A risk acceptance or a policy exception | A CHECK constraint refuses a decision without role `ciso`, name, reason, time and seal |
-| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment or approval ID |
+| `safeguards` | Something that could treat risks, with cost and expected inputs | Never edited or deleted, only retired. `effects`, `requires` and `excludes` are JSON lists of IDs, checked in code |
+| `optimizations` | One optimizer run | `result` is a full snapshot. A CHECK constraint refuses `total_cost` above `budget` |
+| `audit_log` | Who (role) did what, when, in which request | `entity_id` is a risk, finding, incident, asset, treatment, approval, safeguard or optimization ID |
 
 - The threat model (M10-02) is calculated from the asset file each time and not stored. A suggestion is stored only when a person adds it as a risk.
 - The newest `risk_assessments` row is the current level. There is no separate copy that could disagree.
-- `risk_assessments`, `bia_assessments`, `patch_checks` and `audit_log` are append-only **in the code**. The database does not enforce it.
+- `risk_assessments`, `bia_assessments`, `patch_checks`, `optimizations` and `audit_log` are append-only **in the code**. The database does not enforce it.
 - Times are stored in UTC.
 - Changes to risks on one asset run one at a time (PostgreSQL advisory lock), so events that arrive together see each other.
 - `alembic_version` belongs to Alembic. `GET /health` shows the current migration.
