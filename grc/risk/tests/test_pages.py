@@ -16,7 +16,7 @@ LEVELS = {"initiation": "moderate", "adverse": "low", "impact": "high", "rationa
 
 @pytest.fixture
 def browser(client):
-    assert client.post("/ui/login", data={"key": "test-grc"}).url.path == "/ui/risks"
+    assert client.post("/ui/login", data={"key": "test-grc"}).url.path == "/ui/dashboard"
     return client
 
 
@@ -63,7 +63,7 @@ def test_link_incident_by_hand_on_the_screen(browser):
     assert change(page)[-2:] == ["high", "moderate"]
 
 
-@pytest.mark.parametrize("path", ["/", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets", "/ui/bia", "/ui/threats",
+@pytest.mark.parametrize("path", ["/", "/ui/dashboard", "/ui/compliance/risk_export.json", "/ui/risks", "/ui/risks/new", "/ui/findings", "/ui/incidents", "/ui/assets", "/ui/bia", "/ui/threats",
                                   "/ui/optimizer", "/ui/safeguards/new/cramm",
                                   "/ui/approvals", "/ui/exceptions/new",
                                   "/ui/methods", "/ui/audit",

@@ -26,7 +26,8 @@ services:
         condition: service_healthy
     networks: [secnet]
 
-  # GRC risk (M10-M12). Standalone: its own database and network, no link to M01 or compliance.
+  # GRC risk (M10-M12). Own database and network, no link to M01. It and grc-compliance can read
+  # each other's hand-over file over grc-link-net when a person asks; each also runs without the other.
   grc-risk-db:
     image: postgres:16-alpine
     environment:
@@ -51,23 +52,31 @@ services:
       ADMIN_API_KEY: ${ADMIN_API_KEY:-}
       GRC_WEBHOOK_KEY: ${GRC_WEBHOOK_KEY:-}
       GRC_SIGNING_KEY: ${GRC_SIGNING_KEY:-}   # without it, CISO decisions are refused
+      GRC_COMPLIANCE_KEY: ${GRC_COMPLIANCE_KEY:-}   # lets grc-compliance read one file
+      COMPLIANCE_URL: http://grc-compliance:8004
     ports:
       - "127.0.0.1:8005:8005"   # reachable from this laptop only
     depends_on:
       grc-risk-db:
         condition: service_healthy
-    networks: [grc-risk-net]
+    networks: [grc-risk-net, grc-link-net]
 
-  # GRC compliance (M08-M09). Standalone: SQLite in its own volume.
+  # GRC compliance (M08-M09). SQLite in its own volume.
   grc-compliance:
     build:
       context: .
       dockerfile: grc/compliance/Dockerfile
+    environment:
+      COMPLIANCE_EXTRA_HOSTS: grc-compliance   # the name that grc-risk uses for it
+      RISK_URL: http://grc-risk:8005
+      GRC_COMPLIANCE_KEY: ${GRC_COMPLIANCE_KEY:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}   # empty: the optional local AI is off
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
     ports:
       - "127.0.0.1:8004:8004"   # reachable from this laptop only
     volumes:
       - grc-compliance-data:/app/grc/compliance/var
-    networks: [grc-compliance-net]
+    networks: [grc-compliance-net, grc-link-net]
 
 networks:
   secnet:
@@ -75,6 +84,8 @@ networks:
   grc-risk-net:
     driver: bridge
   grc-compliance-net:
+    driver: bridge
+  grc-link-net:
     driver: bridge
 
 volumes:

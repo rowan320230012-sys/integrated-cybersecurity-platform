@@ -3,7 +3,7 @@
   "info": {
     "title": "GRC Risk Management",
     "description": "M10, M11, M12: risk register, six risk methods, STRIDE and SPOF, Red findings, containments and patches, BIA, treatments, budget optimizer, CISO approvals, recovery plans, vendor SLAs, breach clocks, after-action reviews, link to M08 and M09.",
-    "version": "0.11.0"
+    "version": "0.12.0"
   },
   "paths": {
     "/health": {
@@ -3561,6 +3561,33 @@
         ]
       }
     },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "Compliance link",
+          "Dashboard"
+        ],
+        "summary": "Read Dashboard",
+        "operationId": "read_dashboard_api_v1_dashboard_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardRead"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
     "/api/v1/compliance": {
       "get": {
         "tags": [
@@ -3833,6 +3860,33 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/compliance/evidence": {
+      "get": {
+        "tags": [
+          "Compliance link"
+        ],
+        "summary": "Risk Export",
+        "description": "Our findings, incidents, risks with their controls, and signed policy exceptions.",
+        "operationId": "risk_export_api_v1_compliance_evidence_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskExport"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ]
       }
     }
   },
@@ -5305,6 +5359,44 @@
         ],
         "title": "CsirtRead"
       },
+      "DashboardRead": {
+        "properties": {
+          "risks": {
+            "type": "integer",
+            "title": "Risks"
+          },
+          "not_assessed": {
+            "type": "integer",
+            "title": "Not Assessed"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodCount"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "to_do": {
+            "items": {
+              "$ref": "#/components/schemas/ToDo"
+            },
+            "type": "array",
+            "title": "To Do"
+          },
+          "response": {
+            "$ref": "#/components/schemas/MeanTimes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risks",
+          "not_assessed",
+          "methods",
+          "to_do",
+          "response"
+        ],
+        "title": "DashboardRead"
+      },
       "DataFlow": {
         "properties": {
           "source": {
@@ -5945,6 +6037,152 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HandedException": {
+        "properties": {
+          "policy": {
+            "type": "string",
+            "title": "Policy"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Valid Until"
+          }
+        },
+        "type": "object",
+        "required": [
+          "policy",
+          "hostname",
+          "valid_until"
+        ],
+        "title": "HandedException"
+      },
+      "HandedFinding": {
+        "properties": {
+          "finding": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "patch_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "finding",
+          "patch_status"
+        ],
+        "title": "HandedFinding"
+      },
+      "HandedRisk": {
+        "properties": {
+          "risk_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Risk Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "hostname": {
+            "type": "string",
+            "title": "Hostname"
+          },
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "inherent_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inherent Level"
+          },
+          "residual_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Residual Level"
+          },
+          "control_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Control Ids"
+          },
+          "treatments": {
+            "items": {
+              "$ref": "#/components/schemas/HandedTreatment"
+            },
+            "type": "array",
+            "title": "Treatments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "risk_id",
+          "title",
+          "hostname",
+          "method",
+          "inherent_level",
+          "residual_level",
+          "control_ids",
+          "treatments"
+        ],
+        "title": "HandedRisk"
+      },
+      "HandedTreatment": {
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "title": "Strategy"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strategy",
+          "state"
+        ],
+        "title": "HandedTreatment"
+      },
       "ImportRead": {
         "properties": {
           "export_id": {
@@ -6288,6 +6526,29 @@
         ],
         "title": "Level"
       },
+      "LevelCount": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "inherent": {
+            "type": "integer",
+            "title": "Inherent"
+          },
+          "residual": {
+            "type": "integer",
+            "title": "Residual"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "inherent",
+          "residual"
+        ],
+        "title": "LevelCount"
+      },
       "LinkCreate": {
         "properties": {
           "finding_id": {
@@ -6482,6 +6743,42 @@
           "inputs"
         ],
         "title": "MehariAssessment"
+      },
+      "MethodCount": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "risks": {
+            "type": "integer",
+            "title": "Risks"
+          },
+          "residual_not_calculated": {
+            "type": "integer",
+            "title": "Residual Not Calculated"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/LevelCount"
+            },
+            "type": "array",
+            "title": "Levels"
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "name",
+          "risks",
+          "residual_not_calculated",
+          "levels"
+        ],
+        "title": "MethodCount"
       },
       "Mitigate": {
         "properties": {
@@ -7489,6 +7786,58 @@
           "description"
         ],
         "title": "RiskCreate"
+      },
+      "RiskExport": {
+        "properties": {
+          "schema": {
+            "type": "string",
+            "title": "Schema",
+            "default": "risk-export/0.1 (proposed, not agreed)"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated At"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/HandedFinding"
+            },
+            "type": "array",
+            "title": "Findings"
+          },
+          "incidents": {
+            "items": {
+              "$ref": "#/components/schemas/Incident"
+            },
+            "type": "array",
+            "title": "Incidents"
+          },
+          "risks": {
+            "items": {
+              "$ref": "#/components/schemas/HandedRisk"
+            },
+            "type": "array",
+            "title": "Risks"
+          },
+          "policy_exceptions": {
+            "items": {
+              "$ref": "#/components/schemas/HandedException"
+            },
+            "type": "array",
+            "title": "Policy Exceptions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "generated_at",
+          "findings",
+          "incidents",
+          "risks",
+          "policy_exceptions"
+        ],
+        "title": "RiskExport",
+        "description": "What the compliance part gets from us: evidence for drift, and the end of its trace."
       },
       "RiskRead": {
         "properties": {
@@ -8654,6 +9003,39 @@
           "valid"
         ],
         "title": "Timeline"
+      },
+      "ToDo": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "page": {
+            "type": "string",
+            "title": "Page"
+          },
+          "urgent": {
+            "type": "boolean",
+            "title": "Urgent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "text",
+          "count",
+          "page",
+          "urgent"
+        ],
+        "title": "ToDo"
       },
       "Transfer": {
         "properties": {

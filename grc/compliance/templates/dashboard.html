@@ -5,7 +5,7 @@
 <p><small>Counts cover only the clauses in this knowledge base, not whole standards.</small></p>
 <h2>Drift from verified attacks</h2>
 <table><tr><th>Finding</th><th>Asset</th><th>Controls affected (a missing control stays missing)</th></tr>
-{% for d in drift %}<tr><td>{{ d.finding.title }}<br><small>{{ d.finding.cwe }}, {{ d.finding.source }}</small></td><td>{{ d.hostname }}</td>
+{% for d in drift %}<tr><td>{{ d.finding.title }}<br><small>{{ d.finding.cwe }}, {{ d.finding.source }}</small>{% if d.fixed %} <span class="tag implemented">patched, retest passed</span>{% endif %}</td><td>{{ d.hostname }}</td>
 <td>{% for c in d.controls %}<a href="/trace?control={{ c.control_id }}">{{ c.control_id }}</a> {{ c.title }}<br>{% else %}needs manual review{% endfor %}</td></tr>{% endfor %}</table>
 <p><a href="/conflicts">{{ conflicts|length }} potential conflicts waiting for a person</a> &middot; <a href="/export.json">Download the hand-over file for the risk module</a></p>
 {% endblock %}

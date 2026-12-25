@@ -2,7 +2,7 @@
 
 Only the fields used here are read and stored. Other fields are ignored, so that part can add more.
 """
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -10,6 +10,8 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from grc.risk.app.schemas.text import LongText, Name, no_nul
 from shared.models.common import UtcTime
+from shared.models.finding import Finding
+from shared.models.incident import Incident
 
 FORMAT = "compliance-export/0.1"
 ControlId = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9._-]{1,30}$")]
@@ -78,6 +80,43 @@ class ComplianceExport(BaseModel):
         if set(traced) - known:
             raise ValueError("a trace names a control that is not in the list")
         return self
+
+
+class HandedFinding(BaseModel):
+    finding: Finding
+    patch_status: Literal["verified", "failed"] | None  # the latest retest
+
+
+class HandedTreatment(BaseModel):
+    strategy: str
+    state: str
+
+
+class HandedRisk(BaseModel):
+    risk_id: UUID
+    title: str
+    hostname: str
+    method: str | None
+    inherent_level: str | None
+    residual_level: str | None
+    control_ids: list[str]
+    treatments: list[HandedTreatment]
+
+
+class HandedException(BaseModel):
+    policy: str
+    hostname: str
+    valid_until: date
+
+
+class RiskExport(BaseModel):
+    """What the compliance part gets from us: evidence for drift, and the end of its trace."""
+    format: str = Field(default="risk-export/0.1 (proposed, not agreed)", alias="schema")
+    generated_at: datetime
+    findings: list[HandedFinding]
+    incidents: list[Incident]
+    risks: list[HandedRisk]
+    policy_exceptions: list[HandedException]  # signed by the CISO and still in force
 
 
 class ImportRead(BaseModel):

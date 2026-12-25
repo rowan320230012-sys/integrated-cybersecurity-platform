@@ -11,11 +11,21 @@ from grc.compliance.facets import detect
 
 MAX_BYTES = 10 * 1024 * 1024
 MAX_PAGES = 500
+# Arabic laws also write article numbers as words: "المادة الحادية والعشرون"
+_ORDINAL = (r"(?:الأولى|الاولى|الثانية|الثالثة|الرابعة|الخامسة|السادسة|السابعة|الثامنة|التاسعة|العاشرة|الحادية|الأخيرة)"
+            r"(?:\s+(?:عشرة|عشر))?(?:\s+و\s*(?:العشرون|العشرين|الثلاثون|الثلاثين|الأربعون|الأربعين|الخمسون|الخمسين|الستون|الستين))?"
+            r"|(?:العشرون|العشرين|الثلاثون|الثلاثين|الأربعون|الأربعين|الخمسون|الخمسين|الستون|الستين)")
 HEADING = re.compile(
     r"^\s*((?:Article|ARTICLE|Section|SECTION|Clause|Requirement|Control|المادة|مادة)\s*\(?\s*[\d٠-٩]+(?:\.[\d٠-٩]+)*\s*\)?"
+    rf"|(?:المادة|مادة)\s*\(?\s*(?:{_ORDINAL})(?![\u0621-\u064A])\s*\)?"
     r"|(?:[A-Z]\.)?\d+(?:\.\d+){1,3}(?=\s+[A-Z]))\s*[:.\-–]?\s*(.*)$")
+# "Article 7 of this Law ..." at the start of a line is the middle of a sentence, not a heading
+MENTION = re.compile(r"(?:of|and|or|to|above|below|as|in|under|from|through)\b|[,;)]|(?:من|و|أو|في)\s+(?:هذا|هذه|القانون|اللائحة|المادة|المواد)")
 OBLIGATION = re.compile(
-    r"\b(shall|must|required to|is required|are required|may not|prohibited)\b|يلتزم|يجب|لا يجوز|يحظر", re.IGNORECASE)
+    r"\b(shall|must|required to|is required|are required|may not|prohibited)\b"
+    r"|[يت]لتزم|يجب|[يت]تعين|لا [يت]جوز|[يت]حظر"
+    # "على المتحكم أن ..." is a duty; "على الرغم من أن" (although) is not
+    r"|(?<![\u0621-\u064A])على(?!\s+(?:الرغم|أن|ان|ما)\b)(?:\s+[\u0621-\u064A]+){1,5}\s+أن\b", re.IGNORECASE)
 
 
 def scrambled_arabic(text: str) -> bool:
@@ -56,7 +66,7 @@ def split_clauses(pages: list[str]) -> list[dict]:
     for number, page in enumerate(pages, start=1):
         for line in page.splitlines():
             match = HEADING.match(line)
-            if match:
+            if match and not MENTION.match(match.group(2)):
                 current = {"ref": " ".join(match.group(1).split()), "title": match.group(2).strip()[:120],
                            "page": number, "lines": []}
                 found.append(current)
@@ -82,6 +92,9 @@ def ingest(data: bytes, name: str, framework: str) -> dict:
     framework = re.sub(r"[^A-Za-z0-9 ._-]", "", framework).strip()[:40]
     if not framework:
         raise ValueError("give the document a short framework name")
+    if framework.casefold() in {c["framework"].casefold() for c in store.clauses(doc_id="core")}:
+        raise ValueError(f"{framework} is already the name of a built-in framework; "
+                         f"choose another one, for example {framework}-FULL")
     doc_id = hashlib.sha256(framework.encode() + data).hexdigest()[:10]
     if any(d["doc_id"] == doc_id for d in store.documents()):
         raise ValueError("this file was already uploaded under this name")

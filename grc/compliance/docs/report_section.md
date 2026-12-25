@@ -13,6 +13,6 @@ repeatable offline. Cost: the vocabulary is small and hand-made.
 
 ## Verification
 44 automated tests and 20 browser checks were run with non-local network connections blocked (Python 3.14, Linux).
-77 automated tests pass on Windows 10 with Python 3.14.11 (2026-12-25), after the comparison rules were corrected.
+126 automated tests pass on Windows 10 with Python 3.14.11 (2026-12-25), after the comparison rules were corrected and the link to the risk part was added.
 The 20 browser checks were not repeated.
 No accuracy figures: extraction and mapping have not been evaluated against an expert-labelled set.

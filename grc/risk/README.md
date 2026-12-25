@@ -1,9 +1,9 @@
 # GRC Risk (Member 5): M10, M11, M12
 
-**Status: stages 1 to 8 done.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer, CISO approvals, recovery plans and sites, vendor SLAs, breach clocks and After-Action Reviews in PDF and JSON, with screens for all of these.
+**Status: stages 1 to 8 done, and the dashboard.** Risk register, audit log, six selectable risk methods, STRIDE and SPOF, verified Red findings that raise it, executed Blue containments that lower residual risk, the BIA rule RTO + WRT <= MTD, four treatments, a budget optimizer, CISO approvals, recovery plans and sites, vendor SLAs, breach clocks and After-Action Reviews in PDF and JSON, with screens for all of these.
 Patch results are recorded by hand, because the shared incident format has none. Progress: `docs/IMPLEMENTATION_CHECKLIST.md`.
 
-Runs standalone from the files in `fixtures/` and never calls the M01 server. It can read controls and gaps from the compliance part (M08, M09), but does not need it.
+Runs standalone from the files in `fixtures/` and never calls the M01 server. It exchanges data with the compliance part (M08, M09) when a person asks, but does not need it.
 All data is synthetic (SRS A-01).
 
 | Path | Content |
@@ -23,6 +23,7 @@ All data is synthetic (SRS A-01).
 | `sample_data/compliance_export.json` | A file made by the compliance part from its mock data, for a demo without it |
 | `migrations/` | Alembic database migrations |
 | `scripts/local_postgres.py` | Local PostgreSQL without Docker |
+| `scripts/demo_data.py` | Fills an empty register with one synthetic story, for the demo |
 | `scripts/chaos.py` | Disturbs a running service and checks that nothing breaks (Gate 3) |
 | `Dockerfile`, `Dockerfile.dockerignore` | The image, and what may enter it |
 | `docs/` | RTM, checklist, open questions, fixture review, ADRs, database, test report, defense notes, `openapi.json` |
@@ -37,7 +38,7 @@ python -m venv .venv
 .venv\Scripts\python.exe -m grc.risk.scripts.make_signing_key
 ```
 
-`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`. The last command adds `GRC_SIGNING_KEY` for sealing CISO decisions. Keep it: without it, earlier seals cannot be checked.
+`make_env.py` writes random keys to `.env`. Never commit that file. This part uses `GRC_API_KEY` (role `ciso`) and `ADMIN_API_KEY`. The last command adds `GRC_SIGNING_KEY` for sealing CISO decisions, and `GRC_COMPLIANCE_KEY`, with which the compliance part can read one file from us and nothing else. Keep the first: without it, earlier seals cannot be checked.
 
 ## Run
 **Terminal 1**, leave it open:
@@ -66,14 +67,26 @@ After the four lines of "Set up once" (they write the keys to `.env`), from the 
 docker compose up -d --build --wait grc-risk
 ```
 
-This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. The two are not connected in Docker: the compliance part answers only to the names `127.0.0.1` and `localhost`. Save its file from http://127.0.0.1:8004/export.json and upload it on the Compliance screen.
+This starts `grc-risk` and its own PostgreSQL `grc-risk-db`, runs the migrations, and serves http://127.0.0.1:8005. It starts no other part of the platform and has its own Docker network. The data stays in the volume `grc-risk-data`, separate from `grc_risk.db`. `docker compose up -d --build --wait grc-compliance` starts the compliance part on port 8004. Started together, the two can read each other over `grc-link-net`: use the buttons on their screens. This link has not been run in containers yet.
 
 GitHub's check builds the images and starts all services on every pull request. They have not been run on our own laptop, where Docker is not installed. See `docs/TEST_REPORT.md`.
 
-## Link to the compliance part (M08, M09)
-Start the compliance part in one terminal, and this service in another with its address:
+## Demo data
+Use a new database, so that your own data stays as it is. First terminal:
 
 ```
+$env:GRC_DATABASE_URL = "sqlite:///grc_demo.db"
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+Second terminal: `.venv\Scripts\python.exe -m grc.risk.scripts.demo_data`. It prints how the level of one risk changes with a finding and a containment, and fills every screen. All of it is synthetic. It stops if the register already has a risk. The first screen, **Dashboard**, then shows what needs a person. It only counts; it makes no new score.
+
+## Link to the compliance part (M08, M09)
+Start the compliance part in one terminal, and this service in another, each with the address of the other. Both read `GRC_COMPLIANCE_KEY` from `.env`:
+
+```
+$env:RISK_URL = "http://127.0.0.1:8005"
 .venv\Scripts\python.exe -m uvicorn grc.compliance.web:app --port 8004
 ```
 
@@ -84,7 +97,13 @@ $env:COMPLIANCE_URL = "http://127.0.0.1:8004"
 
 1. Open **Compliance** and press **Get the newest data**. Without the other part, upload `grc/risk/sample_data/compliance_export.json` there.
 2. Open a risk and link the control that should reduce it. If a finding on the risk is also the evidence against a control (same `finding_id`), that control is suggested.
-3. The risk now shows the control, its state and the clauses it serves.
+3. The risk now shows the control, its state and the clauses it serves. An open breach case shows the control behind each notice, and a policy exception can name a policy of that part.
+4. The other way: in the compliance part, open **Risks** and press **Get the newest data from the risk part**. It then uses our findings and incidents for drift, shows our risks at the end of its trace, and shows signed policy exceptions. Without a connection, download `risk_export.json` on our Compliance screen and upload it there.
+
+| From | To | What |
+|---|---|---|
+| Compliance | Risk | Controls with their state, clauses, policies, gaps |
+| Risk | Compliance | Verified findings and their patch result, incidents, risks with levels, linked controls and treatments, signed policy exceptions |
 
 Nothing is read until a person asks. If the other part is off or sends something wrong, the last good copy stays. A control changes no risk level, because the SRS gives no rule for it (Q21). Why it works this way: `docs/adr/0005-compliance-link.md`.
 
@@ -141,6 +160,8 @@ The last line deletes only the data of the copy named `grc-chaos`. Without Docke
 | `GET /api/v1/response-times` | Mean MTTD, MTTC, MTTR |
 | `GET /api/v1/compliance` | Controls and gaps of the compliance part, with the risks linked to each control |
 | `POST /api/v1/compliance/refresh`, `.../file` | Read them from `COMPLIANCE_URL`, or upload the saved file |
+| `GET /api/v1/compliance/evidence` | Our file for the compliance part. Key: `GRC_COMPLIANCE_KEY`, or role `ciso` or `admin` |
+| `GET /api/v1/dashboard` | What needs a person, and risks by method and level |
 | `GET`, `POST /api/v1/risks/{risk_id}/controls`, `DELETE .../{control_id}` | Controls linked to a risk |
 | `GET /api/v1/audit-log` | Who did what |
 

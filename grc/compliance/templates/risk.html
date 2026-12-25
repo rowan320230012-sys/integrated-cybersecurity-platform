@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block body %}
+<h1>Risks linked to our controls</h1>
+{% if state %}<p>Received {{ state.at }} {{ "from the risk part directly" if state.source == "service" else "from an uploaded file" }}, written there {{ state.data.generated_at }}. Drift and traceability use these findings and incidents, not the samples.</p>
+{% else %}<p class="msg">Nothing received from the risk part yet. These are mock risks and sample findings.</p>{% endif %}
+<div class="card">{% if address %}<form method="post" action="/risk"><button name="action" value="fetch">Get the newest data from the risk part</button></form>{% endif %}
+<form method="post" action="/risk" enctype="multipart/form-data"><input type="hidden" name="action" value="upload"><input type="file" name="file" accept=".json" required aria-label="risk_export.json"><button>Upload risk_export.json</button></form>
+{% if state %}<form method="post" action="/risk"><button name="action" value="forget">Remove received data, use samples</button></form>{% endif %}
+{% if not address %}<small>To read it directly, start this app with RISK_URL and GRC_COMPLIANCE_KEY set. See the README.</small>{% endif %}</div>
+<table><tr><th>Risk</th><th>System</th><th>Inherent</th><th>Residual</th><th>Controls</th><th>Treatment</th></tr>
+{% for r in risks %}<tr><td>{{ r.title }}</td><td>{{ r.hostname }}</td><td>{{ (r.inherent_level or "not assessed")|replace("_", " ") }}{% if r.method %}<br><small>{{ r.method }}</small>{% endif %}</td><td>{{ (r.residual_level or "not calculated")|replace("_", " ") }}</td>
+<td>{% for c in r.control_ids %}<a href="/trace?control={{ c }}">{{ c }}</a> <span class="tag {{ states.get(c, "missing") }}">{{ states.get(c, "unknown here") }}</span> {% else %}none{% endfor %}</td>
+<td>{% for t in r.treatments %}{{ t.strategy }} ({{ t.state|replace("_", " ")|lower }}){{ ", " if not loop.last }}{% else %}none{% endfor %}</td></tr>{% else %}<tr><td colspan="6">The risk part has no risks yet.</td></tr>{% endfor %}</table>
+<p><small>Source: {{ source }}. Levels belong to the method named under them and are never compared across methods. The risk part owns them; we only show them.</small></p>
+<h2>Weak controls that no risk covers</h2>
+<ul>{% for c in alone %}<li><a href="/trace?control={{ c.control_id }}">{{ c.control_id }}</a> {{ c.title }} <span class="tag {{ states[c.control_id] }}">{{ states[c.control_id] }}</span></li>{% else %}<li>None.</li>{% endfor %}</ul>
+{% if exceptions %}<h2>Policy exceptions signed by the CISO</h2><ul>{% for e in exceptions %}<li>{{ e.policy }}: {{ e.hostname }}, until {{ e.valid_until }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

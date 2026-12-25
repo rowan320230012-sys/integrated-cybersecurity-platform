@@ -12,7 +12,7 @@ from grc.risk.app.api import (bia, compliance, findings, health, incidents, opti
 from grc.risk.app.config import database_url
 from grc.risk.app.db import revision
 from grc.risk.app.ingestion.fixtures import load_assets
-from grc.risk.app.web import compliance_pages, resilience_pages
+from grc.risk.app.web import compliance_pages, dashboard_page, resilience_pages
 from grc.risk.app.web.pages import install_pages
 from shared.services.errors import error, install_errors
 
@@ -28,7 +28,7 @@ def create_app(url: str | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="GRC Risk Management", version="0.11.0", lifespan=lifespan,
+    app = FastAPI(title="GRC Risk Management", version="0.12.0", lifespan=lifespan,
                   description="M10, M11, M12: risk register, six risk methods, "
                               "STRIDE and SPOF, Red findings, containments and patches, BIA, "
                               "treatments, budget optimizer, CISO approvals, "
@@ -55,6 +55,8 @@ def create_app(url: str | None = None) -> FastAPI:
     app.include_router(optimizer.router)
     app.include_router(resilience.router)
     app.include_router(compliance.router)
+    app.include_router(compliance.evidence)
+    app.include_router(dashboard_page.router)
     app.include_router(resilience_pages.router)
     app.include_router(compliance_pages.router)
     install_pages(app)

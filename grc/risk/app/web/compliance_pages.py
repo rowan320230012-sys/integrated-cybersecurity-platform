@@ -2,6 +2,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, File, Request, UploadFile
+from fastapi.responses import Response
 
 from grc.risk.app.api.risks import Db
 from grc.risk.app.ingestion import compliance as source
@@ -22,6 +23,14 @@ def _page(request: Request, session: Db, role: str, status: int = 200, **values)
 @router.get("")
 def compliance_page(request: Request, session: Db, role: Role):
     return _page(request, session, role)
+
+
+@router.get("/risk_export.json")
+def download(session: Db, role: Role):
+    """The same file that the compliance part reads directly, to carry by hand."""
+    return Response(compliance.handover(session).model_dump_json(by_alias=True, indent=1),
+                    media_type="application/json",
+                    headers={"Content-Disposition": 'attachment; filename="risk_export.json"'})
 
 
 @router.post("/refresh")

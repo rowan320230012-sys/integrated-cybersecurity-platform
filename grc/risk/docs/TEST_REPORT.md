@@ -1,13 +1,13 @@
 # Test report
 
-Run on 2026-12-25 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8, the Docker and chaos part of stage 9, and the link to the compliance part.
+Run on 2026-12-25 on one Windows 10 laptop with Python 3.14.11. Stages 0 to 8, stage 9 except the demo laptop, and the link to the compliance part.
 
 | Tests | Passed | Failed |
 |---|---|---|
-| Ours, no database or SQLite | 599 | 0 |
-| Ours, real PostgreSQL 16 | 347 | 0 |
+| Ours, no database or SQLite | 608 | 0 |
+| Ours, real PostgreSQL 16 | 356 | 0 |
 | Member 1's tests, unchanged | 20 | 0 |
-| The compliance part's tests | 77 | 0 |
+| The compliance part's tests | 126 | 0 |
 
 Two more are skipped on purpose: the lost and frozen database tests need PostgreSQL, so they do not run on SQLite.
 
@@ -31,9 +31,10 @@ The other methods, by `scripts/verify_method_tables.py`: 494 entries, 0 differen
 | Migrations | `test_migrations.py` |
 | Shared sample files | `test_fixtures.py` |
 | Link to M08 and M09 | `test_compliance_link.py`: the other part off, slow, wrong or changed; one test runs the real compliance code |
+| Dashboard, demo story, our file for M08 and M09 | `test_dashboard.py` |
 | Gate 3, chaos | `test_chaos.py`, which also runs `scripts/chaos.py` (16 checks) |
 
-Both parts were also started together with temporary databases: risk read the live file, and a risk showed control CTL-11, its state and its clauses in the browser.
+Both parts were also started together with temporary databases: risk read the live file, and a risk showed control CTL-11, its state and its clauses in the browser. With the demo story, the compliance part then read our file: its trace of CTL-11 ended in our risk, and after a verified patch CTL-11 was no longer drifted on either side.
 
 ## Bugs found by review and fixed
 The CBC solver with the option `threads=1` sometimes never ended on Windows and ignored its time limit. Found by timing large cases. The option is gone, limits were set from measurements, and `test_largest_allowed_size_ends_in_time` covers it.
@@ -43,7 +44,7 @@ With a database from before the newest migration, `/health` said `ok` and a find
 A finding with a NUL character in its text made every later incident on that asset fail on PostgreSQL. SQLite did not show it. Now covered by `test_nul_character_in_a_finding_does_not_block_incidents`.
 
 ## Not tested
-- The link to the compliance part inside Docker. That part refuses the container name `grc-compliance`; only the upload works there.
+- The link to the compliance part inside Docker. It is configured, and that part accepts the host name `grc-compliance` when started with the same setting, but no containers were run.
 - Docker on this laptop: not installed. On 2026-12-25 GitHub's check built the images on Linux, and `docker compose up --wait` ended with every service healthy (PR 15). For risk that means PostgreSQL answered and the migrations ran. The screens and our chaos checks were not run in the containers. Also checked, on Windows: the files each Dockerfile copies, with only the packages of its `requirements.txt` in a clean environment, start and answer for risk (with PostgreSQL) and compliance. pip also finds a Linux x86-64 package for every requirement.
 - Messages from the live M01 server: that link has not started. Only the sample files and changed copies of them were used.
 - GitHub's automatic check runs only the root `tests/` folder, so it does not run our tests.

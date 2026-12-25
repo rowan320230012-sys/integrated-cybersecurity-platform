@@ -39,6 +39,7 @@
 | 6 | الـ optimizer في حدود الميزانية (M11-02) | `app\domain\optimizer.py`، `app\services\optimizer.py` |
 | 7 | الطرق الستة، وSTRIDE وSPOF (M10-01، M10-02) | `app\domain\methodologies`، `app\domain\threat_model.py` |
 | 8 | خطط الرجوع والعقود وساعات البلاغ وتقرير ما بعد الحادث (M12-02، M12-03، M12-04) | `app\domain\recovery.py`، `sla.py`، `breach.py`، `aar.py` |
+| 9 | الـ dashboard وداتا الـ demo والربط بجزء شهد | `app\services\dashboard.py`، `scripts\demo_data.py`، `app\services\compliance.py` |
 
 ## تشغيل المشروع
 افتح PowerShell واكتب السطور دي واحد واحد:
@@ -57,11 +58,37 @@ Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
 
 كده بيشتغل على SQLite. تشغيل PostgreSQL مشروح في `grc\risk\README.md`.
 
+## داتا جاهزة للـ demo
+بتشتغل على database لوحدها، فالداتا بتاعتك ما بتتلمسش. الشباك الأول:
+
+```powershell
+Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+$env:GRC_DATABASE_URL = "sqlite:///grc_demo.db"
+.venv\Scripts\python.exe -m alembic -c grc/risk/alembic.ini upgrade head
+.venv\Scripts\python.exe -m uvicorn grc.risk.app.main:app --port 8005
+```
+
+الشباك التاني:
+
+```powershell
+Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+.venv\Scripts\python.exe -m grc.risk.scripts.demo_data
+```
+
+كل الداتا دي synthetic. لو عايز تعيدها من الأول، اقفل السيرفر وامسح `grc_demo.db`.
+
 ## ربطه بجزء شهد
+مرة واحدة بس، عشان يتعمل الـ key بتاع الربط (مش بيغيّر الـ keys القديمة):
+
+```powershell
+.venv\Scripts\python.exe -m grc.risk.scripts.make_signing_key
+```
+
 محتاج شباكين PowerShell. الأول لجزء شهد:
 
 ```powershell
 Set-Location "D:\Member5_GRC_Project\integrated-cybersecurity-platform"
+$env:RISK_URL = "http://127.0.0.1:8005"
 .venv\Scripts\python.exe -m uvicorn grc.compliance.web:app --port 8004
 ```
 
@@ -76,7 +103,8 @@ $env:COMPLIANCE_URL = "http://127.0.0.1:8004"
 
 1. ادخل على جزءك، وافتح **Compliance**، ودوس **Get the newest data**.
 2. افتح أي risk، ومن **Compliance controls** اختار الـ control ودوس **Link control**.
-3. لو جزء شهد مقفول: من نفس الشاشة ارفع `grc\risk\sample_data\compliance_export.json`.
+3. في جزء شهد افتح **Risks**، ودوس **Get the newest data from the risk part**. الـ findings والـ incidents والـ risks بتوعك هيظهروا عندها.
+4. لو جزء شهد مقفول: من نفس الشاشة ارفع `grc\risk\sample_data\compliance_export.json`.
 
 الربط بيعرض الـ control والمواد القانونية جنب الـ risk، وما بيغيرش مستوى الـ risk.
 
@@ -88,7 +116,7 @@ docker compose up -d --build --wait grc-risk grc-compliance
 ```
 
 - جزءك: http://127.0.0.1:8005 ، وجزء شهد: http://127.0.0.1:8004
-- جوه Docker الاتنين لسه مش مربوطين مباشرة: نزّل الملف من http://127.0.0.1:8004/export.json وارفعه في شاشة Compliance. وكل واحد له database لوحده.
+- الربط بين الاتنين متجهز جوه Docker، بس لسه ماتجربش هناك. وكل واحد له database لوحده.
 - الـ database جوه Docker منفصلة عن اللي بتشتغل بيها من غيره، فهتبدأ فاضية.
 - عشان تقفلهم: `docker compose stop grc-risk grc-compliance`
 

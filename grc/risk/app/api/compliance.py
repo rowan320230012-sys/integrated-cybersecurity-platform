@@ -1,17 +1,46 @@
 """Controls and gaps from the compliance part (M08, M09), linked to risks by a person."""
+import hmac
+import os
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, File, Request, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Request, Security, UploadFile
 
 from grc.risk.app.api.risks import Db, allowed
 from grc.risk.app.ingestion import compliance as source
-from grc.risk.app.schemas.compliance import ComplianceRead, ControlLink, ImportRead, RiskControlRead
-from grc.risk.app.services import compliance
+from grc.risk.app.schemas.compliance import (ComplianceRead, ControlLink, ImportRead, RiskControlRead,
+                                             RiskExport)
+from grc.risk.app.services import compliance, dashboard
+from grc.risk.app.schemas.dashboard import DashboardRead
+from shared.services.auth import current_role, header
 from shared.services.errors import ApiError
 
 router = APIRouter(prefix="/api/v1", tags=["Compliance link"], dependencies=[Depends(allowed)])
 Role = Annotated[str, Depends(allowed)]
+
+
+def compliance_reader(key: Annotated[str | None, Security(header)] = None) -> None:
+    """The compliance part has its own key, which can read this one file and nothing else."""
+    expected = os.getenv("GRC_COMPLIANCE_KEY")
+    if key and expected and hmac.compare_digest(key.encode(), expected.encode()):
+        return
+    if (role := current_role(key)) not in ("ciso", "admin"):
+        raise HTTPException(403, f"Role {role} is not allowed to do this")
+
+
+evidence = APIRouter(prefix="/api/v1", tags=["Compliance link"],
+                     dependencies=[Depends(compliance_reader)])
+
+
+@evidence.get("/compliance/evidence", response_model=RiskExport)
+def risk_export(session: Db):
+    """Our findings, incidents, risks with their controls, and signed policy exceptions."""
+    return compliance.handover(session)
+
+
+@router.get("/dashboard", response_model=DashboardRead, tags=["Dashboard"])
+def read_dashboard(session: Db):
+    return dashboard.read(session)
 
 
 @router.get("/compliance", response_model=ComplianceRead)

@@ -59,7 +59,7 @@ def test_three_tiers_are_linked():
 
 def test_trace_reaches_from_clause_to_risk_item():
     trace = analysis.trace("CTL-11")
-    assert trace["clauses"] and trace["documents"] and trace["risk_item"]["risk_id"] == "RISK-CTL-11"
+    assert trace["clauses"] and trace["documents"] and [r["risk_id"] for r in trace["risk_items"]] == ["mock-risk-1"]
     assert {e["type"] for e in trace["evidence"]} == {"Red finding", "Blue incident"}
     assert analysis.trace("nope") is None
     assert analysis.export()["gaps"]
