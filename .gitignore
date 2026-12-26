@@ -26,3 +26,6 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Output of the Blue pipeline: it contains log lines
+blue_output/

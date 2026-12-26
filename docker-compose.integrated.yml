@@ -1,0 +1,10 @@
+# Integrated mode (SRS A-04): the shared API sends verified findings and incidents to the GRC risk part.
+# docker compose -f docker-compose.yml -f docker-compose.integrated.yml up -d --build --wait
+# Without this file each part runs alone. GRC_WEBHOOK_KEY in .env is the key between the two.
+services:
+  m01-api:
+    environment:
+      GRC_URL: http://grc-risk:8005
+      GRC_WEBHOOK_KEY: ${GRC_WEBHOOK_KEY:?set GRC_WEBHOOK_KEY in .env, see docs/integration_guide.md}
+  grc-risk:
+    networks: [secnet]

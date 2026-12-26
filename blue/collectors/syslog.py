@@ -20,7 +20,7 @@ _REPEATED = re.compile(r"^message repeated (\d+) times: \[ ?(.*)\]$")
 # sure the address is the LAST "from ... port ...", the one sshd itself wrote.
 _SSH = re.compile(
     r"^(?P<result>Failed|Accepted) (?P<method>\S+) for (?P<invalid>invalid user )?"
-    r"(?P<user>.*) from (?P<ip>\S+) port (?P<port>\d+) ssh2(?:: .*)?$")
+    r"(?P<user>.*) from (?P<ip>\S+) port (?P<port>\d+) ssh2(?::(?: .*)?)?$")
 _CRON_RUN = re.compile(r"^\((?P<user>[^)]+)\) CMD \((?P<command>.*)\)$")
 _CRONTAB = re.compile(r"^\((?P<user>[^)]+)\) (?P<action>REPLACE|DELETE) \((?P<target>[^)]+)\)$")
 _STARTED = re.compile(r"^Started (?P<unit>\S+\.(?:service|timer))\b")

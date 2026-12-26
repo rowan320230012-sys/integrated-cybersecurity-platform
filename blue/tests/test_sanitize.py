@@ -125,6 +125,17 @@ def test_only_the_real_part_of_a_mixed_value_is_removed():
         assert "evil.exe" in str(clean) and RUN not in str(clean) and tags.run_ids == (RUN,)
 
 
+@pytest.mark.parametrize("ending", ["ssh2: {tag}", "ssh2 {tag}", "ssh2: RSA {tag}", "ssh2: {tag} {tag}"])
+@pytest.mark.parametrize("result, kind", [("Failed", "auth_failure"), ("Accepted", "auth_success")])
+def test_a_tag_at_the_end_does_not_hide_an_ssh_login(ending, result, kind):
+    line = (f"2026-12-25T08:00:00Z h sshd[1]: {result} password for invalid user a from 1.1.1.1 port 1 ssh2: "
+            "from 10.10.66.6 port 5 " + ending.format(tag=f"X-Exercise-Run-ID={RUN}"))
+    result = collect([line], LogSource.AUTH, Provenance.SYNTHETIC)
+    event = result.events[0]
+    assert (event.event_type, str(event.src_ip)) == (kind, "10.10.66.6")
+    assert RUN not in str(event) and result.tags[0].run_ids == (RUN,)
+
+
 def _events(run_id, stage):
     hexed = f"curl -H X-Exercise-Run-ID:{run_id} http://x/{run_id}".encode().hex().upper()
     auth = [f"2026-12-25T08:00:00Z h sshd[1]: Failed password for bob from 10.10.66.6 port 5 ssh2: "

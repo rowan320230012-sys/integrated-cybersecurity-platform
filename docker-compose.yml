@@ -78,6 +78,24 @@ services:
       - grc-compliance-data:/app/grc/compliance/var
     networks: [grc-compliance-net, grc-link-net]
 
+  # Blue (M05-M07). A command, not a server, so it starts only when asked:
+  # docker compose run --rm blue run --auth blue/samples/auth.log --provenance synthetic
+  # Containment is a dry run unless --live is given, and then it changes only this container.
+  blue:
+    build:
+      context: .
+      dockerfile: blue/Dockerfile
+    profiles: [blue]
+    environment:
+      BLUE_API_KEY: ${BLUE_API_KEY:-}
+      BLUE_PROTECTED_IPS: ${BLUE_PROTECTED_IPS:-}   # addresses of the GRC servers, never blocked
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}   # empty: the briefs use the template
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    cap_add: [NET_ADMIN]
+    volumes:
+      - blue-output:/app/blue_output
+    networks: [secnet]
+
 networks:
   secnet:
     driver: bridge
@@ -92,3 +110,4 @@ volumes:
   pg-data:
   grc-risk-data:
   grc-compliance-data:
+  blue-output:

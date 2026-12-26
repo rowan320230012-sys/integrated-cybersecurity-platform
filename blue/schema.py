@@ -25,6 +25,7 @@ class LogSource(str, Enum):
     AUDITD = "auditd"
     SURICATA = "suricata"
     FIREWALL = "firewall"
+    WINDOWS = "windows"      # converted by windows_adapter.py, not read by `cli parse`
 
 
 class EventType(str, Enum):

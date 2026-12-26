@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
         epilog="Example: python -m blue.cli parse blue/samples/auth.log --source auth "
                "--provenance synthetic")
     parse.add_argument("file", type=Path, help="log file to read")
-    parse.add_argument("--source", required=True, choices=[s.value for s in LogSource])
+    parse.add_argument("--source", required=True, choices=[s.value for s in LogSource if s is not LogSource.WINDOWS])
     parse.add_argument("--provenance", required=True, choices=[p.value for p in Provenance],
                        help="lab = recorded on your lab VM; synthetic = made up")
     parse.add_argument("--year", type=int, help="for timestamps like 'Dec 25 10:00:00'")
