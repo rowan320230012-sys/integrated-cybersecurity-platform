@@ -9,6 +9,7 @@ from shared.database import db
 from shared.models.common import Severity, UtcTime
 from shared.models.finding import Finding
 from shared.routers.exercises import audit
+from shared.services import auditlog
 from shared.services.auth import current_role, require
 from shared.services.errors import ApiError
 from shared.services.notify import queue
@@ -34,7 +35,7 @@ def parse(items: list[dict]) -> list[Finding]:
     return findings
 
 
-@router.post("", status_code=201)
+@router.post("", status_code=201, dependencies=[Depends(auditlog.serialize_writes)])
 def post_findings(request: Request, response: Response, body: dict = Body(...),
                   role: str = Depends(require("red_operator", "admin")),
                   session: Session = Depends(db.get_session)):

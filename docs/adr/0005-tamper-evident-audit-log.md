@@ -1,0 +1,5 @@
+# ADR 0005: The audit log seals each row with the row before it
+**Status:** proposed
+**Context:** The audit log was append-only only in our code. Someone with database access could edit or delete rows unseen (E04-01).
+**Decision:** Each row stores `prev_hash` and `row_hash`. `row_hash` is SHA-256 over the previous seal and the row's own fields, or HMAC-SHA256 with the secret `AUDIT_HMAC_KEY` when it is set (`shared/services/auditlog.py`). `GET /api/v1/admin/audit/verify` walks the rows and names the first bad one. Writers take one process-wide lock, because on PostgreSQL two simultaneous writers read the same previous seal and fork the chain (shown with 200 parallel writes: broken at row 2 without the lock, unbroken with it). Tables of existing databases get the two columns added at start; older rows are reported as `before_chain`.
+**Consequences:** A changed or removed row in the middle is found. Rows removed from the end are not, unless the latest `head_seal` was recorded elsewhere. The lock covers one server process only. Changing `AUDIT_HMAC_KEY` later makes old rows look altered, so it must never change.

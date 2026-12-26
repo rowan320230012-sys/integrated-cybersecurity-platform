@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 CODES = {401: "UNAUTHORIZED", 403: "FORBIDDEN", 404: "NOT_FOUND",
-         409: "CONFLICT", 422: "VALIDATION_ERROR"}
+         409: "CONFLICT", 422: "VALIDATION_ERROR", 429: "TOO_MANY_REQUESTS"}
 
 
 class ApiError(HTTPException):

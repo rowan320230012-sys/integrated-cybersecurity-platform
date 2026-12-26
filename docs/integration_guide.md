@@ -18,3 +18,9 @@ Create your keys with `python scripts/make_env.py`. Never commit `.env`.
 - Tag traffic (Red): `from shared.tagging import tag_headers`
 - Remove tags before ML (Blue): `from shared.tagging import strip_tags`
 - Audit log (GRC, admin): `GET /api/v1/admin/audit`
+
+## Added later
+- `GET /api/v1/exercises` lists runs, newest first.
+- Incident optional fields: see `conventions.md` item 10. Example: `fixtures/incident_patched_sample.json`.
+- Over its hourly limit (if `CALL_BUDGET_PER_HOUR` is set) a role gets 429 with code `BUDGET_EXCEEDED`.
+- Admin: `GET /api/v1/admin/audit/verify` (ciso, admin) and `GET /api/v1/admin/usage` (admin).

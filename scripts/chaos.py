@@ -3,6 +3,7 @@ import json
 import os
 import random
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -48,4 +49,19 @@ for _ in range(100):
     times.append(reply.elapsed.total_seconds() * 1000)
 p95 = sorted(times)[94]
 check(f"API-01 p95 = {p95:.1f} ms (limit 500 ms)", p95 < 500)
+
+
+def start_run(n):
+    with httpx.Client(base_url=api.base_url, timeout=30) as own:  # one connection per thread
+        return own.post("/api/v1/exercises", headers=red,
+                        json={"name": f"parallel-{n}", "target_asset_ids": [asset]}).status_code
+
+
+with ThreadPoolExecutor(32) as pool:
+    codes = list(pool.map(start_run, range(100)))
+admin = {"X-API-Key": os.environ["ADMIN_API_KEY"]}
+report = api.get("/api/v1/admin/audit/verify", headers=admin).json()
+check("100 writes at the same moment all succeeded", codes.count(201) == 100)
+check(f"audit log is still one unbroken chain ({report['checked']} rows sealed)",
+      report["valid"] and report["checked"] >= 100)
 sys.exit(1 if failures else 0)
