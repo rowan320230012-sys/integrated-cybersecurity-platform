@@ -1,0 +1,6 @@
+# SYNTHETIC sample written by hand for tests. Not real telemetry.
+2026-12-25T10:10:00.000000+02:00 app-linux-01 CRON[1500]: (s.linux) CMD (/usr/local/bin/backup.sh)
+2026-12-25T10:11:00.000000+02:00 app-linux-01 crontab[1510]: (s.developer) REPLACE (s.developer)
+2026-12-25T10:12:00.000000+02:00 app-linux-01 systemd[1]: Started example-agent.service - Harmless example unit.
+2026-12-25T10:13:00.000000+02:00 app-linux-01 kernel: [UFW BLOCK] IN= OUT=eth0 SRC=10.10.1.21 DST=10.10.66.6 LEN=60 PROTO=TCP SPT=51000 DPT=4444
+2026-12-25T10:14:00.000000+02:00 app-linux-01 kernel: usb 1-1: new high-speed USB device

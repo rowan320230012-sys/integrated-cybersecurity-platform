@@ -1,0 +1,10 @@
+# SYNTHETIC sample written by hand for tests. Not real telemetry.
+node=app-linux-01 type=SYSCALL msg=audit(1798186500.100:501): arch=c000003e syscall=42 success=yes exit=0 auid=1001 uid=1001 comm="curl" exe="/usr/bin/curl" key="blue_outbound"
+node=app-linux-01 type=SOCKADDR msg=audit(1798186500.100:501): saddr=0200115C0A0A42060000000000000000
+node=app-linux-01 type=SYSCALL msg=audit(1798186560.200:502): arch=c000003e syscall=257 success=yes exit=3 auid=1001 uid=0 comm="tee" exe="/usr/bin/tee" key="blue_cron"
+node=app-linux-01 type=CWD msg=audit(1798186560.200:502): cwd="/tmp"
+node=app-linux-01 type=PATH msg=audit(1798186560.200:502): item=0 name="/etc/cron.d/" nametype=PARENT
+node=app-linux-01 type=PATH msg=audit(1798186560.200:502): item=1 name="/etc/cron.d/example-job" nametype=CREATE
+node=app-linux-01 type=SYSCALL msg=audit(1798186620.300:503): arch=c000003e syscall=257 success=yes exit=3 auid=1001 uid=0 comm="tee" exe="/usr/bin/tee" key="blue_systemd"
+node=app-linux-01 type=PATH msg=audit(1798186620.300:503): item=0 name="/etc/systemd/system/example-agent.service" nametype=CREATE
+node=app-linux-01 type=USER_AUTH msg=audit(1798186680.400:504): pid=1600 uid=0 auid=4294967295 msg='op=PAM:authentication acct="s.hr" exe="/usr/sbin/sshd" addr=10.10.66.6 terminal=ssh res=failed'

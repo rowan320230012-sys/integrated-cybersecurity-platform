@@ -19,14 +19,15 @@ before a pull request.
 ```python
 from blue.windows_collector import collect_file
 from blue.windows_collector.inputs import host_assets
-from shared.tagging import strip_tags
 
 assets = host_assets()
 host_ips = {name: item["ip"] for name, item in assets.items()}
 host_ids = {name: item["asset_id"] for name, item in assets.items()}
-result = collect_file("export.xml", host_ips, host_ids)
-clean = [strip_tags(e) for e in result.events]    # before any rule or ML feature (DEP-02)
+result = collect_file("export.xml", host_ips, host_ids)   # .events, .skipped, .errors, .tags
 ```
+
+Exercise tags and run IDs are already removed from every event with `blue.sanitize` (DEP-02). They are kept only in
+`result.tags`, for scoring. Never give `tags` to a rule or a model.
 
 ## Events
 | Event | Source | mitre_hint |
@@ -55,7 +56,7 @@ Debugger T1546.012, service ImagePath/ServiceDll T1543.003.
 | user | account name without domain |
 | process | full path of the program |
 | mitre_hint | technique ID or null |
-| raw_log | the original event XML, unchanged |
+| raw_log | the original event XML; only exercise tags are removed |
 
 Missing values are `null`. Command line, logon type, domain and so on stay in `raw_log`;
 `parser.parse_event(raw_log).data` returns them.
@@ -67,6 +68,8 @@ Missing values are `null`. Command line, logon type, domain and so on stay in `r
 - 13, 19, 20, 21: Sysmon with a configuration that includes them.
 
 ## Limits
+- A run ID is not found in encodings other than those of `blue.sanitize` and one layer of base64.
+- A stage name written to the registry (`setx ATTACK_STAGE recon`) stays in the data field of a Sysmon 13 or 4657 event.
 - **The sample is synthetic**, not recorded on a real computer. Every event in it says so, also in `raw_log`.
 - **Live mode has not been run on real Windows**; the tests replace `wevtutil` with a fake.
 - Live mode reads the newest events once. It does not remember its position, so two runs can return the same event.

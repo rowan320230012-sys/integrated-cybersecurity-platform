@@ -1,17 +1,20 @@
 """All events here and in samples/ are SYNTHETIC. No test needs Windows or the network."""
+import base64
 import json
 import subprocess
 import sys
 from types import SimpleNamespace
+from xml.sax.saxutils import escape
 
 import pytest
 
+from blue.sanitize import Tags
 from blue.windows_collector import FIELDS, collect_file, collect_live, collect_text
 from blue.windows_collector.__main__ import SAMPLE, main
 from blue.windows_collector.inputs import host_assets
 from blue.windows_collector.normalizer import SECURITY, SYSMON, WMI, normalize
 from blue.windows_collector.parser import WindowsEvent, parse_event, split_events
-from shared.tagging import extract_tags, strip_tags
+from blue.windows_collector.tags import clean_event
 
 
 def make(event_id, provider=SECURITY, time="2026-12-01T10:00:00Z", **data):
@@ -164,14 +167,117 @@ def test_time_is_converted_to_utc():
             normalize(make(4625, time=bad))
 
 
-def test_exercise_tags_can_be_removed_and_do_not_change_the_hint(sample):
-    """DEP-02: the caller runs strip_tags() before rules and ML; the collector itself ignores the tags."""
-    raw = with_id(sample, 4688)[1]["raw_log"]
-    tagged = raw.replace("-NoProfile", "-NoProfile X-Attack-Stage=recon")
-    event = collect_text(tagged).events[0]
-    assert extract_tags(event) == {"X-Attack-Stage": "recon"}
-    assert extract_tags(strip_tags(event)) == {}
-    assert event["mitre_hint"] == collect_text(raw).events[0]["mitre_hint"]
+# --- exercise tags (DEP-02) ---
+
+RUN = "3f1c2a9e-1111-4222-8333-abcdefabcdef"
+OTHER_RUN = "9b7d5c3a-2222-4333-9444-0123456789ab"
+
+
+def powershell(command):
+    """The sample 4688 PowerShell event with another command line."""
+    raw = next(r for r in split_events(SAMPLE.read_text(encoding="utf-8")) if "-EncodedCommand" in r)
+    old = parse_event(raw).data["CommandLine"]
+    return raw.replace(old, escape(command, {'"': "&quot;"}))
+
+
+def encoded(command):
+    return "powershell.exe -EncodedCommand " + base64.b64encode(command.encode("utf-16-le")).decode()
+
+
+def encoded_utf8(command):
+    return f"[Convert]::FromBase64String('{base64.b64encode(command.encode()).decode()}')"
+
+
+TAGGED = {
+    "header": 'curl.exe -H "X-Exercise-Run-ID: {run}" -H "X-Attack-Stage: recon" http://10.10.0.11',
+    "powershell headers": "iwr http://10.10.0.11 -Headers @{{'X-Exercise-Run-ID'='{run}'; 'X-Attack-Stage'='recon'}}",
+    "json": '{{"name":"X-Exercise-Run-ID","value":"{run}"}}',
+    "url": "curl.exe http://10.10.0.11/?a=%3Cb%3E&exercise_run_id%3D{run}",
+    "variable": "set EXERCISE_RUN_ID={run}",
+    "braces": "echo X-Exercise-Run-ID: {{{run}}} X-Attack-Stage: {{recon}}",
+    "setx": "setx EXERCISE_RUN_ID {run} & setx ATTACK_STAGE recon",
+    "parameter": 'run.ps1 --exercise-run-id "{run}" -AttackStage recon',
+    "bad characters": "echo X-Exercise-Run-ID: {run} \\ud800 \\x00 \\uffff",
+}
+
+
+@pytest.mark.parametrize("make_command", [str, encoded, encoded_utf8])
+@pytest.mark.parametrize("form", TAGGED)
+def test_run_ids_never_reach_an_event(form, make_command):
+    """Two runs give the same event: nothing is left for a rule or a model to learn from."""
+    first, second = (collect_text(powershell(make_command(TAGGED[form].format(run=run)))) for run in (RUN, OTHER_RUN))
+    assert not first.errors and len(first.events) == 1 and first.events == second.events
+    event = first.events[0]
+    dumped = json.dumps(event).lower()
+    for trace in (RUN, "run-id", "run_id", "attack-stage", "recon"):
+        assert trace not in dumped
+    assert encoded(RUN).split()[-1][:30] not in event["raw_log"]
+    assert (first.tags[0].run_ids, second.tags[0].run_ids) == ((RUN,), (OTHER_RUN,))
+    assert (event["user"], event["mitre_hint"]) == ("s.admin", "T1059.001")  # the rest still works
+    assert parse_event(event["raw_log"]).data["ParentProcessName"] == r"C:\Windows\explorer.exe"
+
+
+def test_a_field_named_like_a_tag_is_removed():
+    raw = powershell("whoami").replace(
+        "</EventData>", f'<Data Name="X-Exercise-Run-ID">{RUN}</Data><Data Name="X-Attack-Stage">recon</Data></EventData>')
+    result = collect_text(raw)
+    assert result.events == collect_text(powershell("whoami")).events
+    assert (result.tags[0].run_ids, result.tags[0].stages) == ((RUN,), ("recon",))
+
+
+def test_a_run_id_alone_is_removed_when_another_event_names_it():
+    result = collect_text(powershell(f"cmd /c type C:\\lab\\{RUN}.txt") + powershell(f"set EXERCISE_RUN_ID={RUN}"))
+    assert len(result.events) == 2 and RUN not in str(result.events)
+
+
+@pytest.mark.parametrize("value", [f" {RUN} ", f"{{{RUN}}}", f"\n{RUN.upper()}\n"])
+def test_a_run_id_is_learned_from_a_field_with_other_characters(value):
+    field = powershell("whoami").replace("</EventData>", f'<Data Name="X-Exercise-Run-ID">{value}</Data></EventData>')
+    result = collect_text(field + powershell(f"type {RUN}.txt"))
+    assert len(result.events) == 2 and RUN not in str(result.events) and result.tags[0].run_ids == (RUN,)
+
+
+@pytest.mark.parametrize("alone", [RUN.upper(), RUN.replace("-", ""), encoded(f"type {RUN}"), encoded_utf8(f"type {RUN}")])
+def test_other_forms_of_a_known_run_id_are_removed(alone):
+    first, second = (collect_text(powershell(alone if run == RUN else "") + powershell(f"set EXERCISE_RUN_ID={run}"))
+                     for run in (RUN, OTHER_RUN))
+    command = parse_event(first.events[0]["raw_log"]).data["CommandLine"]
+    assert alone.split()[-1] not in command and RUN.replace("-", "") not in command.replace("-", "").lower()
+    assert first.events[1] == second.events[1]
+
+
+@pytest.mark.parametrize("event_id, name, value", [(13, "TargetObject", "Details"), (4657, "ObjectValueName", "NewValue")])
+@pytest.mark.parametrize("quote", ['"', "'"])
+def test_run_id_written_to_the_registry_is_removed(event_id, name, value, quote):
+    raw = next(r for r in split_events(SAMPLE.read_text(encoding="utf-8")) if f"<EventID>{event_id}<" in r)
+    data = parse_event(raw).data
+    for field, new in ((name, "EXERCISE_RUN_ID"), (value, RUN)):
+        raw = raw.replace(f'"{field}">{data[field]}<', f'"{field}">{new}<')
+    result = collect_text(raw.replace('"', quote))   # wevtutil writes single quotes
+    assert len(result.events) == 1 and RUN not in str(result.events) and result.tags[0].run_ids == (RUN,)
+
+
+def test_cdata_is_cleaned():
+    raw = powershell("CMD").replace(">CMD<", f"><![CDATA[a <b> X-Exercise-Run-ID: {RUN}]]><")
+    result = collect_text(raw)
+    assert RUN not in str(result.events)
+    assert parse_event(result.events[0]["raw_log"]).data["CommandLine"] == "a <b>"
+    plain = powershell("CMD").replace(">CMD<", "><![CDATA[a <b>]]><")
+    assert clean_event(plain) == (plain, Tags())
+
+
+def test_events_without_tags_are_not_changed(sample):
+    raws = split_events(SAMPLE.read_text(encoding="utf-8"))
+    odd = powershell(r'cmd /c echo "a%3Cb & \x41 <c>" > \\srv\share\new.txt') + "\r\n"
+    for raw in [*raws, odd]:
+        assert clean_event(raw, [RUN]) == (raw, Tags())
+    assert [e["raw_log"] for e in sample.events] == [r for r in raws if "<EventID>4634<" not in r]
+    assert sample.tags == [Tags()] * 18
+
+
+def test_a_fake_tag_does_not_hide_the_event():
+    raw = powershell("whoami").replace(">s.admin<", ">X-Attack-Stage: s.admin<")
+    assert "s.admin" in collect_text(raw).events[0]["user"]
 
 
 # --- damaged input and file formats ---
@@ -214,6 +320,17 @@ def test_live_collection(monkeypatch):
     assert "EventID=4769" in calls[0][3]
     with pytest.raises(ValueError):
         collect_live(max_events=0)
+
+
+def test_live_run_id_of_one_log_is_removed_from_the_others(monkeypatch):
+    def fake(command, **_):
+        text = powershell(f"type {RUN}.txt" if command[2] == "Security" else f"set EXERCISE_RUN_ID={RUN}")
+        return SimpleNamespace(returncode=0, stdout=text.encode("utf-16-le"))
+
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(subprocess, "run", fake)
+    result = collect_live()
+    assert len(result.events) == 3 and RUN not in str(result.events)
 
 
 def test_live_needs_windows(monkeypatch):
