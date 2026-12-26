@@ -3,26 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Workspace</title>
+<title>Workspace · Shared Platform</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2b33'/%3E%3Cpath d='M8 22h4v-5H8zm6 0h4v-9h-4zm6 0h4V9h-4z' fill='%235cc2b4'/%3E%3C/svg%3E">
 <style>
- body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:1000px;padding:0 1rem}
- input,button{font-size:1rem;padding:.4rem .6rem}
- table{border-collapse:collapse;width:100%;font-size:.9rem}
- th,td{border:1px solid #ccc;padding:.35rem .5rem;text-align:left;vertical-align:top}
- th{background:#f2f2f2}
+/* Same look as the GRC part: colours, sidebar, cards, buttons and level badges. */
+:root {
+  --ink: #14252b; --soft: #52646b; --line: #d8e0e2; --paper: #fff; --back: #f1f4f5; --side: #0f2b33; --side-soft: #a9c0c5;
+  --main: #0c6b72; --main-dark: #08535a; --tint: #e3f0f0;
+  --good: #1c6b45; --good-back: #dff0e6; --warn: #7a5200; --warn-back: #fdf0cc; --bad: #a12a25; --bad-back: #fbe4e1;
+  --t0: #e4e9ea; --t1: #cfe3dc; --t2: #e3e6b4; --t3: #f5cf73; --t4: #ea9250; --t5: #a82a24;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--back); color: var(--ink); font: 15px/1.5 "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; }
+h1, h2, h3, p, dl, dd, ul { margin: 0; }
+h1 { font-size: 1.6rem; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; }
+h2 { font-size: 1.05rem; font-weight: 600; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid #e09a1f; outline-offset: 2px; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--mono); font-size: .86em; }
+.note { color: var(--soft); font-size: .87rem; }
+.tight { white-space: nowrap; }
+
+/* Frame */
+.shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+.side { background: var(--side); color: #fff; padding: 1.1rem .75rem 2rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: .6rem; padding: 0 .5rem 1rem; font-weight: 600; line-height: 1.2; }
+.brand svg { width: 30px; height: 30px; flex: none; } .brand span { display: block; font-weight: 400; font-size: .8rem; color: var(--side-soft); }
+.side h2 { font-size: .8rem; font-weight: 500; color: var(--side-soft); padding: 1rem .6rem .3rem; }
+.side button.nav { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .65rem; padding: .42rem .6rem; border: 0; border-radius: 6px; background: none; color: #e4eeef; font-size: .92rem; text-align: left; cursor: pointer; }
+.side button.nav:hover { background: #1b3f49; } .side button.nav[aria-current="page"] { background: #d5ecea; color: var(--side); font-weight: 600; }
+.side .n { font-size: .8rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.top { display: flex; align-items: center; gap: .75rem; padding: .6rem 1.75rem; background: var(--paper); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+.top .right { margin-left: auto; display: flex; gap: .75rem; align-items: center; font-size: .9rem; }
+.synthetic { display: inline-flex; align-items: center; gap: .4rem; background: var(--warn-back); color: var(--warn); border: 1px solid #e8cf8a; border-radius: 5px; padding: .15rem .6rem; font-size: .84rem; font-weight: 600; }
+main { padding: 1.6rem 1.75rem 4rem; max-width: 1360px; } main:focus { outline: none; }
+.page-head { margin-bottom: 1.25rem; } .page-head p { color: var(--soft); max-width: 68ch; margin-top: .3rem; }
+.menu-btn { display: none; border: 0; background: none; cursor: pointer; padding: .35rem; border-radius: 6px; } .menu-btn:hover { background: var(--back); }
+
+/* Blocks */
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.25rem; margin-bottom: 1.1rem; min-width: 0; }
+.panel h2 + p { margin-top: .4rem; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 1.1rem; overflow: hidden; }
+.figures > * { padding: .9rem 1.25rem; border: 0; border-right: 1px solid var(--line); margin-right: -1px; background: none; text-align: left; color: inherit; cursor: pointer; }
+.figures > *:hover { background: var(--tint); }
+.figures strong { display: block; font-size: 1.7rem; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; } .figures span { color: var(--soft); font-size: .88rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #b4c3c7; background: #fff; border-radius: 6px; padding: .42rem .9rem; cursor: pointer; color: var(--ink); font-weight: 500; white-space: nowrap; }
+.btn:hover { border-color: var(--main); color: var(--main-dark); } .btn:disabled { opacity: .55; cursor: default; }
+.btn.primary { background: var(--main); border-color: var(--main); color: #fff; } .btn.primary:hover { background: var(--main-dark); }
+.level { display: inline-block; padding: .08rem .55rem; border-radius: 4px; font-size: .87rem; font-weight: 600; white-space: nowrap; }
+.s-critical { background: var(--t5); color: #fff; } .s-high { background: var(--t4); } .s-medium { background: var(--t3); } .s-low { background: var(--t2); } .s-info, .s-none { background: var(--t0); }
+.tier-1 { background: var(--t5); color: #fff; } .tier-2 { background: var(--t4); } .tier-3 { background: var(--t3); } .tier-4 { background: var(--t2); }
+.alert { display: flex; gap: .65rem; align-items: center; border-radius: 6px; padding: .65rem .9rem; margin-bottom: 1rem; border: 1px solid #bcd9da; background: var(--tint); overflow-wrap: anywhere; }
+.alert.bad { background: var(--bad-back); border-color: #e5b3ae; color: var(--bad); }
+.empty { display: grid; justify-items: center; gap: .4rem; text-align: center; padding: 2rem 1rem; color: var(--soft); } .empty strong { color: var(--ink); }
+.skeleton { display: grid; gap: .7rem; padding: .5rem 0; } .skeleton i { height: 1.1rem; border-radius: 4px; background: #e3e9eb; animation: pulse 1.2s ease-in-out infinite alternate; } .skeleton i:nth-child(2) { width: 82%; } .skeleton i:nth-child(3) { width: 60%; }
+@keyframes pulse { to { opacity: .45; } }
+
+/* Tables */
+.toolbar { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-bottom: .85rem; }
+.search { display: flex; align-items: center; gap: .5rem; border: 1px solid #b4c3c7; border-radius: 6px; padding: 0 .65rem; flex: 1 1 210px; max-width: 340px; background: #fff; } .search input { border: 0; outline: 0; padding: .42rem 0; width: 100%; background: none; } .search:focus-within { outline: 3px solid #e09a1f; }
+.toolbar .count { margin-left: auto; color: var(--soft); font-size: .88rem; }
+.table-box { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .55rem .7rem; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--soft); font-weight: 500; font-size: .85rem; white-space: nowrap; } tbody tr:hover { background: #f8fafa; } tbody tr:last-child td { border-bottom: 0; }
+th button { background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; gap: .25rem; align-items: center; color: inherit; font-weight: inherit; } th button:hover { color: var(--ink); text-decoration: underline; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Sign-in */
+.login { min-height: 100vh; display: grid; place-items: center; background: var(--side); padding: 1rem; }
+.login .panel { width: min(420px, 100%); padding: 1.75rem; margin: 0; } .login h1 { margin: .8rem 0 .3rem; } .login svg { width: 40px; height: 40px; }
+.login form { margin: 1.1rem 0; display: grid; gap: 1rem; } .login label { display: block; font-weight: 500; margin-bottom: .25rem; }
+.soft { color: var(--soft); } .help { display: block; font-size: .85rem; color: var(--soft); margin-top: .2rem; }
+.login input { width: 100%; border: 1px solid #9fb1b6; border-radius: 6px; padding: .48rem .65rem; background: #fff; } .login .btn { width: 100%; padding: .7rem .9rem; font-weight: 600; }
+.toast-area { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; } .toast { background: var(--side); color: #fff; padding: .7rem 1.1rem; border-radius: 7px; box-shadow: 0 6px 24px rgb(15 43 51 / .3); }
+
+@media (max-width: 820px) {
+  .shell { grid-template-columns: minmax(0, 1fr); } .side { position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 20; display: none; } .side.open { display: block; box-shadow: 0 0 0 100vmax rgb(15 43 51 / .5); }
+  .menu-btn { display: inline-flex; } .top { padding: .5rem 1rem; } .top .who { display: none; } main { padding: 1.1rem 1rem 3rem; } .search { max-width: none; flex-basis: 100%; } .toolbar .count { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .skeleton i { animation: none; } }
 </style>
 </head>
 <body>
-<h1>Workspace</h1>
-<p><input id="key" type="password" placeholder="API key" autocomplete="off">
-<button id="go">Sign in</button> <strong id="who"></strong></p>
-<div id="panels"></div>
+
+<!-- Sign-in screen -->
+<div class="login" id="login">
+  <div class="panel">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f2b33"/><path d="M8 22h4v-5H8zm6 0h4v-9h-4zm6 0h4V9h-4z" fill="#5cc2b4"/></svg>
+    <h1>Shared Platform</h1>
+    <p class="soft">Red, Blue and GRC records in one place.</p>
+    <form id="form">
+      <div class="field">
+        <label for="key">Access key</label>
+        <input id="key" type="password" autocomplete="off" required>
+        <span class="help">RED_API_KEY, BLUE_API_KEY, GRC_API_KEY or ADMIN_API_KEY from the .env file</span>
+      </div>
+      <div class="alert bad" id="problem" role="alert" hidden></div>
+      <button class="btn primary" id="go" type="submit">Sign in</button>
+    </form>
+    <p class="soft">All data in this system is synthetic.</p>
+  </div>
+</div>
+
+<!-- Signed-in screen -->
+<div class="shell" id="app" hidden>
+  <nav class="side" id="side" aria-label="Sections">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0f2b33" stroke="#1b3f49"/><path d="M8 22h4v-5H8zm6 0h4v-9h-4zm6 0h4V9h-4z" fill="#5cc2b4"/></svg>
+      <div>Workspace<span>Shared platform records</span></div>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <div>
+    <header class="top">
+      <button class="menu-btn" id="menu" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <span class="synthetic">&#9879; Synthetic demo data</span>
+      <div class="right"><span class="who">Signed in as <strong id="who"></strong></span><button class="btn" id="out">Sign out</button></div>
+    </header>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toast-area" id="toasts" aria-live="polite"></div>
+
 <script>
+// What each section shows: title, intro, endpoint, columns. Every role sees only its own sections.
 const PANELS = {
-  assets:    ["Assets", "/api/v1/assets/profile", ["hostname","criticality_tier","ip_or_url","mtd_minutes","rpo_minutes"]],
-  findings:  ["Verified findings", "/api/v1/findings", ["detected_at","severity","title","cvss_score"]],
-  incidents: ["Incidents", "/api/v1/incidents", ["detected_at","alert_type","confidence","mttd_sec","mttc_sec","mttr_sec"]],
-  audit:     ["Audit log", "/api/v1/admin/audit", ["at","role","action","entity_id"]]
+  assets:    {title: "Assets", intro: "Every system of the company, with how critical it is and how long it may be down.", path: "/api/v1/assets/profile",
+              cols: [["hostname","Host"],["criticality_tier","Criticality tier","tier"],["ip_or_url","Address","mono"],["mtd_minutes","Max downtime (min)","num"],["rpo_minutes","Max data loss (min)","num"]]},
+  findings:  {title: "Verified findings", intro: "Weaknesses the Red team confirmed, with their severity.", path: "/api/v1/findings",
+              cols: [["detected_at","Found","time"],["severity","Severity","severity"],["title","Title"],["cvss_score","CVSS","num"]]},
+  incidents: {title: "Incidents", intro: "Attacks the Blue team detected, and how fast they were handled.", path: "/api/v1/incidents",
+              cols: [["detected_at","Detected","time"],["alert_type","Alert type"],["confidence","Confidence","pct"],["mttd_sec","Time to detect","secs"],["mttc_sec","Time to contain","secs"],["mttr_sec","Time to recover","secs"]]},
+  audit:     {title: "Audit log", intro: "Who did what, in order. Entries are never changed.", path: "/api/v1/admin/audit",
+              cols: [["at","When","time"],["role","Role"],["action","Action"],["entity_id","Record","mono"]]}
 };
 const VIEWS = {
   red_operator: ["Red Operator", ["assets","findings"]],
@@ -30,30 +145,98 @@ const VIEWS = {
   ciso:         ["CISO / Risk Owner", ["findings","incidents","assets","audit"]],
   admin:        ["Administrator", ["audit","assets","findings","incidents"]]
 };
+
+const $ = id => document.getElementById(id);
+let KEY = "", DATA = {}, NAMES = [], current = "overview", sortBy = null, sortDir = 1;
+
 // textContent only: findings contain attack strings that must never run as HTML.
-function cell(tag, text){ const e = document.createElement(tag); e.textContent = text ?? ""; return e; }
-async function get(path, key){
-  const reply = await fetch(path, {headers: {"X-API-Key": key}});
+function el(tag, text, cls){ const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+async function get(path){
+  const reply = await fetch(path, {headers: {"X-API-Key": KEY}});
   if (!reply.ok) throw new Error(reply.status);
   return reply.json();
 }
-document.getElementById("go").onclick = async () => {
-  const key = document.getElementById("key").value.trim();
-  const who = document.getElementById("who"), panels = document.getElementById("panels");
-  panels.replaceChildren();
+function toast(text){ const t = el("div", text, "toast"); $("toasts").append(t); setTimeout(() => t.remove(), 3500); }
+
+// Showing values the way a person reads them
+const two = n => String(n).padStart(2, "0");
+function when(v){ if (!v) return "Not recorded"; const d = new Date(v); return isNaN(d) ? String(v) : `${d.getUTCFullYear()}-${two(d.getUTCMonth()+1)}-${two(d.getUTCDate())} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())} UTC`; }
+function secs(v){ if (v == null) return "No data"; v = Math.round(v); if (v < 60) return v + " s"; const m = Math.floor(v/60), s = v % 60; return m < 60 ? `${m} min${s ? " " + s + " s" : ""}` : `${Math.floor(m/60)} h ${m % 60} min`; }
+
+function cellFor(row, col){
+  const [key,, kind] = col, v = row[key], td = document.createElement("td");
+  if (kind === "severity"){ td.append(el("span", v == null ? "None" : String(v).replace(/^./, c => c.toUpperCase()), "level s-" + (v || "none"))); }
+  else if (kind === "tier"){ td.append(el("span", v == null ? "None" : "Tier " + v, "level tier-" + v)); }
+  else if (kind === "time"){ td.textContent = when(v); td.className = "tight"; }
+  else if (kind === "secs"){ td.textContent = secs(v); td.className = "num"; }
+  else if (kind === "pct"){ td.textContent = v == null ? "No data" : Math.round(v * 100) + "%"; td.className = "num"; }
+  else { td.textContent = v ?? ""; if (kind) td.className = kind; }
+  return td;
+}
+
+function renderPanel(name){
+  const P = PANELS[name], rows = DATA[name], main = $("main");
+  main.replaceChildren();
+  const head = el("div", null, "page-head"); head.append(el("h1", P.title), el("p", P.intro)); main.append(head);
+  const panel = el("div", null, "panel"), bar = el("div", null, "toolbar");
+  const search = el("label", null, "search"), input = document.createElement("input");
+  input.type = "search"; input.placeholder = "Search " + P.title.toLowerCase(); input.setAttribute("aria-label", "Search " + P.title);
+  search.append(el("span", "\u2315"), input);
+  const count = el("span", "", "count"); bar.append(search, count);
+  const box = el("div", null, "table-box"); panel.append(bar, box); main.append(panel);
+  function draw(){
+    const q = input.value.trim().toLowerCase();
+    let list = rows.filter(r => !q || P.cols.some(c => String(r[c[0]] ?? "").toLowerCase().includes(q)));
+    if (sortBy != null){ const k = P.cols[sortBy][0]; list = [...list].sort((a, b) => { const x = a[k] ?? "", y = b[k] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * sortDir; }); }
+    count.textContent = list.length === rows.length ? `${rows.length} ${rows.length === 1 ? "record" : "records"}` : `${list.length} of ${rows.length}`;
+    box.replaceChildren();
+    if (!list.length){ const e = el("div", null, "empty"); e.append(el("strong", rows.length ? "Nothing matches your search" : "No records yet"), el("span", rows.length ? "Try a different word." : "They appear here as soon as the platform receives them.")); box.append(e); return; }
+    const table = document.createElement("table"), hr = table.createTHead().insertRow();
+    P.cols.forEach((c, i) => { const th = document.createElement("th"); if (["num","secs","pct"].includes(c[2])) th.className = "num";
+      const b = el("button", c[1] + (sortBy === i ? (sortDir > 0 ? " \u2191" : " \u2193") : "")); b.onclick = () => { if (sortBy === i) sortDir = -sortDir; else { sortBy = i; sortDir = 1; } draw(); };
+      th.append(b); hr.append(th); });
+    const body = table.createTBody(); list.forEach(r => { const tr = body.insertRow(); P.cols.forEach(c => tr.append(cellFor(r, c))); });
+    box.append(table);
+  }
+  input.oninput = draw; draw();
+}
+
+function renderOverview(roleTitle){
+  const main = $("main"); main.replaceChildren();
+  const head = el("div", null, "page-head"); head.append(el("h1", "Overview"), el("p", `What the shared platform holds for the ${roleTitle} role. Open a section to see its records.`)); main.append(head);
+  const fig = el("div", null, "figures");
+  NAMES.forEach(n => { const b = el("button"); b.append(el("strong", String(DATA[n].length)), el("span", PANELS[n].title)); b.onclick = () => show(n); fig.append(b); });
+  main.append(fig);
+  if (DATA.findings){ const severe = DATA.findings.filter(f => ["critical","high"].includes(f.severity)).length;
+    main.append(el("div", severe ? `${severe} verified ${severe === 1 ? "finding is" : "findings are"} critical or high.` : "No critical or high findings are recorded.", "alert")); }
+  const note = el("div", null, "panel"); note.append(el("h2", "How the platform works"), el("p", "Red records the weaknesses it proves, Blue records the attacks it stops, and GRC turns both into risk. Each role only sees the sections it needs, and every action is written to the audit log.", "note")); main.append(note);
+}
+
+function nav(){
+  const box = $("nav"); box.replaceChildren(); box.append(el("h2", "Workspace"));
+  const items = [["overview", "Overview", null], ...NAMES.map(n => [n, PANELS[n].title, DATA[n].length])];
+  items.forEach(([id, label, n]) => { const b = el("button", null, "nav"); b.append(el("span", label)); if (n != null) b.append(el("span", String(n), "n")); if (id === current) b.setAttribute("aria-current", "page"); b.onclick = () => show(id); box.append(b); });
+}
+function show(id){ current = id; sortBy = null; sortDir = 1; nav(); $("side").classList.remove("open"); id === "overview" ? renderOverview($("who").textContent) : renderPanel(id); $("main").focus({preventScroll: true}); window.scrollTo(0, 0); }
+
+$("form").onsubmit = async ev => {
+  ev.preventDefault();
+  KEY = $("key").value.trim(); $("problem").hidden = true; $("go").disabled = true;
   try {
-    const [title, names] = VIEWS[(await get("/api/v1/me", key)).role];
-    who.textContent = title;
-    for (const name of names){
-      const [heading, path, columns] = PANELS[name];
-      const rows = await get(path, key);
-      const table = document.createElement("table"), head = table.insertRow();
-      columns.forEach(c => head.appendChild(cell("th", c)));
-      rows.forEach(r => { const tr = table.insertRow(); columns.forEach(c => tr.appendChild(cell("td", r[c]))); });
-      panels.append(cell("h2", `${heading} (${rows.length})`), table);
-    }
-  } catch (error) { who.textContent = "Sign-in failed (" + error.message + ")"; }
+    const role = (await get("/api/v1/me")).role, [title, names] = VIEWS[role];
+    NAMES = names; DATA = {};
+    $("login").hidden = true; $("app").hidden = false; $("who").textContent = title;
+    const m = $("main"); m.replaceChildren(); const sk = el("div", null, "skeleton"); sk.append(el("i"), el("i"), el("i")); m.append(sk);
+    for (const n of names) DATA[n] = await get(PANELS[n].path);
+    show("overview");
+  } catch (error) {
+    KEY = ""; $("app").hidden = true; $("login").hidden = false;
+    $("problem").textContent = error.message === "401" || error.message === "403" ? "That key was not accepted." : "Could not sign in (" + error.message + ").";
+    $("problem").hidden = false;
+  } finally { $("go").disabled = false; }
 };
+$("out").onclick = () => { KEY = ""; DATA = {}; $("key").value = ""; $("app").hidden = true; $("login").hidden = false; toast("Signed out"); };
+$("menu").onclick = () => $("side").classList.toggle("open");
 </script>
 </body>
 </html>
