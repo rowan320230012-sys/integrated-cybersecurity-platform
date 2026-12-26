@@ -17,12 +17,14 @@ ROLE_KEYS = {
 header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-def current_role(request: Request, key: str | None = Security(header)) -> str:
-    if key:
+def current_role(key: str | None = Security(header), request: Request = None) -> str:
+    """Key first, so code that calls current_role(key) directly (GRC screens) keeps working."""
+    if key and isinstance(key, str):
         for role, variable in ROLE_KEYS.items():
             expected = os.getenv(variable)
             if expected and hmac.compare_digest(key.encode(), expected.encode()):
-                request.state.role = role  # read by the usage meter
+                if request is not None:
+                    request.state.role = role  # read by the usage meter
                 if meter.over_budget(role):
                     raise ApiError(429, "BUDGET_EXCEEDED",
                                    f"Role {role} used its CALL_BUDGET_PER_HOUR; try next hour")
