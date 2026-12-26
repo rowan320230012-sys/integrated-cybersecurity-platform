@@ -58,6 +58,23 @@ main { padding: 1.6rem 1.75rem 4rem; max-width: 1360px; } main:focus { outline: 
 .tier-1 { background: var(--t5); color: #fff; } .tier-2 { background: var(--t4); } .tier-3 { background: var(--t3); } .tier-4 { background: var(--t2); }
 .alert { display: flex; gap: .65rem; align-items: center; border-radius: 6px; padding: .65rem .9rem; margin-bottom: 1rem; border: 1px solid #bcd9da; background: var(--tint); overflow-wrap: anywhere; }
 .alert.bad { background: var(--bad-back); border-color: #e5b3ae; color: var(--bad); }
+.alert.good { background: var(--good-back); border-color: #b2d8c2; color: var(--good); }
+.alert .btn { margin-left: auto; }
+.state { display: inline-block; padding: .08rem .55rem; border-radius: 4px; font-size: .87rem; font-weight: 600; white-space: nowrap; }
+.state.good { background: var(--good-back); color: var(--good); } .state.warn { background: var(--warn-back); color: var(--warn); } .state.bad { background: var(--bad-back); color: var(--bad); } .state.plain { background: var(--t0); }
+.figures .static { cursor: default; } .figures .static:hover { background: none; }
+select.pick { border: 1px solid #b4c3c7; border-radius: 6px; padding: .42rem .6rem; background: #fff; max-width: 100%; }
+.panel h2 { margin-bottom: .6rem; }
+.story { list-style: none; padding: 0 0 0 1.35rem; border-left: 2px solid var(--line); margin: 1rem 0 0 .4rem; }
+.story > li { position: relative; padding-bottom: 1.1rem; }
+.story > li::before { content: ""; position: absolute; left: calc(-1.35rem - 7px); top: .5rem; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 3px solid #9fb1b6; }
+.story > li.red::before { border-color: var(--t5); } .story > li.blue::before { border-color: var(--main); background: var(--main); } .story > li.later::before { border-style: dashed; }
+.story .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .8rem 1rem; }
+.story .card.later { border-style: dashed; background: none; color: var(--soft); }
+.story .kicker { font-size: .8rem; color: var(--soft); } .story h3 { font-size: .98rem; font-weight: 600; margin: .1rem 0 .15rem; }
+.story .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .45rem 1.25rem; margin-top: .6rem; }
+.story .facts dt { color: var(--soft); font-size: .82rem; } .story .facts dd { margin: 0; overflow-wrap: anywhere; }
+.story p { margin-top: .4rem; }
 .empty { display: grid; justify-items: center; gap: .4rem; text-align: center; padding: 2rem 1rem; color: var(--soft); } .empty strong { color: var(--ink); }
 .skeleton { display: grid; gap: .7rem; padding: .5rem 0; } .skeleton i { height: 1.1rem; border-radius: 4px; background: #e3e9eb; animation: pulse 1.2s ease-in-out infinite alternate; } .skeleton i:nth-child(2) { width: 82%; } .skeleton i:nth-child(3) { width: 60%; }
 @keyframes pulse { to { opacity: .45; } }
@@ -130,20 +147,22 @@ th button { background: none; border: 0; padding: 0; cursor: pointer; display: i
 <script>
 // What each section shows: title, intro, endpoint, columns. Every role sees only its own sections.
 const PANELS = {
+  trace:     {title: "Traceability", figure: "Exercise runs", intro: "One story per exercise run: the assets targeted, what Red proved, and what Blue saw and did, in time order.", path: "/api/v1/exercises", custom: () => renderTrace()},
   assets:    {title: "Assets", intro: "Every system of the company, with how critical it is and how long it may be down.", path: "/api/v1/assets/profile",
               cols: [["hostname","Host"],["criticality_tier","Criticality tier","tier"],["ip_or_url","Address","mono"],["mtd_minutes","Max downtime (min)","num"],["rpo_minutes","Max data loss (min)","num"]]},
   findings:  {title: "Verified findings", intro: "Weaknesses the Red team confirmed, with their severity.", path: "/api/v1/findings",
               cols: [["detected_at","Found","time"],["severity","Severity","severity"],["title","Title"],["cvss_score","CVSS","num"]]},
   incidents: {title: "Incidents", intro: "Attacks the Blue team detected, and how fast they were handled.", path: "/api/v1/incidents",
-              cols: [["detected_at","Detected","time"],["alert_type","Alert type"],["confidence","Confidence","pct"],["mttd_sec","Time to detect","secs"],["mttc_sec","Time to contain","secs"],["mttr_sec","Time to recover","secs"]]},
-  audit:     {title: "Audit log", intro: "Who did what, in order. Entries are never changed.", path: "/api/v1/admin/audit",
-              cols: [["at","When","time"],["role","Role"],["action","Action"],["entity_id","Record","mono"]]}
+              cols: [["detected_at","Detected","time"],["alert_type","Alert type"],["confidence","Confidence","pct"],["mttd_sec","Time to detect","secs"],["mttc_sec","Time to contain","secs"],["mttr_sec","Time to recover","secs"],["patch_status","Patch","patch"]]},
+  audit:     {title: "Audit log", intro: "Who did what, in order. Each row is sealed together with the row before it, so a changed or removed row is found.", path: "/api/v1/admin/audit",
+              cols: [["id","#","num"],["at","When","time"],["role","Role"],["action","Action"],["entity_id","Record","mono"],["row_hash","Seal","seal"]]},
+  usage:     {title: "Usage", figure: "API calls", intro: "How much each part of the API is used, how fast it answers, and a synthetic cost estimate.", path: "/api/v1/admin/usage", count: d => d.total_calls, custom: () => renderUsage()}
 };
 const VIEWS = {
   red_operator: ["Red Operator", ["assets","findings"]],
   soc_analyst:  ["SOC Analyst", ["incidents","assets"]],
-  ciso:         ["CISO / Risk Owner", ["findings","incidents","assets","audit"]],
-  admin:        ["Administrator", ["audit","assets","findings","incidents"]]
+  ciso:         ["CISO / Risk Owner", ["trace","findings","incidents","assets","audit"]],
+  admin:        ["Administrator", ["trace","audit","assets","findings","incidents","usage"]]
 };
 
 const $ = id => document.getElementById(id);
@@ -167,11 +186,26 @@ function cellFor(row, col){
   const [key,, kind] = col, v = row[key], td = document.createElement("td");
   if (kind === "severity"){ td.append(el("span", v == null ? "None" : String(v).replace(/^./, c => c.toUpperCase()), "level s-" + (v || "none"))); }
   else if (kind === "tier"){ td.append(el("span", v == null ? "None" : "Tier " + v, "level tier-" + v)); }
+  else if (kind === "patch"){ td.append(v === "verified" ? el("span", "Verified", "state good") : v === "failed" ? el("span", "Failed", "state bad") : el("span", "Not checked", "state plain")); }
+  else if (kind === "seal"){ td.textContent = v ? v.slice(0, 12) + "\u2026" : "None (older row)"; td.className = "mono"; if (v) td.title = v; }
   else if (kind === "time"){ td.textContent = when(v); td.className = "tight"; }
   else if (kind === "secs"){ td.textContent = secs(v); td.className = "num"; }
   else if (kind === "pct"){ td.textContent = v == null ? "No data" : Math.round(v * 100) + "%"; td.className = "num"; }
   else { td.textContent = v ?? ""; if (kind) td.className = kind; }
   return td;
+}
+
+function verifyBox(){
+  const box = el("div", null, "alert"), msg = el("span", "Checking the log\u2026"), btn = el("button", "Check again", "btn");
+  async function run(){
+    try {
+      const r = await get("/api/v1/admin/audit/verify");
+      if (r.valid){ box.className = "alert good";
+        msg.textContent = `The log is intact: ${r.checked} sealed rows checked${r.before_chain ? `, plus ${r.before_chain} older rows from before seals existed` : ""}. Latest seal: ${r.head_seal ? r.head_seal.slice(0, 12) + "\u2026" : "none yet"}.${r.keyed ? "" : " No AUDIT_HMAC_KEY is set, so the seals are not secret."}`; }
+      else { box.className = "alert bad"; msg.textContent = `The log was changed. First problem at row ${r.first_problem.id}: ${r.first_problem.reason}.`; }
+    } catch (error) { box.className = "alert bad"; msg.textContent = "Could not check the log (" + error.message + ")."; }
+  }
+  btn.onclick = run; box.append(msg, btn); run(); return box;
 }
 
 function renderPanel(name){
@@ -184,6 +218,7 @@ function renderPanel(name){
   search.append(el("span", "\u2315"), input);
   const count = el("span", "", "count"); bar.append(search, count);
   const box = el("div", null, "table-box"); panel.append(bar, box); main.append(panel);
+  if (name === "audit") panel.prepend(verifyBox());
   function draw(){
     const q = input.value.trim().toLowerCase();
     let list = rows.filter(r => !q || P.cols.some(c => String(r[c[0]] ?? "").toLowerCase().includes(q)));
@@ -201,11 +236,85 @@ function renderPanel(name){
   input.oninput = draw; draw();
 }
 
+const countOf = n => PANELS[n].count ? PANELS[n].count(DATA[n]) : DATA[n].length;
+
+function table(head, rows){
+  const t = document.createElement("table"), hr = t.createTHead().insertRow();
+  head.forEach(h => { const th = el("th", h[0]); if (h[1]) th.className = "num"; hr.append(th); });
+  const body = t.createTBody();
+  rows.forEach(r => { const tr = body.insertRow(); r.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v ?? ""; if (head[i][1]) td.className = "num"; }); });
+  const box = el("div", null, "table-box"); box.append(t); return box;
+}
+function pageHead(name){ const head = el("div", null, "page-head"); head.append(el("h1", PANELS[name].title), el("p", PANELS[name].intro)); return head; }
+function skeleton(){ const sk = el("div", null, "skeleton"); sk.append(el("i"), el("i"), el("i")); return sk; }
+
+function renderUsage(){
+  const main = $("main"), u = DATA.usage; main.replaceChildren(pageHead("usage"));
+  const fig = el("div", null, "figures");
+  [[u.total_calls, "API calls"], [u.total_errors, "Calls that failed"], [u.est_total_cost.toFixed(4), "Estimated cost (synthetic units)"], [u.budget_per_hour ?? "No limit", "Budget per role per hour"]]
+    .forEach(([n, label]) => { const d = el("div", null, "static"); d.append(el("strong", String(n)), el("span", label)); fig.append(d); });
+  main.append(fig);
+  const p1 = el("div", null, "panel"), top = el("div", null, "toolbar"), refresh = el("button", "Refresh", "btn"), h = el("h2", "By part of the API");
+  h.style.margin = "0"; refresh.onclick = async () => { DATA.usage = await get(PANELS.usage.path); renderUsage(); };
+  top.append(h, refresh); refresh.style.marginLeft = "auto";
+  p1.append(top, u.modules.length ? table([["Part"], ["Calls", 1], ["Failed", 1], ["Average (ms)", 1], ["Slowest 5% (ms)", 1], ["Estimated cost", 1]],
+    u.modules.map(m => [m.module, m.calls, m.errors, m.avg_ms, m.p95_ms, m.est_cost])) : el("div", "No calls counted yet.", "note"));
+  const p2 = el("div", null, "panel"); p2.append(el("h2", "By role"),
+    u.by_role.length ? table([["Role"], ["Calls since start", 1], ["Calls this hour", 1]], u.by_role.map(r => [r.role, r.calls, u.calls_this_hour[r.role] ?? 0])) : el("div", "No calls counted yet.", "note"));
+  const note = el("p", `Counted since ${when(u.since)}. The numbers are kept in memory and start again when the server restarts. Price: ${u.price_per_1000_calls} synthetic units per 1000 calls (PRICE_PER_1000_CALLS). A budget (CALL_BUDGET_PER_HOUR) stops a role with a 429 answer; the admin is never stopped.`, "note");
+  main.append(p1, p2, note);
+}
+
+let traceToken = 0;
+function stateFor(status){ return status === "executed" ? "good" : status === "rejected" || status === "failed" ? "bad" : "warn"; }
+function fact(list, label, value){ list.append(el("dt", label)); const dd = el("dd"); if (value instanceof Node) dd.append(value); else dd.textContent = value; list.append(dd); }
+function renderTrace(){
+  const main = $("main"), runs = DATA.trace; main.replaceChildren(pageHead("trace"));
+  if (!runs.length){ const p = el("div", null, "panel"), e = el("div", null, "empty"); e.append(el("strong", "No exercise runs yet"), el("span", "Red starts a run with POST /api/v1/exercises. Its story appears here.")); p.append(e); main.append(p); return; }
+  const pick = el("select", null, "pick"); pick.setAttribute("aria-label", "Exercise run");
+  runs.forEach(r => { const o = el("option", `${r.name} \u00b7 ${when(r.started_at)} \u00b7 ${r.status}`); o.value = r.run_id; pick.append(o); });
+  const bar = el("div", null, "toolbar"); bar.append(pick); const holder = el("div"); main.append(bar, holder);
+  async function load(){
+    const mine = ++traceToken, run = runs.find(r => r.run_id === pick.value);
+    holder.replaceChildren(skeleton());
+    try { const events = await get(`/api/v1/exercises/${run.run_id}/timeline`); if (mine === traceToken) holder.replaceChildren(story(run, events)); }
+    catch (error) { if (mine === traceToken) holder.replaceChildren(el("div", "Could not load this run (" + error.message + ").", "alert bad")); }
+  }
+  pick.onchange = load; load();
+}
+function story(run, events){
+  const list = el("ul", null, "story"), host = id => (DATA.assets.find(a => a.asset_id === id) || {}).hostname || String(id).slice(0, 8);
+  const step = (kind, kicker, title) => { const li = el("li", null, kind), card = el("div", null, "card" + (kind === "later" ? " later" : "")); card.append(el("div", kicker, "kicker"), el("h3", title)); li.append(card); list.append(li); return card; };
+  const targets = step("red", "Assets in scope", `${run.target_asset_ids.length} asset${run.target_asset_ids.length === 1 ? "" : "s"} targeted`), tf = el("dl", null, "facts");
+  run.target_asset_ids.forEach(id => { const a = DATA.assets.find(x => x.asset_id === id), v = el("span");
+    if (a){ v.append(el("span", "Tier " + a.criticality_tier, "level tier-" + a.criticality_tier), document.createTextNode(` ${a.ip_or_url}, may be down ${a.mtd_minutes} min`)); } else v.textContent = id;
+    fact(tf, host(id), v); }); targets.append(tf);
+  step("red", when(run.started_at), "Red team exercise: " + run.name).append(el("p", "Status: " + run.status, "note"));
+  if (!events.length) step("later", "Nothing yet", "No findings or incidents are recorded for this run");
+  events.forEach(ev => { const d = ev.data;
+    if (ev.type === "finding"){
+      const c = step("red", when(d.detected_at), "Verified finding: " + d.title), f = el("dl", null, "facts");
+      fact(f, "Severity", el("span", String(d.severity).replace(/^./, x => x.toUpperCase()), "level s-" + d.severity)); fact(f, "Asset", host(d.asset_id)); fact(f, "CVSS", d.cvss_score ?? "None"); fact(f, "ATT&CK technique", d.mitre_attack_id || "None"); fact(f, "How it was verified", d.verification_method); c.append(f);
+    } else {
+      const c = step("blue", when(d.detected_at), "Blue team alert: " + String(d.alert_type).replace(/_/g, " ")), f = el("dl", null, "facts"), x = d.xai_explanation, k = d.containment;
+      const action = el("span"); action.append(document.createTextNode(String(k.action).replace(/_/g, " ") + " \u00b7 "), el("span", String(k.status).replace(/_/g, " "), "state " + stateFor(k.status)));
+      fact(f, "Asset", host(d.asset_id)); fact(f, "Confidence", Math.round(d.confidence * 100) + "%"); fact(f, "ATT&CK technique", d.mitre_attack_id);
+      fact(f, "Containment", action); fact(f, "Approved by", k.approved_by || "Nobody recorded");
+      fact(f, "Time to detect", secs(d.mttd_sec)); fact(f, "Time to contain", secs(d.mttc_sec)); fact(f, "Time to recover", secs(d.mttr_sec));
+      fact(f, "Patch", d.patch_status === "verified" ? el("span", "Verified", "state good") : d.patch_status === "failed" ? el("span", "Failed", "state bad") : el("span", "Not checked", "state plain"));
+      fact(f, "Personal data affected", d.personal_data_affected == null ? "Not stated" : d.personal_data_affected ? "Yes" : "No");
+      c.append(el("p", "Why: " + x.rationale), f, el("p", "Main signals: " + x.top_features.map(t => `${t.name} (${t.contribution})`).join(", "), "note"));
+    } });
+  if (run.ended_at) step("red", when(run.ended_at), "Exercise closed");
+  step("later", "From the GRC part", "Residual risk update and after-action report").append(el("p", "These steps come from the GRC part. They appear here once the platform is integrated. Nothing is connected yet."));
+  return list;
+}
+
 function renderOverview(roleTitle){
   const main = $("main"); main.replaceChildren();
   const head = el("div", null, "page-head"); head.append(el("h1", "Overview"), el("p", `What the shared platform holds for the ${roleTitle} role. Open a section to see its records.`)); main.append(head);
   const fig = el("div", null, "figures");
-  NAMES.forEach(n => { const b = el("button"); b.append(el("strong", String(DATA[n].length)), el("span", PANELS[n].title)); b.onclick = () => show(n); fig.append(b); });
+  NAMES.forEach(n => { const b = el("button"); b.append(el("strong", String(countOf(n))), el("span", PANELS[n].figure || PANELS[n].title)); b.onclick = () => show(n); fig.append(b); });
   main.append(fig);
   if (DATA.findings){ const severe = DATA.findings.filter(f => ["critical","high"].includes(f.severity)).length;
     main.append(el("div", severe ? `${severe} verified ${severe === 1 ? "finding is" : "findings are"} critical or high.` : "No critical or high findings are recorded.", "alert")); }
@@ -214,10 +323,10 @@ function renderOverview(roleTitle){
 
 function nav(){
   const box = $("nav"); box.replaceChildren(); box.append(el("h2", "Workspace"));
-  const items = [["overview", "Overview", null], ...NAMES.map(n => [n, PANELS[n].title, DATA[n].length])];
+  const items = [["overview", "Overview", null], ...NAMES.map(n => [n, PANELS[n].title, countOf(n)])];
   items.forEach(([id, label, n]) => { const b = el("button", null, "nav"); b.append(el("span", label)); if (n != null) b.append(el("span", String(n), "n")); if (id === current) b.setAttribute("aria-current", "page"); b.onclick = () => show(id); box.append(b); });
 }
-function show(id){ current = id; sortBy = null; sortDir = 1; nav(); $("side").classList.remove("open"); id === "overview" ? renderOverview($("who").textContent) : renderPanel(id); $("main").focus({preventScroll: true}); window.scrollTo(0, 0); }
+function show(id){ current = id; sortBy = null; sortDir = 1; nav(); $("side").classList.remove("open"); id === "overview" ? renderOverview($("who").textContent) : PANELS[id].custom ? PANELS[id].custom() : renderPanel(id); $("main").focus({preventScroll: true}); window.scrollTo(0, 0); }
 
 $("form").onsubmit = async ev => {
   ev.preventDefault();
@@ -226,7 +335,7 @@ $("form").onsubmit = async ev => {
     const role = (await get("/api/v1/me")).role, [title, names] = VIEWS[role];
     NAMES = names; DATA = {};
     $("login").hidden = true; $("app").hidden = false; $("who").textContent = title;
-    const m = $("main"); m.replaceChildren(); const sk = el("div", null, "skeleton"); sk.append(el("i"), el("i"), el("i")); m.append(sk);
+    const m = $("main"); m.replaceChildren(); m.append(skeleton());
     for (const n of names) DATA[n] = await get(PANELS[n].path);
     show("overview");
   } catch (error) {

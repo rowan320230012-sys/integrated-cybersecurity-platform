@@ -2,8 +2,11 @@
 import hmac
 import os
 
-from fastapi import Depends, HTTPException, Security
+from fastapi import Depends, HTTPException, Request, Security
 from fastapi.security import APIKeyHeader
+
+from shared.services import meter
+from shared.services.errors import ApiError
 
 ROLE_KEYS = {
     "red_operator": "RED_API_KEY",
@@ -14,11 +17,15 @@ ROLE_KEYS = {
 header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-def current_role(key: str | None = Security(header)) -> str:
+def current_role(request: Request, key: str | None = Security(header)) -> str:
     if key:
         for role, variable in ROLE_KEYS.items():
             expected = os.getenv(variable)
             if expected and hmac.compare_digest(key.encode(), expected.encode()):
+                request.state.role = role  # read by the usage meter
+                if meter.over_budget(role):
+                    raise ApiError(429, "BUDGET_EXCEEDED",
+                                   f"Role {role} used its CALL_BUDGET_PER_HOUR; try next hour")
                 return role
     raise HTTPException(401, "Missing or invalid API key")
 

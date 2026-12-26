@@ -1,5 +1,6 @@
 """API-04 incident (DRAFT until the Blue and GRC owners agree)."""
 from enum import Enum
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -52,6 +53,21 @@ class Incident(BaseModel):
     mttc_sec: float | None = Field(None, ge=0)
     mttr_sec: float | None = Field(None, ge=0)
     containment: Containment
+    # Optional extras the GRC part asked for (Q9). Senders that do not know them leave them out.
+    related_finding_ids: list[UUID] | None = None   # findings this incident is about
+    patch_status: Literal["verified", "failed"] | None = None  # result of the retest after a patch
+    patch_verified_at: UtcTime | None = None        # when that retest ran
+    personal_data_affected: bool | None = None      # needed for the breach clock (M12-03)
+    updated_at: UtcTime | None = None               # lets a reader ignore an older delivery
+
+    @model_validator(mode="after")
+    def patch_fields_agree(self):
+        if self.patch_verified_at is not None:
+            if self.patch_status is None:
+                raise ValueError("patch_verified_at needs patch_status")
+            if self.patch_verified_at < self.detected_at:
+                raise ValueError("patch_verified_at cannot be before detected_at")
+        return self
 
     @model_validator(mode="after")
     def times_in_order(self):
@@ -68,3 +84,8 @@ class IncidentUpdate(BaseModel):
     contained_at: UtcTime | None = None
     resolved_at: UtcTime | None = None
     containment: Containment | None = None
+    related_finding_ids: list[UUID] | None = None
+    patch_status: Literal["verified", "failed"] | None = None
+    patch_verified_at: UtcTime | None = None
+    personal_data_affected: bool | None = None
+    updated_at: UtcTime | None = None

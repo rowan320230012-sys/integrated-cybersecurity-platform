@@ -4,10 +4,12 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from shared.database.db import AuditLog, ExerciseRun, get_session, utc_now
+from shared.database.db import ExerciseRun, get_session, utc_now
 from shared.services.asset_registry import load_assets
+from shared.services import auditlog
 from shared.services.auth import current_role, require
 
 router = APIRouter(prefix="/api/v1/exercises", tags=["API-02 Exercises"])
@@ -42,11 +44,10 @@ def find(session: Session, run_id: UUID) -> ExerciseRun:
 
 
 def audit(session: Session, request: Request, role: str, action: str, entity_id: str):
-    session.add(AuditLog(at=utc_now(), role=role, action=action, entity_id=entity_id,
-                         request_id=request.state.request_id))
+    auditlog.append(session, role, action, entity_id, request.state.request_id)
 
 
-@router.post("", response_model=Run, status_code=201)
+@router.post("", response_model=Run, status_code=201, dependencies=[Depends(auditlog.serialize_writes)])
 def create_run(body: RunCreate, request: Request,
                role: str = Depends(require("red_operator", "admin")),
                session: Session = Depends(get_session)):
@@ -62,12 +63,18 @@ def create_run(body: RunCreate, request: Request,
     return run
 
 
+@router.get("", response_model=list[Run], dependencies=[Depends(current_role)])
+def list_runs(session: Session = Depends(get_session)):
+    """All exercise runs, newest first."""
+    return session.scalars(select(ExerciseRun).order_by(ExerciseRun.started_at.desc())).all()
+
+
 @router.get("/{run_id}", response_model=Run, dependencies=[Depends(current_role)])
 def get_run(run_id: UUID, session: Session = Depends(get_session)):
     return find(session, run_id)
 
 
-@router.patch("/{run_id}", response_model=Run)
+@router.patch("/{run_id}", response_model=Run, dependencies=[Depends(auditlog.serialize_writes)])
 def close_run(run_id: UUID, body: RunClose, request: Request,
               role: str = Depends(require("red_operator", "admin")),
               session: Session = Depends(get_session)):

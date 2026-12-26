@@ -5,7 +5,8 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 env = root / ".env"
 current = env.read_text(encoding="utf-8-sig") if env.exists() else ""
-names = ["RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY", "ADMIN_API_KEY", "POSTGRES_PASSWORD"]
+names = ["RED_API_KEY", "BLUE_API_KEY", "GRC_API_KEY", "ADMIN_API_KEY", "POSTGRES_PASSWORD",
+         "AUDIT_HMAC_KEY"]  # AUDIT_HMAC_KEY seals the audit log; never change it afterwards
 have = {line.split("=")[0] for line in current.splitlines()}
 new = "".join(f"{name}={secrets.token_hex(24)}\n" for name in names if name not in have)
 if new:

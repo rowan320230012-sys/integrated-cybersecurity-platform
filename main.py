@@ -1,5 +1,6 @@
 import asyncio
 import os
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -7,12 +8,13 @@ from dotenv import load_dotenv
 
 load_dotenv()  # must run before the imports below read the environment
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse
 
 from shared.database.db import init_db
 from shared.routers import admin, assets, exercises, findings, incidents, timeline
 from shared.services.asset_registry import load_assets, load_identities
+from shared.services import meter
 from shared.services.auth import current_role
 from shared.services.errors import install_errors
 from shared.services.notify import worker
@@ -36,6 +38,17 @@ app = FastAPI(
     lifespan=lifespan,
 )
 install_errors(app)
+
+
+@app.middleware("http")
+async def meter_calls(request: Request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    meter.record(request.url.path, getattr(request.state, "role", None), response.status_code,
+                 (time.perf_counter() - start) * 1000)
+    return response
+
+
 app.include_router(assets.router, dependencies=[Depends(current_role)])
 app.include_router(exercises.router)
 app.include_router(timeline.router)
