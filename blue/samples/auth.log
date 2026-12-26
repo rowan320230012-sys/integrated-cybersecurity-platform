@@ -1,0 +1,9 @@
+# SYNTHETIC sample written by hand for tests. Not real telemetry. Attacker IP 10.10.66.6 is invented.
+2026-12-25T10:00:01.000000+02:00 app-linux-01 sshd[1201]: Accepted publickey for s.linux from 10.10.3.20 port 50122 ssh2: ED25519 SHA256:EXAMPLEONLY
+2026-12-25T10:05:10.000000+02:00 app-linux-01 sshd[1300]: Failed password for invalid user test from 10.10.66.6 port 40001 ssh2
+2026-12-25T10:05:12.000000+02:00 app-linux-01 sshd[1301]: Failed password for s.developer from 10.10.66.6 port 40002 ssh2
+2026-12-25T10:05:14.000000+02:00 app-linux-01 sshd-session[1302]: Failed password for s.hr from 10.10.66.6 port 40003 ssh2
+2026-12-25T10:07:00.000000+02:00 app-linux-01 sudo:  s.linux : TTY=pts/0 ; PWD=/home/s.linux ; USER=root ; COMMAND=/usr/bin/apt update
+2026-12-25T10:09:00.000000+02:00 app-linux-01 sudo: s.developer : user NOT in sudoers ; TTY=pts/1 ; PWD=/tmp ; USER=root ; COMMAND=/bin/bash
+2026-12-25T10:09:30.000000+02:00 app-linux-01 sudo:     s.hr : 3 incorrect password attempts ; TTY=pts/2 ; PWD=/home/s.hr ; USER=root ; COMMAND=/usr/bin/id
+this line is deliberately broken
