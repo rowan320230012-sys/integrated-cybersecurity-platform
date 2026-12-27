@@ -1,0 +1,125 @@
+{
+  "_comment": "SYNTHETIC enterprise assets for the fictional online-payments company (SRS A-01). Recreated from the M01 handoff (section 7) using the shared field contract (docs/conventions.md). This is a STANDALONE copy so the Red engine runs with the network off. When integration starts, this file is replaced by GET /api/v1/assets/profile. Field names match M01: asset_id, hostname, type, criticality_tier, ip_or_url, mtd_minutes, rpo_minutes, applicable_standards.",
+  "assets": [
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000001",
+      "hostname": "fw-edge-01",
+      "type": "firewall",
+      "criticality_tier": 1,
+      "ip_or_url": "10.10.0.1",
+      "mtd_minutes": 60,
+      "rpo_minutes": 15,
+      "applicable_standards": ["PCI-DSS", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000002",
+      "hostname": "web-portal-01",
+      "type": "web_app",
+      "criticality_tier": 1,
+      "ip_or_url": "http://10.10.0.11:3000",
+      "mtd_minutes": 60,
+      "rpo_minutes": 15,
+      "applicable_standards": ["PCI-DSS", "GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000003",
+      "hostname": "payments-api-01",
+      "type": "api",
+      "criticality_tier": 1,
+      "ip_or_url": "http://10.10.1.12:8000",
+      "mtd_minutes": 60,
+      "rpo_minutes": 5,
+      "applicable_standards": ["PCI-DSS", "GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000004",
+      "hostname": "mobile-api-01",
+      "type": "mobile_backend",
+      "criticality_tier": 2,
+      "ip_or_url": "http://10.10.0.13:8000",
+      "mtd_minutes": 240,
+      "rpo_minutes": 30,
+      "applicable_standards": ["PCI-DSS", "GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000005",
+      "hostname": "support-bot-01",
+      "type": "llm_chatbot",
+      "criticality_tier": 2,
+      "ip_or_url": "http://10.10.0.14:8000",
+      "mtd_minutes": 240,
+      "rpo_minutes": 60,
+      "applicable_standards": ["ISO 42001", "GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000006",
+      "hostname": "dc-01",
+      "type": "windows_ad_server",
+      "criticality_tier": 1,
+      "ip_or_url": "10.10.1.10",
+      "mtd_minutes": 60,
+      "rpo_minutes": 15,
+      "applicable_standards": ["ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000007",
+      "hostname": "app-linux-01",
+      "type": "linux_host",
+      "criticality_tier": 2,
+      "ip_or_url": "10.10.1.21",
+      "mtd_minutes": 240,
+      "rpo_minutes": 60,
+      "applicable_standards": ["ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000008",
+      "hostname": "db-linux-01",
+      "type": "database",
+      "criticality_tier": 2,
+      "ip_or_url": "10.10.1.22",
+      "mtd_minutes": 120,
+      "rpo_minutes": 5,
+      "applicable_standards": ["PCI-DSS", "GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000009",
+      "hostname": "file-srv-01",
+      "type": "windows_server",
+      "criticality_tier": 3,
+      "ip_or_url": "10.10.1.30",
+      "mtd_minutes": 480,
+      "rpo_minutes": 120,
+      "applicable_standards": ["ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000010",
+      "hostname": "hr-portal-01",
+      "type": "web_app",
+      "criticality_tier": 3,
+      "ip_or_url": "http://10.10.2.40:8080",
+      "mtd_minutes": 480,
+      "rpo_minutes": 120,
+      "applicable_standards": ["GDPR", "Egypt PDPL", "ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000011",
+      "hostname": "siem-01",
+      "type": "linux_host",
+      "criticality_tier": 1,
+      "ip_or_url": "10.10.3.5",
+      "mtd_minutes": 60,
+      "rpo_minutes": 15,
+      "applicable_standards": ["ISO 27001"]
+    },
+    {
+      "asset_id": "a1000000-0000-4000-8000-000000000012",
+      "hostname": "dev-wiki-01",
+      "type": "web_app",
+      "criticality_tier": 4,
+      "ip_or_url": "http://10.10.2.50:8080",
+      "mtd_minutes": 1440,
+      "rpo_minutes": 240,
+      "applicable_standards": ["ISO 27001"]
+    }
+  ]
+}

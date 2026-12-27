@@ -1,0 +1,11 @@
+# Red Team engine — runtime dependencies (CNC 418, Member 2).
+# Pinned loosely for a student project; see README for the tested versions.
+
+requests>=2.31,<3          # the only outbound HTTP client, wrapped by the allowlist transport
+pydantic>=2.5,<3           # validates findings against the shared M01 contract
+Flask>=3.0,<4              # the standalone Workspace page + the bundled vulnerable lab app
+
+# OPTIONAL (real browser XSS proof). Install with:  pip install playwright && playwright install chromium
+# The engine falls back to a clearly-labelled static-context verifier when Playwright is absent,
+# so tests and the basic demo run without a browser download.
+# playwright>=1.40

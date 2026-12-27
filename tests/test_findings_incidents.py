@@ -77,3 +77,12 @@ def test_timeline_orders_late_arrivals(client):
     send(client, "/api/v1/findings", earlier, RED)
     events = client.get(f"/api/v1/exercises/{run}/timeline", headers=BLUE).json()
     assert [e["type"] for e in events] == ["finding", "incident"]
+
+
+def test_chain_step_accepts_optional_request_and_observation(client):
+    """Red sends what it did and what came back for each step (DEP-01 proposal 1)."""
+    from shared.models.finding import ChainStep
+    step = ChainStep.model_validate({"step": 1, "description": "debug page", "request": "GET /api/debug",
+                                     "observation": "alg=none accepted"})
+    assert step.request == "GET /api/debug" and step.observation == "alg=none accepted"
+    assert ChainStep.model_validate({"step": 2, "description": "old shape"}).request is None

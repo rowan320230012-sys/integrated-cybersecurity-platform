@@ -1,0 +1,13 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": {"name": "paylite-mobile-capture", "version": "synthetic"},
+    "comment": "Synthetic captured traffic from the PayLite mobile app (SRS A-01). Offline fixture for M02-05 ingestion tests — no real PII, loopback only.",
+    "entries": [
+      {"request": {"method": "POST", "url": "http://127.0.0.1/api/login", "queryString": []}},
+      {"request": {"method": "GET", "url": "http://127.0.0.1/api/orders/1", "queryString": []}},
+      {"request": {"method": "GET", "url": "http://127.0.0.1/api/orders/2", "queryString": []}},
+      {"request": {"method": "GET", "url": "http://127.0.0.1/api/debug", "queryString": []}}
+    ]
+  }
+}

@@ -1,0 +1,57 @@
+# Red Team lab + engine (CNC 418, Member 2).
+#
+# Brings up two deliberately vulnerable lab targets on the SYNTHETIC lab subnet
+# (10.10.0.0/16 — the same range the asset registry uses and the allowlist permits), plus
+# the Red engine that attacks them and serves the Workspace page.
+#
+#   docker compose -f red/docker-compose.red.yml up --build
+#
+# Then:
+#   docker compose -f red/docker-compose.red.yml run --rm red python -m redteam.console.cli run
+#   open http://127.0.0.1:8900   (Workspace page)
+#
+# NOTE: this is the STANDALONE Red lab. It does not start M01/Blue/GRC. Integration is a
+# later phase (A-04). The engine attacks only the lab IPs below, all inside the allowlist.
+
+services:
+  # Bundled PayLite vulnerable app (our scenario: payments portal/api/chatbot/mobile).
+  vuln-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m flask --app lab.vuln_app.app:create_app run --host 0.0.0.0 --port 8000
+    networks:
+      redlab:
+        ipv4_address: 10.10.0.11      # == web-portal-01 in the asset registry
+
+  # OWASP Juice Shop as a second, well-known unseen target.
+  juice-shop:
+    image: bkimminich/juice-shop
+    networks:
+      redlab:
+        ipv4_address: 10.10.0.12
+    # exposed on the host too, for manual poking:
+    ports:
+      - "127.0.0.1:3000:3000"
+
+  # The Red engine + Workspace page.
+  red:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - vuln-app
+    environment:
+      - RED_LLM_PROVIDER=deterministic
+    networks:
+      redlab:
+        ipv4_address: 10.10.0.2
+    ports:
+      - "127.0.0.1:8900:8900"
+
+networks:
+  redlab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.0.0/16         # the designated lab subnet (allowlisted)
