@@ -6,6 +6,9 @@ Red engine command line.
   python -m redteam.console.cli run            run a full exercise vs the bundled lab
   python -m redteam.console.cli run --waf      run vs the WAF-protected lab
   python -m redteam.console.cli evasion        demo E01-01 (recognise 403/429 and adapt)
+  python -m redteam.console.cli scan           attack an UNSEEN app by crawl+probe (M02-05)
+  python -m redteam.console.cli scan --url ..  crawl+probe any allowlisted loopback target
+  python -m redteam.console.cli integrate      pull assets + push findings to the M01 hub (bonus)
   python -m redteam.console.cli workspace      serve the Workspace page (127.0.0.1:8900)
   python -m redteam.console.cli gui            interactive GUI: run + explore (127.0.0.1:8911)
 
@@ -132,6 +135,70 @@ def cmd_juiceshop(args):
     return 0
 
 
+def _print_scan(result):
+    print(f"[*] Requests made: {result.governor_stats.get('requests_made')}  "
+          f"(duplicates blocked: {result.governor_stats.get('duplicates_blocked')})")
+    for n in result.memory.notes:
+        if "crawler discovered" in n:
+            print("[*] " + n[n.index("]") + 2:])
+    print(f"[+] VERIFIED findings: {len(result.findings)}   "
+          f"[x] rejected (unproven): {len(result.rejected)}")
+    for f in result.findings:
+        print(f"    {f.severity.value.upper():<8} {f.cwe:<9} {f.title}")
+    if not result.findings:
+        print("    (nothing verified — no injectable, reflected parameter was discovered.)")
+
+
+def cmd_scan(args):
+    """M02-05 — attack an UNSEEN web app: discover routes/params by crawling, then probe &
+    verify. No route is hard-coded, proving the engine is not a thin wrapper around one app.
+    Allowlist-gated like everything else (loopback / lab subnet only)."""
+    import uuid
+    from urllib.parse import urlparse
+    from ..attacks.generic_web import GenericWebModule
+    from ..inputs.asset_loader import Asset
+    from ..safety.allowlist import AllowlistViolation, assert_url_allowed
+
+    _banner()
+    engine = RedEngine()
+
+    if args.url:
+        url = args.url.rstrip("/")
+        try:
+            assert_url_allowed(url)
+        except AllowlistViolation as exc:
+            print(f"[x] Refused by the hard-coded allowlist: {exc}")
+            print("    scan only touches localhost / the lab subnet. Point it at a target you "
+                  "run locally.")
+            return 2
+        host = urlparse(url).hostname or "unseen-target"
+        asset = Asset(asset_id=str(uuid.uuid4()), hostname=host, type="web_app",
+                      criticality_tier=2, ip_or_url=url,
+                      applicable_standards=("OWASP-TOP-10",))
+        print(f"[*] Unseen target (crawl + probe, no hard-coded routes): {url}")
+        result = engine.run_against(asset, override_base_url=url, modules=[GenericWebModule()])
+        _print_scan(result)
+    else:
+        from lab.unseen_app.app import UnseenLabServer
+        asset = Asset(asset_id=str(uuid.uuid4()), hostname="unseen-blogbox", type="web_app",
+                      criticality_tier=2, ip_or_url=None,
+                      applicable_standards=("OWASP-TOP-10",))
+        with UnseenLabServer() as lab:
+            print(f"[*] UNSEEN demo app 'BlogBox' at {lab.base_url}")
+            print("[*] Its routes (/catalog, /article, /contact) are NOTHING like PayLite's — "
+                  "the engine was not built for them.")
+            result = engine.run_against(asset, override_base_url=lab.base_url,
+                                        modules=[GenericWebModule()])
+        _print_scan(result)
+
+    sink = FileSink(default_config().out_dir)
+    paths = sink.emit(result.findings, result.run_id)
+    print(f"\n[*] Exported JSON  -> {paths['json']}")
+    print(f"[*] Exported SARIF -> {paths['sarif']}")
+    print(f"[*] Exported GRC   -> {paths['grc']}")
+    return 0
+
+
 def cmd_evasion(args):
     _banner()
     print("[*] E01-01 demo: attacking the WAF-protected lab and adapting to 403/429.\n")
@@ -170,6 +237,75 @@ def cmd_evasion(args):
         print(f"[x] {result.note}")
 
 
+def cmd_integrate(args):
+    """BONUS — wire Red into the shared platform: pull assets from M01, open an exercise,
+    run against a lab copy, and PUSH verified findings to POST /api/v1/findings so the hub
+    stores them, notifies GRC, and lets Blue read them. Allowlist-gated like everything else
+    (the hub is on loopback)."""
+    import os
+    from ..integration.m01_client import M01Client
+    from ..recon.prioritize import prioritize
+    from ..report.api_sink import ApiSink
+    from ..safety.allowlist import AllowlistViolation
+
+    _banner()
+    api = args.api.rstrip("/")
+    key = args.key or os.getenv("RED_API_KEY")
+    if not key:
+        print("[x] No API key. Pass --key or set RED_API_KEY (see scripts/make_env.py).")
+        return 2
+    try:
+        client = M01Client(api, key)
+    except AllowlistViolation as exc:
+        print(f"[x] Refused by the hard-coded allowlist — the hub must be on loopback / the "
+              f"lab subnet: {exc}")
+        return 2
+    print(f"[*] Shared hub: {api}   (authenticating as role red_operator via X-API-Key)")
+
+    # 1) PULL assets (API-01)
+    try:
+        assets = client.fetch_assets()
+    except Exception as exc:   # noqa: BLE001
+        print(f"[x] Could not reach the M01 API ({exc}).")
+        print("    Start it first:  uvicorn main:app --host 127.0.0.1 --port 8000")
+        return 2
+    ranked = prioritize(assets, reachable_only=True)
+    if not ranked:
+        print("[x] No reachable web/API asset in the registry.")
+        return 2
+    target = ranked[0].asset
+    print(f"[*] Pulled {len(assets)} assets from M01; top GRC-ranked reachable target: "
+          f"{target.hostname} (tier {target.criticality_tier}, {target.type})")
+
+    # 2) OPEN an exercise run (API-02)
+    run_id = client.create_exercise(f"Red exercise vs {target.hostname}", [target.asset_id])
+    print(f"[*] Opened exercise run: {run_id}")
+
+    # 3) RUN against a lab copy on loopback (allowlist still applies)
+    engine = RedEngine()
+    with LabServer(waf=args.waf) as lab:
+        print(f"[*] Lab copy of target at {lab.base_url} (waf={args.waf})")
+        result = engine.run_against(target, run_id=run_id, override_base_url=lab.base_url)
+    print(f"[+] Verified findings: {len(result.findings)}  "
+          f"(rejected unproven: {len(result.rejected)})")
+
+    # 4) PUSH verified findings to the hub (API-03)
+    push = ApiSink(client).emit(result.findings, exercise_run_id=run_id)
+    print(f"[*] POST /api/v1/findings -> created {push.created}, duplicates {push.duplicates}")
+    for title, reason in push.rejected:
+        print(f"    [x] hub rejected: {title}  ({reason})")
+    client.close_exercise(run_id)
+
+    # 5) CONFIRM the loop closed (API-03 read-back)
+    stored = client.list_findings(run_id)
+    print(f"\n[=] M01 now stores {len(stored)} finding(s) for this run. Blue can GET them and "
+          f"GRC was queued via the outbox — the Red→Blue→GRC loop is closed.")
+    for s in stored[:6]:
+        tag = "CHAIN" if len(s.get("chain_steps", [])) >= 2 else "     "
+        print(f"      [{tag}] {s['severity'].upper():<8} {s['cwe']:<9} {s['title']}")
+    return 0
+
+
 def cmd_workspace(args):
     from .workspace import create_workspace_app
     app = create_workspace_app()
@@ -195,9 +331,18 @@ def main(argv=None):
     pr = sub.add_parser("run"); pr.add_argument("--waf", action="store_true")
     pr.set_defaults(func=cmd_run)
     sub.add_parser("evasion").set_defaults(func=cmd_evasion)
+    ps = sub.add_parser("scan", help="attack an UNSEEN app by crawl+probe (M02-05)")
+    ps.add_argument("--url", default=None,
+                    help="allowlisted loopback target; omit to use the bundled unseen demo app")
+    ps.set_defaults(func=cmd_scan)
     pj = sub.add_parser("juiceshop", help="attack a local OWASP Juice Shop (real app)")
     pj.add_argument("--url", default="http://localhost:3000")
     pj.set_defaults(func=cmd_juiceshop)
+    pin = sub.add_parser("integrate", help="pull assets + push findings to the shared M01 API (bonus)")
+    pin.add_argument("--api", default="http://127.0.0.1:8000")
+    pin.add_argument("--key", default=None, help="RED_API_KEY (else taken from the environment)")
+    pin.add_argument("--waf", action="store_true")
+    pin.set_defaults(func=cmd_integrate)
     sub.add_parser("workspace").set_defaults(func=cmd_workspace)
     pg = sub.add_parser("gui", help="interactive GUI: run exercises and explore findings")
     pg.add_argument("--port", type=int, default=8911)
