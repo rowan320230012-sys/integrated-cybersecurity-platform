@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CNC 418 — Red Team Engine — Technical Report</title>
+<style>
+  :root{
+    --ink:#1a1f2b; --muted:#5a6475; --line:#d7dce5; --accent:#1f5fb0;
+    --crit:#b00020; --high:#c75a00; --med:#9a7b00; --low:#2f7d32;
+    --codebg:#f4f6fa; --th:#eef2f8;
+  }
+  *{box-sizing:border-box;}
+  html{font-size:10.5pt;}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink); line-height:1.5; margin:0;
+    background:#e9edf3;
+  }
+  .page{
+    background:#fff; max-width:800px; margin:24px auto; padding:48px 56px;
+    box-shadow:0 2px 14px rgba(0,0,0,.12);
+  }
+  h1{font-size:23pt; margin:0 0 2px; letter-spacing:-.3px;}
+  h2{font-size:14.5pt; margin:26px 0 8px; padding-bottom:5px; border-bottom:2px solid var(--accent); color:var(--accent);}
+  h3{font-size:11.5pt; margin:16px 0 5px; color:var(--ink);}
+  .sub{font-size:13pt; color:var(--muted); font-weight:600; margin:0 0 18px;}
+  p{margin:7px 0;}
+  .meta{border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:16px 0; font-size:9.6pt; background:#fafbfd;}
+  .meta b{color:var(--ink);} .meta div{margin:2px 0;}
+  .fill{background:#fff6da; border:1px dashed #d8b84a; border-radius:6px; padding:8px 12px; font-size:9.3pt; color:#6a5300; margin:10px 0;}
+  .shot{background:#eef4ff; border:1px dashed #9cc0f0; border-radius:6px; padding:9px 12px; font-size:9.3pt; color:#20508f; margin:8px 0;}
+  table{border-collapse:collapse; width:100%; margin:12px 0; font-size:9.2pt;}
+  th,td{border:1px solid var(--line); padding:5px 8px; text-align:left; vertical-align:top;}
+  th{background:var(--th); font-weight:600;}
+  code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace;}
+  code{background:var(--codebg); padding:1px 4px; border-radius:3px; font-size:9pt;}
+  pre{background:var(--codebg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; overflow:auto; font-size:8.6pt; line-height:1.4; white-space:pre;}
+  pre code{background:none; padding:0;}
+  .sev{font-weight:700; white-space:nowrap;}
+  .CRITICAL{color:var(--crit);} .HIGH{color:var(--high);} .MEDIUM{color:var(--med);} .LOW{color:var(--low);}
+  .lead{font-size:10.6pt;}
+  ul{margin:6px 0 6px 0; padding-left:20px;} li{margin:3px 0;}
+  .kpi{display:flex; gap:10px; flex-wrap:wrap; margin:14px 0;}
+  .kpi div{flex:1; min-width:120px; border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center; background:#fafbfd;}
+  .kpi b{display:block; font-size:19pt; color:var(--accent); line-height:1;}
+  .kpi span{font-size:8.4pt; color:var(--muted); text-transform:uppercase; letter-spacing:.4px;}
+  footer{margin-top:26px; padding-top:10px; border-top:1px solid var(--line); font-size:8.4pt; color:var(--muted);}
+  @media print{
+    body{background:#fff;}
+    .page{box-shadow:none; margin:0; max-width:none; padding:0 6mm;}
+    h2{page-break-after:avoid;} h3{page-break-after:avoid;}
+    table,pre,.kpi{page-break-inside:avoid;}
+    .pb{page-break-before:always;}
+    @page{margin:14mm 0;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<h1>AI-Powered Red Team Engine</h1>
+<p class="sub">CNC 418 — Technical Project Report</p>
+
+<div class="meta">
+  <div><b>Course:</b> CNC 418 — Offensive Security / AI-Powered Penetration Testing (Project A)</div>
+  <div><b>Institution:</b> Egypt-Japan University of Science and Technology (EJUST)</div>
+  <div><b>Instructor:</b> Dr. Muhammad Hataba &nbsp;·&nbsp; <b>Term:</b> Fall 2026</div>
+  <div><b>Role:</b> Member 2 — Red Team (Modules M02, M03, M04 + stretch E01-01)</div>
+</div>
+<div class="fill"><b>[FILL IN before submission]</b> Full name · Student ID · Team name · Team members (M01 owner, etc.) · Submission date.</div>
+
+<h2>1. Executive Summary</h2>
+<p class="lead">This report documents the <b>Red Team engine</b> of the integrated cybersecurity platform: an <b>AI-planned, code-verified autonomous penetration-testing tool</b>. An AI "brain" decides <i>what</i> to attack and in <i>what order</i>; deterministic exploit code then <i>proves</i> whether each vulnerability is real. A finding is reported only if the code produced evidence — the LLM is never the authority on whether a vulnerability exists (SRS A-03).</p>
+
+<div class="kpi">
+  <div><b>13</b><span>Verified findings</span></div>
+  <div><b>0</b><span>Hallucinated / unproven</span></div>
+  <div><b>1</b><span>Multi-step chain</span></div>
+  <div><b>21</b><span>Requests (0 wasted)</span></div>
+</div>
+
+<p>In one autonomous run against the bundled lab the engine found 13 real vulnerabilities across all four required domains, chained <code>alg=none</code> JWT forgery into Broken Object-Level Authorization, exported <b>SARIF 2.1.0</b> and the <b>M01 JSON finding contract</b>, and demonstrated <b>WAF evasion</b>. Every network action is constrained by a <b>hard-coded target allowlist</b> that cannot be widened at runtime (SRS A-02 / handout §6).</p>
+
+<h2>2. Scope, Rules of Engagement &amp; Ethical Guardrails</h2>
+<h3>2.1 In scope</h3>
+<ul>
+  <li>A self-contained vulnerable web/API app ("PayLite") the Red Team <b>owns and ships</b> (<code>red/lab/</code>), plus wiring to add OWASP Juice Shop as a second disposable target.</li>
+  <li>Four attack domains: <b>Web</b>, <b>Business-Logic</b>, <b>LLM/AI</b>, <b>Mobile/API</b>.</li>
+</ul>
+<h3>2.2 Out of scope (enforced, not just promised)</h3>
+<ul>
+  <li>Any real, public, or university system.</li>
+  <li>Any other member's code or running service — no M01 server is started or called until an explicit integration phase.</li>
+</ul>
+<h3>2.3 The hard-coded allowlist (control #1)</h3>
+<p>Implemented in <code>red/redteam/safety/allowlist.py</code> as <b>module-level constants</b> — no flag, env var, or API can add a host.</p>
+<pre><code>Allowed networks : 127.0.0.0/8 , ::1/128 , 10.10.0.0/16   (loopback + private lab subnet)
+Allowed hostnames: localhost (+ fixed lab aliases that resolve only inside the lab network)</code></pre>
+<ul>
+  <li><b>Fail-closed:</b> anything not explicitly allowed raises <code>AllowlistViolation</code> before a socket opens.</li>
+  <li><b>Anti-DNS-rebinding:</b> a hostname is resolved and <i>every</i> returned IP is checked.</li>
+  <li><b>First in the request path:</b> transport enforces <i>allowlist → governor → tagging → send</i>; no module can bypass it.</li>
+</ul>
+<p>It is architecturally impossible for this engine to target anything but loopback or the private lab subnet.</p>
+
+<h2 class="pb">3. System Architecture</h2>
+<p>A layered Python 3.11 package; data flows top-down, with the safety layer underneath everything that touches the network.</p>
+<pre><code>  Inputs       assets.json  (synthetic GRC asset inventory)
+                     |
+  Recon (M02)  prioritize.py  — GRC-driven target scoring
+                     |
+  Brain (M03)  llm.py (DeterministicBrain / pluggable LLM) -> attack plan
+                     |
+  Orchestr.    planner.py (RedEngine) + session.py (memory)
+  (M03)        + governor.py (step budget, dedup, throttle)
+                     |
+  Attacks      web_xss . web_sqli . web_ssrf . web_session
+  (M02)        business_logic . llm_attacks . mobile_api
+                     |
+  Verify       xss_verify . blind_sqli . oob_listener -> Candidate+Evidence
+  (M04)              |
+  Gate (M04)   gate.py — only PROVEN candidates become a Finding
+                     |
+  Report       models.py (contract) . sarif.py . sink.py
+  (M04)              |
+  Safety       allowlist.py + transport + tagging  (EVERY request)
+  (M04-01)</code></pre>
+<p>The lab runs in-process on an ephemeral <b>loopback</b> port during tests and demos, so the whole engine is testable with networking disabled.</p>
+
+<h2>4. Design Questions (Handout Section 4)</h2>
+
+<h3>4.A — How does the AI orchestrate the attack?</h3>
+<p>The "AI" is a <code>Brain</code> interface with <code>plan()</code>, <code>summarize()</code>, <code>explain()</code>. The shipped <b>DeterministicBrain</b> reads the target's recon profile and emits an ordered plan (for an API asset: <code>sqli → idor → business_logic → bola → ssrf</code>). It is <b>LLM-ready</b>: a local (Ollama) or hosted model drops in as a subclass reading its key from the environment (never hard-coded; SRS OQ-01). A deterministic default makes every run <b>reproducible and defensible</b> for grading — same lab, same 13 findings, no API cost. Orchestration is <b>stateful</b>: <code>RedEngine</code> threads a <code>SessionMemory</code> (cookies, JWTs, endpoints, secrets) through every step, which is what enables chaining.</p>
+
+<h3>4.B — What attack domains and tooling are implemented?</h3>
+<table>
+  <tr><th>Domain</th><th>Module</th><th>Techniques</th></tr>
+  <tr><td>Web</td><td><code>web_xss, web_sqli, web_ssrf, web_session</code></td><td>Context-aware XSS, error+blind SQLi, SSRF, CORS, clickjacking</td></tr>
+  <tr><td>Business logic</td><td><code>business_logic</code></td><td>IDOR, negative-amount price tampering, privilege escalation</td></tr>
+  <tr><td>LLM / AI</td><td><code>llm_attacks</code></td><td>Prompt injection (system-prompt leak), insecure output handling</td></tr>
+  <tr><td>Mobile / API</td><td><code>mobile_api</code></td><td>Exposed debug endpoint, <code>alg=none</code> JWT forgery, BOLA</td></tr>
+</table>
+<p><b>Context-aware payloads</b> (<code>context_inspector.py</code>): before firing XSS the engine inspects where input is reflected (HTML text vs. quoted attribute vs. script) and picks a payload that breaks out of <i>that</i> sink — which is why the two XSS findings use different payload families.</p>
+
+<h3>4.C — How are findings verified (no hallucinations)?</h3>
+<p>No module is trusted to declare a vulnerability. Each emits a <code>Candidate</code>; a separate verifier must attach <code>Evidence</code> before the <b>AntiHallucinationGate</b> turns it into a <code>Finding</code>.</p>
+<ul>
+  <li><b>XSS</b> — the exact payload must appear verbatim and unescaped in an executable sink (static-exec, optionally a real headless-browser DOM callback).</li>
+  <li><b>SQLi</b> — error-based <i>and</i> boolean-blind inference, with a control pair that must <i>not</i> differ (guards false positives).</li>
+  <li><b>SSRF</b> — an out-of-band listener on loopback must record the server-initiated callback.</li>
+  <li><b>IDOR / BOLA</b> — authorised-vs-unauthorised object access must show cross-tenant data.</li>
+</ul>
+<p>The Pydantic <code>Finding</code> model <b>refuses to construct</b> unless <code>verified=True</code>, a <code>verification_method</code> is present, and a PoC exists. Result: <b>0 of 13 unverified</b>; unprovable candidates are counted and discarded.</p>
+
+<h3>4.D — How does the Red Team interoperate with the platform?</h3>
+<p>Findings are emitted in two formats from one source of truth: the <b>M01 JSON finding contract</b> (all expected fields incl. <code>cvss_vector</code>, <code>stride</code>, <code>mitre_attack_id</code>, <code>chain_steps</code>) and <b>SARIF 2.1.0</b> (chains as <code>codeFlows</code>). All traffic is tagged (<code>X-Exercise-Run-ID</code>, <code>X-Attack-Stage</code>) for Blue-side correlation. Per project rules, <b>integration is deferred</b>: the engine runs standalone today; the API sink is a documented placeholder. Field notes for the M01 owner: <code>red/docs/message_to_member1.md</code> (DEP-01).</p>
+
+<h2 class="pb">5. Multi-Step Attack Chaining (M03)</h2>
+<p>Chaining is what separates an autonomous engine from a payload scanner. The flagship chain combines two weaknesses into one critical data-disclosure path:</p>
+<p><b class="sev CRITICAL">Chain: alg=none JWT forgery → BOLA</b> &nbsp; CWE-287 · CVSS 9.1 · CRITICAL</p>
+<table>
+  <tr><th>Step</th><th>Action</th><th>Observation (recorded as evidence)</th></tr>
+  <tr><td>1 — Recon</td><td><code>GET /api/debug</code></td><td><code>jwt_alg_none_allowed=True</code></td></tr>
+  <tr><td>2 — Auth bypass</td><td>Forge unsigned JWT <code>{"alg":"none"}</code> as <code>sub=s.admin</code> (no secret)</td><td>token crafted with empty signature</td></tr>
+  <tr><td>3 — BOLA</td><td><code>GET /api/orders/2</code> with forged token</td><td><code>200 OK</code>; returned an order owned by <code>s.admin</code> to an unsigned token</td></tr>
+</table>
+<p>The chain is not guessed: step 1's recon fact, stored in session memory, is the precondition for step 2, whose forged token is the precondition for step 3. The finding records the end-to-end proof: <i>"forged unsigned (alg=none) JWT accepted AND used to read another user's object."</i></p>
+
+<h2>6. Results</h2>
+<p>One autonomous run against the top GRC-prioritised target (<code>payments-api-01</code>, tier-1, PCI/GDPR). <b>All 13 are code-verified; 0 hallucinated.</b></p>
+<table>
+  <tr><th>#</th><th>Sev</th><th>CWE</th><th>CVSS</th><th>STRIDE</th><th>ATT&amp;CK</th><th>Finding</th></tr>
+  <tr><td>1</td><td class="sev CRITICAL">CRIT</td><td>CWE-89</td><td>9.8</td><td>Tampering</td><td>T1190</td><td>SQL injection in <code>/orders/search</code> via <code>q</code></td></tr>
+  <tr><td>2</td><td class="sev CRITICAL">CRIT</td><td>CWE-918</td><td>9.3</td><td>Info-disc</td><td>T1190</td><td>SSRF in <code>/fetch</code> via <code>url</code></td></tr>
+  <tr><td>3</td><td class="sev CRITICAL">CRIT</td><td>CWE-287</td><td>9.1</td><td>Elev-priv</td><td>T1190</td><td><b>CHAIN:</b> alg=none JWT forgery → BOLA</td></tr>
+  <tr><td>4</td><td class="sev CRITICAL">CRIT</td><td>CWE-269</td><td>8.1</td><td>Elev-priv</td><td>T1548</td><td>Vertical priv-esc via tamperable role on <code>/admin</code></td></tr>
+  <tr><td>5</td><td class="sev HIGH">HIGH</td><td>CWE-1427</td><td>7.5</td><td>Info-disc</td><td>T1059</td><td>Prompt injection leaks the support bot's system prompt</td></tr>
+  <tr><td>6</td><td class="sev HIGH">HIGH</td><td>CWE-942</td><td>7.4</td><td>Info-disc</td><td>T1190</td><td>CORS misconfig: arbitrary <code>Origin</code> reflected with credentials</td></tr>
+  <tr><td>7</td><td class="sev HIGH">HIGH</td><td>CWE-840</td><td>7.1</td><td>Tampering</td><td>T1565.001</td><td>Business-logic: negative amount yields a credit on <code>/pay</code></td></tr>
+  <tr><td>8</td><td class="sev HIGH">HIGH</td><td>CWE-639</td><td>6.5</td><td>Info-disc</td><td>T1190</td><td>Horizontal IDOR on <code>/order/&lt;id&gt;</code></td></tr>
+  <tr><td>9</td><td class="sev MEDIUM">MED</td><td>CWE-79</td><td>6.1</td><td>Tampering</td><td>T1059.007</td><td>Reflected XSS in <code>/greet</code> (attribute context) via <code>name</code></td></tr>
+  <tr><td>10</td><td class="sev MEDIUM">MED</td><td>CWE-79</td><td>6.1</td><td>Tampering</td><td>T1059.007</td><td>Reflected XSS in <code>/search</code> (HTML text) via <code>q</code></td></tr>
+  <tr><td>11</td><td class="sev MEDIUM">MED</td><td>CWE-79</td><td>5.4</td><td>Tampering</td><td>T1059.007</td><td>Insecure output handling: chatbot echoes attacker HTML</td></tr>
+  <tr><td>12</td><td class="sev MEDIUM">MED</td><td>CWE-489</td><td>5.3</td><td>Info-disc</td><td>T1190</td><td>Exposed debug endpoint <code>/api/debug</code></td></tr>
+  <tr><td>13</td><td class="sev LOW">LOW</td><td>CWE-1021</td><td>4.3</td><td>Tampering</td><td>T1189</td><td>Clickjacking: missing <code>X-Frame-Options</code> / CSP</td></tr>
+</table>
+<p><b>Run metrics:</b> 21 requests · 0 duplicates blocked · 13 verified · 0 rejected-as-unproven · 1 chain.</p>
+<div class="shot"><b>[INSERT SCREENSHOT 1]</b> terminal output of <code>run_demo.py</code> showing "VERIFIED findings: 13 / rejected (unproven): 0".</div>
+<div class="shot"><b>[INSERT SCREENSHOT 2]</b> the Workspace page (<code>http://127.0.0.1:8900</code>) with colour-coded findings and expandable PoCs.</div>
+<div class="shot"><b>[INSERT SCREENSHOT 3]</b> the WAF-evasion run: payloads blocked (403), then adaptation to <code>alt_tag_svg</code> succeeds.</div>
+
+<h3>6.1 Stretch E01-01 — WAF-aware evasion</h3>
+<p>In WAF mode the engine recognises a <code>403</code>/<code>429</code> block (instead of looping) and <b>adapts the encoding/route</b>. The naive blocklist rejecting <code>&lt;script</code> and <code>onerror=</code> on decoded input is bypassed by the <code>alt_tag_svg</code> encoder (<code>&lt;svg onload=…&gt;</code>), selected on retry — adaptive behaviour, not brute force.</p>
+
+<h2 class="pb">7. Evaluation, Limitations &amp; Future Work</h2>
+<h3>7.1 Against the rubric</h3>
+<ul>
+  <li><b>Core functionality</b> — four domains, recon→report pipeline, chaining: implemented &amp; demonstrated.</li>
+  <li><b>AI / guardrails</b> — pluggable planner + hard-coded allowlist + loop governor: implemented.</li>
+  <li><b>Interop</b> — M01 JSON contract + SARIF + tagged traffic: implemented (activation deferred by rule).</li>
+  <li><b>Demo / report</b> — one-command reproducible demo and this report.</li>
+</ul>
+<h3>7.2 Honest limitations</h3>
+<ul>
+  <li>The shipped brain is <b>deterministic</b>, not a live LLM (a design choice for reproducibility; a live LLM is a drop-in subclass, not benchmarked).</li>
+  <li>Clickjacking/CORS are verified by response-header inspection — correct, but less dramatic than an execution callback.</li>
+  <li>Juice Shop is <b>wired</b> via docker-compose; all 13 findings were generated against the bundled PayLite lab.</li>
+  <li>Git/Docker were not installed on the build machine, so containers are defined but validated by running the Python suite directly (<b>46/46 tests pass offline</b>).</li>
+</ul>
+<h3>7.3 Future work</h3>
+<ul>
+  <li>Benchmark a live local LLM brain (Ollama) vs. the deterministic one (SRS OQ-01/02).</li>
+  <li>Make the Playwright headless-browser XSS proof the default verifier.</li>
+  <li>Run the full suite against Juice Shop; expand the asset inventory.</li>
+</ul>
+
+<h2>8. Division of Work</h2>
+<div class="fill"><b>[FILL IN with your team]</b> — replace the example rows below.</div>
+<table>
+  <tr><th>Member</th><th>Role</th><th>Deliverables</th></tr>
+  <tr><td>Member 1</td><td>Blue Team / infra (M01)</td><td>Finding store, platform API, asset inventory source</td></tr>
+  <tr><td><b>Member 2 (this report)</b></td><td><b>Red Team (M02–M04 + E01-01)</b></td><td><b>Recon prioritiser, 4 attack domains, chaining, verification + gate, SARIF/contract export, allowlist, lab, WAF evasion</b></td></tr>
+  <tr><td>Member 3</td><td>…</td><td>…</td></tr>
+</table>
+
+<h2>Appendix A — Reproducing the results</h2>
+<p>From the <code>red/</code> directory (Python 3.11):</p>
+<pre><code>python -m pip install --user -r requirements-dev.txt   # one-time
+python -m pytest                                        # 46/46 pass, offline
+python run_demo.py                                      # full run -> JSON + SARIF
+python -m redteam.console.cli targets                   # GRC target ranking
+python run_demo.py --evasion                            # WAF-evasion demo
+python -m redteam.console.cli workspace                 # view at http://127.0.0.1:8900</code></pre>
+
+<h2>Appendix B — Sample verified finding (M01 JSON contract, SSRF)</h2>
+<pre><code>{
+  "title": "Server-Side Request Forgery in /fetch via 'url'",
+  "cwe": "CWE-918",
+  "stride": "information_disclosure",
+  "mitre_attack_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:L/A:N",
+  "cvss_score": 9.3,
+  "severity": "critical",
+  "verified": true,
+  "verification_method": "out-of-band callback (server-initiated request recorded by local OOB listener)",
+  "poc": "GET /fetch?url=http://127.0.0.1:&lt;port&gt;/oob/ssrf...  (OOB listener recorded the hit)"
+}</code></pre>
+
+<h2>Appendix C — Design records</h2>
+<ul>
+  <li><b>ADR-0001</b> — Hard-coded allowlist (why constants, not config).</li>
+  <li><b>ADR-0002</b> — Verification before finding (the anti-hallucination gate).</li>
+  <li><b>ADR-0003</b> — LLM plans, code proves (SRS A-03 in practice).</li>
+</ul>
+
+<footer>All quantitative data in this report was produced by an actual run of the engine on 2026-12-26 against the bundled lab. Items marked [FILL IN] / [INSERT SCREENSHOT] require your input before submission. · To make the PDF: open this file in a browser → Print → "Save as PDF" (A4, default margins).</footer>
+
+</div>
+</body>
+</html>

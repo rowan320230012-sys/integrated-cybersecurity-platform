@@ -1,0 +1,33 @@
+{
+  "source": "Names, tactics and mitigations checked against MITRE ATT&CK Enterprise (mitre/cti, downloaded 2026-12-26). Summaries and steps are our own words.",
+  "techniques": [
+    {"id": "T1558.003", "name": "Kerberoasting", "tactic": "Credential Access",
+     "summary": "A normal domain account asks for service tickets. Tickets encrypted with RC4 or DES can be attacked offline to recover the password of the service account.",
+     "mitigations": ["M1026 Privileged Account Management", "M1027 Password Policies", "M1041 Encrypt Sensitive Information"],
+     "investigate": ["Ask the account owner whether they used this service", "Check whether the service really needs RC4", "Look for later logons of the service account"]},
+    {"id": "T1110.001", "name": "Password Guessing", "tactic": "Credential Access",
+     "summary": "Many passwords are tried for one account until one works. Seen as a burst of failed logins.",
+     "mitigations": ["M1027 Password Policies", "M1032 Multi-factor Authentication", "M1036 Account Use Policies", "M1051 Update Software"],
+     "investigate": ["Check for a successful login after the failures", "Ask the account owner", "Check for a job with an old password"]},
+    {"id": "T1110.003", "name": "Password Spraying", "tactic": "Credential Access",
+     "summary": "A few common passwords are tried for many accounts, which avoids account lockout. Seen as failed logins of many users from one source.",
+     "mitigations": ["M1027 Password Policies", "M1032 Multi-factor Authentication", "M1036 Account Use Policies"],
+     "investigate": ["Check for a successful login from the same source", "Find out who uses the source address; it may be a shared gateway", "Reset the password of any account that was entered"]},
+    {"id": "T1557.002", "name": "ARP Cache Poisoning", "tactic": "Credential Access, Collection",
+     "summary": "A device answers for another device's address on the local network and can then read or change its traffic. Seen as an address that jumps between two MAC addresses.",
+     "mitigations": ["M1017 User Training", "M1031 Network Intrusion Prevention", "M1035 Limit Access to Resource Over Network", "M1037 Filter Network Traffic", "M1041 Encrypt Sensitive Information", "M1042 Disable or Remove Feature or Program"],
+     "investigate": ["Find the switch port of both MAC addresses", "Check whether a network card was replaced or a failover happened", "Look for clear-text logins in that period"]},
+    {"id": "T1071.004", "name": "DNS", "tactic": "Command and Control",
+     "summary": "Data or commands are hidden in DNS queries, often as long random subdomains of one domain. Known as DNS tunnelling.",
+     "mitigations": ["M1031 Network Intrusion Prevention", "M1037 Filter Network Traffic"],
+     "investigate": ["Check who owns the domain; content networks also use random names", "Find the program that sends the queries", "Compare the amount of DNS traffic with other days"]},
+    {"id": "T1021", "name": "Remote Services", "tactic": "Lateral Movement",
+     "summary": "Valid accounts are used over SSH, RDP, SMB or WinRM to move from one internal host to others.",
+     "mitigations": ["M1018 User Account Management", "M1027 Password Policies", "M1032 Multi-factor Authentication", "M1035 Limit Access to Resource Over Network", "M1042 Disable or Remove Feature or Program", "M1047 Audit"],
+     "investigate": ["Ask whether an administrator was working at that time", "Check how the first host was entered", "List what the account did on every host"]},
+    {"id": "T1190", "name": "Exploit Public-Facing Application", "tactic": "Initial Access",
+     "summary": "A weakness in an application that can be reached from outside is used, for example SQL injection.",
+     "mitigations": ["M1016 Vulnerability Scanning", "M1026 Privileged Account Management", "M1030 Network Segmentation", "M1035 Limit Access to Resource Over Network", "M1037 Filter Network Traffic", "M1048 Application Isolation and Sandboxing", "M1050 Exploit Protection", "M1051 Update Software"],
+     "investigate": ["Read the web log around the request", "Check what data the application returned", "Confirm that the patch or the web filter stops a retest"]}
+  ]
+}

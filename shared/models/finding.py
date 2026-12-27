@@ -20,6 +20,10 @@ class ChainStep(BaseModel):
     model_config = ConfigDict(extra="forbid")
     step: int = Field(ge=1)
     description: str = Field(min_length=1)
+    # Optional extras proposed by the Red part (DEP-01): what was sent and what came back,
+    # so a chained finding can be reproduced. Senders that do not know them leave them out.
+    request: str | None = None
+    observation: str | None = None
 
 
 class Finding(BaseModel):

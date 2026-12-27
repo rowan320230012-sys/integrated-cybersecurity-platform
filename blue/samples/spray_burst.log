@@ -1,0 +1,10 @@
+# SYNTHETIC: nine failed logins within nine seconds on a tier 4 server
+2026-12-01T11:00:00Z dev-wiki-01 sshd[7]: Failed password for user0 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:01Z dev-wiki-01 sshd[7]: Failed password for user1 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:02Z dev-wiki-01 sshd[7]: Failed password for user2 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:03Z dev-wiki-01 sshd[7]: Failed password for user3 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:04Z dev-wiki-01 sshd[7]: Failed password for user4 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:05Z dev-wiki-01 sshd[7]: Failed password for user5 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:06Z dev-wiki-01 sshd[7]: Failed password for user6 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:07Z dev-wiki-01 sshd[7]: Failed password for user7 from 10.10.2.27 port 5 ssh2
+2026-12-01T11:00:08Z dev-wiki-01 sshd[7]: Failed password for user8 from 10.10.2.27 port 5 ssh2

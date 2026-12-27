@@ -1,0 +1,12 @@
+# never commit secrets, env, venvs, caches, or generated run artifacts
+.env
+.env.*
+*.key
+*.pem
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+out/
+!out/.gitkeep
