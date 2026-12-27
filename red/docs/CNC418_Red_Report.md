@@ -31,7 +31,7 @@ Every network action is constrained by a **hard-coded target allowlist** that ca
 ## 2. Scope, Rules of Engagement & Ethical Guardrails
 
 ### 2.1 In scope
-- A self-contained vulnerable web/API application ("PayLite") that the Red Team **owns and ships** in this repository (`red/lab/`), plus wiring to add OWASP Juice Shop as a second disposable target.
+- A self-contained vulnerable web/API application ("PayLite") that the Red Team **owns and ships** in this repository (`red/lab/`), plus a second bundled unseen-target app ("BlogBox", `red/lab/unseen_app/`) and wiring to add OWASP Juice Shop as a third disposable target.
 - Four attack domains required by the handout: **Web**, **Business-Logic**, **LLM/AI**, and **Mobile/API**.
 
 ### 2.2 Out of scope (enforced, not just promised)
@@ -114,6 +114,8 @@ All four required domains, each as an independent `AttackModule`:
 
 A key design choice is **context-aware payload selection** (`context_inspector.py`): before firing an XSS payload the engine inspects *where* user input is reflected (HTML text body vs. a double-quoted attribute vs. a script context) and chooses a payload that actually breaks out of *that* sink. This is why the two XSS findings use different payload families (`html_text` for `/search`, `html_attr_double` for `/greet`).
 
+**Not a per-app wrapper — the engine handles an *unseen* target.** The handout requires the agent to exploit a target it was not built around. Beyond the tuned PayLite modules, the engine includes a **route-agnostic path** (`recon/crawler.py` + `attacks/generic_web.py`): from nothing but a base URL it crawls the app, harvests injectable parameters from links (query strings) and HTML forms (GET/POST fields), and then probes each discovered parameter for reflected XSS and SQL injection — *reusing the same verifiers*, so the anti-hallucination contract is unchanged (a safely-encoded parameter produces no finding). This is exposed as `python -m redteam.console.cli scan` and is demonstrated in §6.2 against a second vulnerable app whose routes are nothing like PayLite's.
+
 ### 4.C — How are findings verified (no hallucinations)? (Anti-hallucination)
 
 Verification is the heart of the engine. **No module is trusted to declare a vulnerability.** Each produces a `Candidate`; a separate verifier must attach `Evidence` before the `AntiHallucinationGate` (`verify/gate.py`) will convert it into a `Finding`. Verification techniques per class:
@@ -133,7 +135,17 @@ The engine emits findings in **two formats from one source of truth**:
 2. **SARIF 2.1.0** — the industry-standard static-analysis format, with multi-step chains expressed as SARIF `codeFlows`, so results load into standard tooling.
 3. **A GRC field-name alias** (`findings_grc_<run>.json`) — the *same* findings re-emitted with the handout's Red→GRC vocabulary (`target_asset`, `cwe_id`, `stride_category`, `mitre_technique_id`, `exploit_status`, `verified_poc`). This keeps one internal source of truth while matching the handout's table verbatim; the exact on-the-wire names are a DEP-01 decision to finalise with the M01 owner (`docs/message_to_member1.md`).
 
-All engine traffic is **tagged** (`X-Exercise-Run-ID`, `X-Attack-Stage`) so the Blue/infra side can correlate what it sees on the wire with a specific Red run and stage. Per the project rules, **integration is deferred**: the engine runs fully standalone today and the API sink is a documented placeholder that is only activated once the team explicitly starts the integration phase. Field notes for the M01 owner are in `red/docs/message_to_member1.md` (dependency DEP-01).
+All engine traffic is **tagged** (`X-Exercise-Run-ID`, `X-Attack-Stage`) so the Blue/infra side can correlate what it sees on the wire with a specific Red run and stage. The engine still runs fully standalone; the API path below is additive.
+
+### 4.E — Integration with the team platform (BONUS — implemented & demonstrated live)
+
+The bonus wires **Red ↔ Blue ↔ GRC** through the shared M01 API (`shared/`, FastAPI on loopback `:8000`) — one contract, no team importing another's code. Red is a **client**: it pulls asset profiles (`GET /api/v1/assets/details`, API-01), opens a run (`POST /api/v1/exercises`, API-02), and pushes every verified finding (`POST /api/v1/findings`, API-03). The moment a finding is stored, the hub queues it to GRC (the outbox) and Blue reads it with `GET /api/v1/findings` — the loop closes on that single push. Red added only the client side: `redteam/integration/m01_client.py`, `redteam/report/api_sink.py`, and the `integrate` CLI command; the engine now lives in the platform's `red/` slot.
+
+It works with no field translation because Red's `Finding` model was built to match `shared/models/finding.py` field-for-field; `ApiSink` only reduces each `chain_step` to the `{step, description}` the server's strict schema accepts. Both sides enforce the same anti-hallucination rule — the server **rejects** any finding with `verified != true`. Safety is unchanged: the hub is on loopback, inside the hard-coded allowlist, which the client asserts on its own base URL.
+
+**Live result (2026-12-27, SQLite, no Docker):** pulled 12 assets, ranked `payments-api-01` (tier 1) top, opened a run, and pushed **17 verified findings → created 17, duplicates 0**. An independent `GET /api/v1/findings` returned all 17 (critical 4 / high 7 / medium 5 / low 1), including the `alg=none → BOLA` chain with its three `chain_steps` intact, every record `verified=true`; the exercise closed as `completed`.
+
+**The loop closed (full triangle demonstrated).** With Red's findings in the hub, the Blue module (Member 3) read them (`GET /api/v1/findings`, role `soc_analyst`) and ran its M07-04 virtual-patch retest on the SQLi finding: the PoC returned `200, 3 products` before the web filter, rule `SQLI-1` matched, `403` after, and a normal search still worked → *virtual patch verified*. Blue then posted an incident back (`POST /api/v1/incidents` → **created**, `status=executed`, `tier=1`, rationale citing Red's `finding_id`). The hub now holds **Red's finding and Blue's incident for the same asset and run**, which GRC consumes — closing **Red → Blue → GRC**. Full reproduction steps are in `docs/INTEGRATION.md`.
 
 ---
 
@@ -180,12 +192,26 @@ A single autonomous run against the top GRC-prioritised target (`payments-api-01
 **Run metrics:** 34 requests · duplicate requests blocked by the governor · 17 verified · 0 rejected-as-unproven · 1 multi-step chain.
 The time-based SQLi proof is a real effect: baseline median ≈12 ms vs an injected recursive-CTE median of ≈3.5 s (clean separation), so the delay cannot be page jitter.
 
-> **[INSERT SCREENSHOT 1]** — terminal output of `python run_demo.py` showing the "VERIFIED findings: 13 / rejected (unproven): 0" block.
+> **[INSERT SCREENSHOT 1]** — terminal output of `python run_demo.py` showing the "VERIFIED findings: 17 / rejected (unproven): 0" block.
 > **[INSERT SCREENSHOT 2]** — the Workspace page (`http://127.0.0.1:8900`) showing the colour-coded findings with expandable PoCs.
 > **[INSERT SCREENSHOT 3]** — the WAF-evasion run: identity/mixed-case payloads blocked (403), then adaptation to the `alt_tag_svg` encoder succeeds.
 
 ### 6.1 Stretch goal E01-01 — WAF-aware evasion
 When the lab is started in WAF mode, the engine recognises a `403`/`429` block (rather than looping on the same payload) and **adapts the encoding/route**. The naive blocklist that rejects `<script` and `onerror=` on decoded input is bypassed by the `alt_tag_svg` encoder (`<svg onload=…>`), which the engine selects on the retry. This demonstrates adaptive behaviour, not brute force.
+
+### 6.2 Unseen-target run (generalisation, not a wrapper)
+To show the engine is not hard-coded to one application, `python -m redteam.console.cli scan` points the route-agnostic path (§4.B) at a **second, deliberately-vulnerable app, "BlogBox"** (`lab/unseen_app/`), whose routes (`/catalog`, `/article`, `/contact`) are unlike anything in PayLite. Starting from only the base URL, the crawler **discovered 4 injection points** (3 from links/forms + 1 form field) with no configuration, and the generic prober verified:
+
+| Sev | CWE | Finding (discovered, not pre-configured) | Proof |
+|---|---|---|---|
+| CRITICAL | CWE-89 | SQL injection in `/catalog` via `keyword` | error signature **+** boolean inference |
+| CRITICAL | CWE-89 | SQL injection in `/article` via `id` | error signature |
+| MEDIUM | CWE-79 | Reflected XSS in `/catalog` (HTML text) via `keyword` | payload verbatim in executable sink |
+| MEDIUM | CWE-79 | Reflected XSS in `/contact` (attribute) via `message` | payload verbatim in executable sink |
+
+**4 verified, 0 unproven.** The `/contact` form's `email` field — which the app HTML-escapes — was discovered and probed but correctly produced **no finding** (the verifier rejects an escaped reflection), confirming the generalisation does not trade away the no-false-positive guarantee. For contrast, the PayLite-tuned web modules, run against the same app, report **none** of these injection vulnerabilities (they target PayLite's own paths), so it is the crawl-and-verify engine — not a per-app script — that found them. A corresponding `findings_grc_<run>.json` is exported in the handout's GRC vocabulary like every other run.
+
+> **[INSERT SCREENSHOT 4]** — `python -m redteam.console.cli scan` output: "crawler discovered 4 injection point(s)" followed by the 4 verified findings on the unseen BlogBox app.
 
 ---
 
@@ -193,6 +219,7 @@ When the lab is started in WAF mode, the engine recognises a `403`/`429` block (
 
 ### 7.1 Against the rubric
 - **Core functionality** — four attack domains, recon-to-report pipeline, chaining: implemented and demonstrated.
+- **Generalisation to an unseen target** — crawl-driven discovery + verified generic probing, demonstrated end-to-end against a second app with unfamiliar routes (§6.2).
 - **AI / guardrails** — pluggable planner + the non-negotiable hard-coded allowlist and loop governor: implemented.
 - **Interop** — M01 JSON contract + SARIF + tagged traffic: implemented (activation deferred by project rule).
 - **Demo / report** — reproducible one-command demo (`run_demo.py`) and this report.
@@ -200,8 +227,8 @@ When the lab is started in WAF mode, the engine recognises a `403`/`429` block (
 ### 7.2 Honest limitations
 - The shipped brain is **deterministic**, not a live LLM. This is a design choice for reproducibility; a live LLM is a drop-in subclass but was not benchmarked.
 - Verification depth is highest for XSS/SQLi/SSRF/BOLA; a couple of lower-severity findings (clickjacking, CORS) are verified by response-header inspection, which is correct but less dramatic than an execution callback.
-- The second target (Juice Shop) is **wired** via docker-compose but the 13 findings above were all generated against the bundled PayLite lab.
-- Git/Docker were not installed on the build machine, so the containers are defined but were validated by running the Python suite directly (66/66 tests pass offline).
+- Two extra targets are supported: a real **OWASP Juice Shop** (via a Juice-Shop-specific adapter) and the bundled **BlogBox unseen-target app**. Juice Shop is **wired** but needs Docker, which was not installed on the build machine, so its adapter was validated against an offline mock of its documented responses; the 17 PayLite findings and the 4 BlogBox findings (§6.2) are from real runs.
+- Git/Docker were not installed on the build machine, so the containers are defined but were validated by running the Python suite directly (72/72 tests pass offline).
 
 ### 7.3 Future work
 - Benchmark a live local LLM brain (Ollama) against the deterministic one (SRS OQ-01/OQ-02).
@@ -228,9 +255,10 @@ From the `red/` directory (Python 3.11):
 
 ```
 python -m pip install --user -r requirements-dev.txt   # one-time
-python -m pytest                                        # 66/66 pass, offline
+python -m pytest                                        # 72/72 pass, offline
 python run_demo.py                                      # full run → JSON + SARIF
 python -m redteam.console.cli targets                   # GRC target ranking
+python -m redteam.console.cli scan                      # unseen-target crawl+probe (§6.2)
 python run_demo.py --evasion                            # WAF-evasion demo
 python -m redteam.console.cli workspace                 # view findings at http://127.0.0.1:8900
 ```
